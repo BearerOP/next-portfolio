@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     description: SOCIAL_DESCRIPTION,
     images: [
       {
-        url: `${siteUrl}/images/og.jpg`,
+        url: `${siteUrl}/images/og-v2.jpg`,
         width: 1200,
         height: 630,
         alt: "Ankit Yadav - Full Stack Developer Portfolio",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ankit Yadav - Full Stack Developer",
     description: SOCIAL_DESCRIPTION,
-    images: [`${siteUrl}/images/og.jpg`],
+    images: [`${siteUrl}/images/og-v2.jpg`],
     creator: "@ankit_twt",
     site: "@ankit_twt",
   },
