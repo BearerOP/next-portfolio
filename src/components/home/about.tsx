@@ -17,7 +17,7 @@ export function About() {
       }
     >
       <PanelSection label="Greeting">
-        <h1 className="font-sans text-2xl font-semibold tracking-tight">
+        <h1 className="font-instrument text-4xl leading-tight tracking-tight">
           Hi! I&apos;m Ankit Yadav <span className="text-muted-foreground">aka BearerOP</span>
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">

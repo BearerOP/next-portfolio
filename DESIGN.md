@@ -47,7 +47,7 @@ Tokens are named for their **role**, never their value. A class says what the co
 
 ## Typography
 
-- **Geist Mono is the default** (`font-mono`, set on `body`). Geist Sans (`font-sans`) is for names and titles only: the `h1`, project and job titles. Caveat (`font-hand`) is handwriting, used only by `Annotation`.
+- **Geist Mono is the default** (`font-mono`, set on `body`). Geist Sans (`font-sans`) is for names and titles only: page `h1`s, project and job titles. Instrument Serif (`font-instrument`) is for the one greeting line on the home page and nothing else. Caveat (`font-hand`) is handwriting, used only by `Annotation`.
 - Sizes below `text-xs` have names: `text-caption` (11px) and `text-label` (10px, tracked). Use `<Label>` rather than applying `text-label` by hand.
 - Body copy is `text-sm leading-relaxed`; secondary copy is `text-xs text-muted-foreground`.
 

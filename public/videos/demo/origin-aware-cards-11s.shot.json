@@ -1,0 +1,102 @@
+{
+  "url": "http://localhost:3111/craft",
+  "output": "out/origin-aware-cards-11s.mp4",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "frame": {
+    "x": 80,
+    "y": 85,
+    "width": 1120,
+    "height": 630
+  },
+  "outputWidth": 1920,
+  "theme": "dark",
+  "cursorStart": {
+    "x": 300,
+    "y": 620
+  },
+  "setup": [
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true] { visibility: hidden !important }</style>')"
+    },
+    {
+      "do": "wait",
+      "ms": 2500
+    },
+    {
+      "do": "click",
+      "to": "[role=tablist] [role=tab]:nth-child(1)"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    },
+    {
+      "do": "eval",
+      "js": "document.querySelector('[data-craft-stage]').scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    }
+  ],
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 600
+    },
+    {
+      "do": "click",
+      "to": "[data-craft-stage] .cursor-pointer:nth-last-child(3)"
+    },
+    {
+      "do": "wait",
+      "ms": 1500
+    },
+    {
+      "do": "click",
+      "to": {
+        "x": 190,
+        "y": 240
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    },
+    {
+      "do": "click",
+      "to": "[data-craft-stage] .cursor-pointer:nth-last-child(2)"
+    },
+    {
+      "do": "wait",
+      "ms": 1500
+    },
+    {
+      "do": "click",
+      "to": {
+        "x": 1090,
+        "y": 560
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 500
+    },
+    {
+      "do": "move",
+      "to": {
+        "x": 300,
+        "y": 620
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 300
+    }
+  ],
+  "padding": 0
+}

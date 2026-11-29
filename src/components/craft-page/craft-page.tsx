@@ -116,6 +116,8 @@ export function CraftPage() {
 
         <Panel label="Demo // Live" meta="Interactive">
           <div
+            // A stable hook for recording the demo (see public/videos/demo/*.shot.json)
+            data-craft-stage=""
             className={cn(
               "font-sans",
               entry.stage === "centered"

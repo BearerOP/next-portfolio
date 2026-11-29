@@ -8,13 +8,14 @@ const demos = [
   {
     title: "Origin Aware Card",
     description: "Expandable cards with layout animations",
-    video: "/videos/demo/origin-aware-card.mp4",
+    // Recorded with the package-my-work skill; re-render from the .shot.json beside it
+    video: "/videos/demo/origin-aware-cards-11s.mp4",
     componentId: "origin-aware-cards",
   },
   {
     title: "Family Style Modal",
     description: "Multi-step animated modal with smooth transitions",
-    video: "/videos/demo/family-style-modal.mp4",
+    video: "/videos/demo/family-style-modal-11s.mp4",
     componentId: "family-style-modal",
   },
   {

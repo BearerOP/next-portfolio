@@ -1,0 +1,68 @@
+{
+  "url": "http://localhost:3111/craft",
+  "output": "out/family-style-modal-11s.mp4",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "frame": "[data-craft-stage]",
+  "padding": 0,
+  "outputWidth": 1920,
+  "theme": "dark",
+  "setup": [
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true] { visibility: hidden !important }</style>')"
+    },
+    {
+      "do": "wait",
+      "ms": 2500
+    },
+    {
+      "do": "click",
+      "to": "[role=tablist] [role=tab]:nth-child(2)"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    },
+    {
+      "do": "eval",
+      "js": "document.querySelector('[data-craft-stage]').scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    }
+  ],
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 600
+    },
+    {
+      "do": "click",
+      "to": "[data-craft-stage] button.cursor-pointer"
+    },
+    {
+      "do": "wait",
+      "ms": 1000
+    },
+    {
+      "do": "click",
+      "to": "[data-craft-stage] .flex.gap-3 > button:last-child"
+    },
+    {
+      "do": "wait",
+      "ms": 5600
+    },
+    {
+      "do": "click",
+      "to": "[data-craft-stage] button.mt-4"
+    },
+    {
+      "do": "wait",
+      "ms": 900
+    }
+  ]
+}
