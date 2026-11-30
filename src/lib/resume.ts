@@ -9,14 +9,14 @@ export const personalInfo = {
   fullName: "Ankit Yadav",
   firstName: "Ankit",
   lastName: "Yadav",
-  title: "Frontend Developer",
+  title: "Full Stack Developer cum Design Engineer",
   headline: "Passionate Frontend Developer crafting elegant solutions",
   bio: "Experienced frontend developer proficient in web development, software engineering, and building scalable applications. Passionate about creating seamless user experiences and robust backend systems.",
   location: {
     city: "Rajasthan",
     country: "India",
   },
-  age: 21,
+  age: 22,
   website: siteUrl,
   avatar: "/images/gabimaru.jpg", // Update with your avatar path
   resumeUrl: "https://dub.sh/resume189",

@@ -3,6 +3,7 @@ export { Button, type ButtonProps } from "./button";
 export { CodeBlock, type CodeBlockProps } from "./code-block";
 export { DataTable, type DataTableProps } from "./data-table";
 export { Disclosure, type DisclosureProps } from "./disclosure";
+export { Focus, type FocusProps } from "./focus";
 export { Label, type LabelProps } from "./label";
 export { PageFrame } from "./page-frame";
 export { Petal, type PetalProps } from "./petal";

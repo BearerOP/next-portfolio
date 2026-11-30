@@ -311,3 +311,162 @@
     display: none;
   }
 }
+
+/*
+ * Projects: switching between grid and rows. Each card and thumbnail is named
+ * for the length of the change (see projects.tsx), so the browser moves it from
+ * its old box to its new one. It is something already on screen moving, hence
+ * ease-in-out. Scoped to a class on <html> so the theme switch is untouched.
+ */
+html.projects-morph::view-transition-group(*),
+html.projects-morph::view-transition-old(*),
+html.projects-morph::view-transition-new(*) {
+  animation-duration: var(--duration-panel);
+  animation-timing-function: var(--ease-in-out);
+}
+/* A card's text keeps its size and is clipped by the moving box, not stretched to fit it */
+html.projects-morph::view-transition-group(.project-card) {
+  overflow: clip;
+}
+html.projects-morph::view-transition-old(.project-card),
+html.projects-morph::view-transition-new(.project-card) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+  object-position: left top;
+}
+/* A thumbnail scales, cropped like the image itself */
+html.projects-morph::view-transition-old(.project-thumb),
+html.projects-morph::view-transition-new(.project-thumb) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Contribution graph (github-activity.tsx): a year of days as a matrix of
+ * outlined tiles. Two readings of the same data: pencil hatching that gets
+ * denser with activity, or the day's count on a tint. Kept here because the
+ * hatching is drawn with gradients and the tiles are sized by the grid, neither
+ * of which the Tailwind scale can express.
+ */
+.graph-sheet {
+  /* Below this the tiles are too small to read, so the graph scrolls sideways instead */
+  min-width: 40rem;
+}
+.graph-grid {
+  display: grid;
+  gap: 3px;
+}
+.graph-week {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.graph-legend {
+  display: flex;
+  gap: 3px;
+}
+.graph-legend .graph-cell {
+  width: 0.75rem;
+}
+.graph-cell {
+  --ink: hsl(var(--foreground));
+  position: relative;
+  display: flex;
+  min-width: 0;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  /* Opaque underneath, so a lifted tile covers its neighbours instead of blending with them */
+  background-color: hsl(var(--background));
+  color: var(--ink);
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  transition:
+    transform 260ms var(--ease-out),
+    border-color var(--duration-ui) var(--ease-out);
+}
+.graph-cell[data-wide] {
+  font-size: 6.5px;
+  letter-spacing: -0.04em;
+}
+.graph-cell[data-lifted] {
+  will-change: transform;
+}
+.graph-cell[data-active] {
+  border-color: var(--ink);
+}
+
+/* Hatching: sparse strokes, dense strokes, cross-hatch, then near solid */
+[data-mode="hatch"] > .graph-cell[data-level="1"],
+[data-mode="hatch"] .graph-week > .graph-cell[data-level="1"] {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 2.5px, hsl(var(--foreground) / 0.55) 2.5px 3.5px);
+}
+[data-mode="hatch"] > .graph-cell[data-level="2"],
+[data-mode="hatch"] .graph-week > .graph-cell[data-level="2"] {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 1.4px, hsl(var(--foreground) / 0.78) 1.4px 2.4px);
+}
+[data-mode="hatch"] > .graph-cell[data-level="3"],
+[data-mode="hatch"] .graph-week > .graph-cell[data-level="3"] {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 2px, hsl(var(--foreground) / 0.85) 2px 3px),
+    repeating-linear-gradient(-45deg, transparent 0 2px, hsl(var(--foreground) / 0.85) 2px 3px);
+}
+[data-mode="hatch"] > .graph-cell[data-level="4"],
+[data-mode="hatch"] .graph-week > .graph-cell[data-level="4"] {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 1.4px, var(--ink) 1.4px 2.5px),
+    repeating-linear-gradient(-45deg, transparent 0 1.4px, var(--ink) 1.4px 2.5px),
+    repeating-linear-gradient(0deg, transparent 0 1.6px, hsl(var(--foreground) / 0.8) 1.6px 2.4px);
+}
+
+/* Counts: the number on a tint; the busiest days invert */
+[data-mode="count"] .graph-cell[data-level="0"] {
+  color: hsl(var(--muted-foreground) / 0.5);
+  font-weight: 400;
+}
+[data-mode="count"] .graph-cell[data-level="1"] {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.1) 0 0);
+}
+[data-mode="count"] .graph-cell[data-level="2"] {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.22) 0 0);
+}
+[data-mode="count"] .graph-cell[data-level="3"] {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.4) 0 0);
+}
+[data-mode="count"] .graph-cell[data-level="4"] {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.8) 0 0);
+  color: hsl(var(--background));
+}
+
+/*
+ * Switching mode: each tile hops once, column after column, from the side the
+ * new mode sweeps in from. Two identical animations, alternated, so a second
+ * switch restarts the wave.
+ */
+.graph-wave-a .graph-cell {
+  animation: graph-hop-a 360ms var(--ease-out) calc(var(--col) * 12ms + var(--row) * 5ms) backwards;
+}
+.graph-wave-b .graph-cell {
+  animation: graph-hop-b 360ms var(--ease-out) calc(var(--col) * 12ms + var(--row) * 5ms) backwards;
+}
+.graph-wave-back .graph-cell {
+  animation-delay: calc(var(--col-back) * 12ms + var(--row) * 5ms);
+}
+@keyframes graph-hop-a {
+  35% { transform: translate3d(0, -6px, 0) scale(1.4); border-color: var(--ink); }
+  70% { transform: translate3d(0, -2px, 0) scale(1.1); }
+}
+@keyframes graph-hop-b {
+  35% { transform: translate3d(0, -6px, 0) scale(1.4); border-color: var(--ink); }
+  70% { transform: translate3d(0, -2px, 0) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-cell {
+    animation: none !important;
+    transition: none;
+  }
+}

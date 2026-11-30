@@ -12,7 +12,7 @@ const links = [
   { label: "Experience", href: "/#experience" },
   { label: "Craft", href: "/craft" },
   { label: "Split", href: "/split" },
-  { label: "Resume", href: personalInfo.resumeUrl },
+  { label: "Blog", href: "/blog" },
 ] as const;
 
 export function Navbar() {

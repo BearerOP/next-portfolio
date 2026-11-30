@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { getPosts } from "@/lib/blog";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -6,6 +7,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Main portfolio sections
   return [
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...getPosts().map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.date),
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
     {
       url: `${baseUrl}/split`,
       lastModified: new Date(),

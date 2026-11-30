@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ConditionalSplashLayout } from "@/components/conditional-splash-layout";
 import { MotionProvider } from "@/components/motion-provider";
 import { HoverSound } from "@/components/hover-sound";
+import { InsightsBeacon } from "@/components/insights-beacon";
 import { Analytics } from "@vercel/analytics/next"
 
 // metadata imports
@@ -38,7 +39,7 @@ const structuredData = {
     "https://linkedin.com/in/yadavankit189",
     "https://twitter.com/ankit_twt",
   ],
-  jobTitle: "Full Stack Developer",
+  jobTitle: "Full Stack Developer and Design Engineer",
   worksFor: {
     "@type": "Organization",
     name: "Freelancer / Open Source",
@@ -99,6 +100,7 @@ export default function RootLayout({
               {/* <TextSVG text="bearerop" /> */}
               <ScrollToTopButton />
               <HoverSound />
+              <InsightsBeacon />
             </ThemeProvider>
           </MotionProvider>
         </ConditionalSplashLayout>
