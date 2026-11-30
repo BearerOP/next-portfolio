@@ -6,7 +6,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ds";
 
 type ViewTransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => unknown;
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
 };
 
 const STYLE_ID = "theme-transition-style";
@@ -57,7 +57,10 @@ export function ThemeToggle() {
       }
     `;
 
-    doc.startViewTransition(() => setTheme(next));
+    // The reveal rules go once it has played, or they would hijack every later
+    // view transition on the page (the project layout switch).
+    const cleanUp = () => style?.remove();
+    doc.startViewTransition(() => setTheme(next)).finished.then(cleanUp, cleanUp);
   };
 
   return (

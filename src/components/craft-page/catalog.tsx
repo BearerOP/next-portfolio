@@ -3,6 +3,7 @@ import { FamilyStyleModal } from "@/components/craft/family-style-modal";
 import { OriginAwareCards } from "@/components/craft/origin-aware-cards";
 import { PackageMyWork } from "@/components/craft/package-my-work";
 import * as snippets from "@/components/craft/snippets";
+import { DiaTextDemo } from "./dia-text-demo";
 import { ToastDemo } from "./toast-demo";
 
 export interface CraftStep {
@@ -184,5 +185,45 @@ export const catalog: readonly CraftEntry[] = [
         description: "Isolates the subject, paces for a viewer, holds on results, loops cleanly, and names the file for what it shows",
       },
     ],
+  },
+  {
+    id: "dia-text",
+    name: "Dia Text",
+    category: "Text",
+    description:
+      "Text written in by a band of colour sweeping across it, then left in its base colour. A web port of the Dia-style text reveal, with no dependencies",
+    demo: <DiaTextDemo />,
+    stage: "centered",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file, React only. The sweep runs on the Web Animations API, so there is nothing to install.",
+        listings: { usage: snippets.diaTextUsage, source: snippets.diaTextSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Works on real text", description: "The text is the mask, so it stays selectable, readable by screen readers and free to wrap" },
+      { title: "Sweeps again when the text changes" },
+      { title: "Cycles through several lines", description: "Pass an array with loop; each line slides out and the next is swept in" },
+      { title: "Custom colours, band width and pace" },
+      { title: "Respects reduced motion", description: "The text simply appears" },
+      { title: "No dependencies" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["text", "string | string[]", "-", "The line to reveal, or several to cycle through"],
+        ["sweepColors", "string[]", "5 colours", "Colours inside the moving band"],
+        ["baseColor", "string", "currentColor", "What the text settles into"],
+        ["duration", "number", "1500", "Length of one sweep, in ms"],
+        ["delay", "number", "0", "Wait before the sweep starts, in ms"],
+        ["loop", "boolean", "false", "Replay, moving to the next text if there are several"],
+        ["loopDelay", "number", "500", "Pause between sweeps, in ms"],
+        ["bandRatio", "number", "0.34", "Band width as a fraction of the text width"],
+        ["autoPlay", "boolean", "true", "Set false to hold the text hidden"],
+        ["onSweepEnd", "(index) => void", "-", "Called when a sweep finishes"],
+      ],
+    },
   },
 ];

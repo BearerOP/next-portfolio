@@ -18,6 +18,10 @@ pnpm lint:ds    # design-system lint only
 | `src/components/ds/` | The components. Import from `@/components/ds` |
 | `src/components/ds/tokens.ts` | Tokens that must be passed to JavaScript as literal values |
 | `src/components/home/` | Home-page sections, built only from the components above |
+| `src/components/blog/` | How Markdown in a post maps onto the components (`mdx.tsx`) |
+| `content/blog/` | The posts, one `.mdx` file each. Copy `_template.mdx` to start one; see `src/lib/blog.ts` |
+| `src/lib/quotes.ts` | The quotes the closing panel on the home page draws from |
+| `src/lib/insights.ts` | In-house page-view counts (Turso). Written by `InsightsBeacon`, read by the Insights panel through `/api/insights` |
 | `src/components/split-tool/` | The `/split` image tool. Runs entirely in the browser |
 | `src/components/craft-page/` | The `/craft` page: index, demo stage, install steps, specs. Content lives in `catalog.tsx` |
 | `scripts/ds-lint.mjs` | The linter. Configured by `design-system.config.mjs` |
@@ -42,12 +46,13 @@ Tokens are named for their **role**, never their value. A class says what the co
 - **Never write a raw colour (linted: `raw-color`).** No hex, `rgb()`, `hsl()`, and no Tailwind palette classes (`bg-zinc-900`, `text-white`). If no role fits, add a token to `globals.css` in both themes, map it in `tailwind.config.ts`, and add a row to this table.
 - **The palette is monochrome.** The only hue is `live` green. Project screenshots and the hero banner carry the colour.
 - The exceptions are `Petal`, whose gradient lives in `tokens.ts`, and the `/split` tool's `backdrops` (also in `tokens.ts`), which become part of the visitor's exported image rather than the site.
-- **Images and video are greyscale at rest and take their colour on hover.** Add `media-mono` to the image; add `media-mono-group` to the card around it when hovering the card should colour it. Every new image gets this. The exception is an image the visitor is working on (the `/split` tool), which is shown as it is.
+- **Images and video are greyscale at rest and take their colour on hover.** Add `media-mono` to the image; add `media-mono-group` to the card around it when hovering the card should colour it. Every new image gets this. The exceptions are an image the visitor is working on (the `/split` tool), which is shown as it is, and a clip whose subject is colour itself (the Dia Text craft card, `inColour` in `crafts.tsx`).
+- One more exception: the closing quote is written in by `DiaText` (`src/components/craft/dia-text.tsx`), whose band of colour passes over the text and leaves it in `foreground`. The colour is in motion only; nothing on the sheet rests in a hue. `DiaText` is a craft component with its own palette, so home sections may use it for this one reveal and nothing else.
 - Raw colours are allowed in exactly two places: `globals.css` and `src/components/ds/tokens.ts`.
 
 ## Typography
 
-- **Geist Mono is the default** (`font-mono`, set on `body`). Geist Sans (`font-sans`) is for names and titles only: page `h1`s, project and job titles. Instrument Serif (`font-instrument`) is for the one greeting line on the home page and nothing else. Caveat (`font-hand`) is handwriting, used only by `Annotation`.
+- **Geist Mono is the default** (`font-mono`, set on `body`). Geist Sans (`font-sans`) is for names and titles only: page `h1`s, project and job titles. Instrument Serif (`font-instrument`) is for two things on the home page and nothing else: the name and handle in the profile, and the quote in the closing panel. Caveat (`font-hand`) is handwriting, used by `Annotation` and for the quote's attribution.
 - Sizes below `text-xs` have names: `text-caption` (11px) and `text-label` (10px, tracked). Use `<Label>` rather than applying `text-label` by hand.
 - Body copy is `text-sm leading-relaxed`; secondary copy is `text-xs text-muted-foreground`.
 
@@ -76,7 +81,8 @@ Import everything from `@/components/ds`. Components take typed props and, excep
 | `Tooltip` | Naming an icon-only `Button` on hover and focus | Essential information; it is a hint, the `aria-label` is the name |
 | `Disclosure` | A list row with secondary detail that expands in place | Navigation |
 | `Reveal` | The entrance of one panel | Individual words or nested elements |
-| `Annotation` | A handwritten note in the gutter, outside the content column, with an arrow pointing in. Pass it to `Panel` via `annotation`, or place it in a `relative` box. A few per page | Information the reader needs (decorative; hidden below `lg`, where there is no gutter). Never inside the frame |
+| `Annotation` | A handwritten note in the gutter, outside the content column, with an arrow pointing in. Pass it to `Panel` via `annotation`, or place it in a `relative` box. A few per page. With `onClick` it is a button ("hire me") | Information the reader needs (hidden below `lg`, where there is no gutter), so a clickable note must repeat something the frame already offers. Never inside the frame |
+| `Focus` | Framing a proper noun in the profile (name, handle, employer) with corner brackets that close in on hover and focus. Pass `href` to make it a link, or `pinned` to keep the frame drawn at rest (one per panel) | Sentences, or more than a few terms in a panel |
 | `Petal` | A drifting leaf in the margins. `PageFrame` scatters them already | Inside panels; it is the only soft, coloured shape and belongs to the margins |
 | `Tabs` | Switching between views of the same thing. `cells` for an index grid, `line` for compact tabs above content | Navigating to another page (use `Button href`) |
 | `Slider` | A continuous value: zoom, quality, a position in a track. `glideMs` when a clock drives it | A short fixed set of choices (use `Segmented`). Never a raw `<input type="range">` |
@@ -124,6 +130,10 @@ Motion values are tokens too. CSS: `ease-out` and `ease-in-out` resolve to the s
 - **No `ease-in` on UI.** UI motion stays under 300ms; modals and toasts may take up to 500ms.
 - **Reduced motion is handled once:** `MotionProvider` sets `reducedMotion="user"` for Motion, and CSS uses `motion-safe:` / `motion-reduce:`. New CSS animation needs a reduced variant.
 - **Import Motion from `motion/react`**, never `framer-motion` (ESLint error).
+- **A layout switch moves what is already there.** When the same items are rearranged (projects: grid to rows), each one travels from its old box to its new one with a view transition, `duration-panel` and `ease-in-out`. Name the elements only for the length of the change and scope the CSS to a class on `<html>` (see `projects.tsx` and the end of `globals.css`), so the theme switch's own transition is left alone.
+- **A card that leads somewhere is one click target.** The title is the link, stretched over the card; other controls in the card sit above it (`relative z-10`).
+- **The contribution graph is the one place hatching carries data.** Activity reads as denser pencil hatching (or, in Counts, the number on a tint), never as a colour ramp. Its tile, hatch and wave styles are the `graph-*` classes at the end of `globals.css`. Hovering lifts a tile and its neighbours; switching mode sends one wave across the grid. Both are skipped under reduced motion.
+- **Charts follow the palette.** Two series are told apart by lightness and dash (solid `foreground`, dashed `muted-foreground`), never by hue, and always come with a legend, a hover readout and a visually hidden table (see the Insights panel).
 - Adjacent tooltips open instantly after the first. `Button` and `TextLink` play a soft tick on mouse hover; it comes from one document-level listener (`HoverSound`) keyed on `data-hover-sound`, so never attach per-element sound handlers.
 
 ## What the linter does not cover

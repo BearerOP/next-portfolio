@@ -145,6 +145,15 @@ const config: Config = {
   					height: '0'
   				}
   			},
+  			// A note shaking to get attention: quick, small, settles back to rest
+  			wiggle: {
+  				'0%, 100%': { transform: 'rotate(0deg)' },
+  				'15%': { transform: 'rotate(-9deg)' },
+  				'35%': { transform: 'rotate(8deg)' },
+  				'55%': { transform: 'rotate(-6deg)' },
+  				'75%': { transform: 'rotate(4deg)' },
+  				'90%': { transform: 'rotate(-2deg)' }
+  			},
   			drift: {
   				from: { transform: 'translateY(4px)' },
   				to: { transform: 'translateY(-6px)' }
@@ -162,6 +171,7 @@ const config: Config = {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
   			shimmer: 'shimmer 8s infinite',
+  			wiggle: 'wiggle 450ms var(--ease-in-out) 1',
   			// Slow hover for something floating free of the drawing
   			drift: 'drift 3.2s var(--ease-in-out) infinite alternate'
   		}

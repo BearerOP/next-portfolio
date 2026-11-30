@@ -15,7 +15,7 @@ const avatars = [
 const GLITCH_MS = 320;
 
 /**
- * The hero avatar. Clicking it glitches and swaps between the illustration
+ * The profile avatar. Clicking it glitches and swaps between the illustration
  * and the photo. Both images stay mounted so the swap never waits on a load.
  */
 export function AvatarToggle() {
@@ -52,7 +52,7 @@ export function AvatarToggle() {
       type="button"
       onClick={toggle}
       aria-label={`${personalInfo.fullName}. Switch avatar to ${next.name}`}
-      className="media-mono-group relative -mt-10 block size-20 shrink-0 rounded-full border border-line-strong bg-background p-1 transition-transform duration-press ease-out active:scale-press focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:size-24"
+      className="media-mono-group relative block size-20 shrink-0 rounded-full border border-line-strong bg-background p-1 transition-transform duration-press ease-out active:scale-press focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:size-24"
     >
       <span className="media-mono relative block size-full overflow-hidden rounded-full">
         <span className={cn("absolute inset-0", glitching && "avatar-glitch")}>

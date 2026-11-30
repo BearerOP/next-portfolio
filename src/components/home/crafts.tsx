@@ -25,6 +25,14 @@ const demos = [
     video: "/videos/demo/package-my-work.mp4",
     componentId: "package-my-work",
   },
+  {
+    title: "Dia Text",
+    description: "Text written in by a sweeping band of colour",
+    video: "/videos/demo/dia-text-7s.mp4",
+    componentId: "dia-text",
+    // The colour band is the whole effect; in greyscale there is nothing to see
+    inColour: true,
+  },
 ] as const;
 
 export function Crafts() {
@@ -59,7 +67,10 @@ export function Crafts() {
               playsInline
               preload="metadata"
               aria-label={`${demo.title} demo`}
-              className="media-mono aspect-video w-full border-b border-line bg-fill-strong object-cover"
+              className={cn(
+                "aspect-video w-full border-b border-line bg-fill-strong object-cover",
+                !("inColour" in demo) && "media-mono"
+              )}
             />
             <div className="flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
