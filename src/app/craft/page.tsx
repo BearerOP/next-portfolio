@@ -6,6 +6,8 @@ import { Navbar } from "@/components/navbar";
 import { CraftProvider } from "@/contexts/craft-context";
 
 export const metadata: Metadata = {
+  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  twitter: { card: "summary_large_image" },
   title: "Craft // Interface components and interactions",
   description: "Interactive components and interaction details by Ankit Yadav, with the code to copy.",
   alternates: { canonical: "/craft" },

@@ -8,7 +8,6 @@ import {
   FileText,
   FolderKanban,
   Home,
-  Linkedin,
   Mail,
   Newspaper,
   PenTool,
@@ -16,15 +15,15 @@ import {
   Search,
   Sparkles,
   SunMoon,
-  Twitter,
   type LucideIcon,
 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ds";
 import { contactInfo } from "@/lib/resume";
+import { LinkedinIcon, XIcon } from "./brand-icons";
 import { GithubMark } from "./github-mark";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +31,7 @@ interface Command {
   id: string;
   group: "Menu" | "Craft" | "Blog" | "Links" | "Actions";
   label: string;
-  icon: LucideIcon | typeof GithubMark;
+  icon: LucideIcon | typeof GithubMark | typeof XIcon;
   /** Extra words the search matches, beyond the label. */
   keywords?: string;
   /** Second key of a "G then letter" shortcut that works anywhere on the site. */
@@ -49,6 +48,7 @@ export interface CommandMenuProps {
 
 /** Names and ids mirror `src/components/craft-page/catalog.tsx`; importing it would pull every demo into every page. */
 const crafts = [
+  { id: "comet-text", name: "Comet Text" },
   { id: "dia-footer", name: "Dia Footer" },
   { id: "dia-text", name: "Dia Text" },
   { id: "package-my-work", name: "Package My Work" },
@@ -101,7 +101,6 @@ function Key({ children }: { children: string }) {
  */
 export function CommandMenu({ posts }: CommandMenuProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const listId = useId();
 
@@ -149,12 +148,7 @@ export function CommandMenu({ posts }: CommandMenuProps) {
         icon: Sparkles,
         keywords: "component code",
         verb: "Open craft",
-        run: () => {
-          // The craft page reads this on load to open on the right component
-          sessionStorage.setItem("craft-selected-component", craft.id);
-          if (pathname === "/craft") window.location.reload();
-          else router.push("/craft");
-        },
+        run: visit(`/craft/${craft.id}`),
       })),
       ...posts.map((post) => ({
         id: `post-${post.slug}`,
@@ -165,8 +159,8 @@ export function CommandMenu({ posts }: CommandMenuProps) {
         run: visit(`/blog/${post.slug}`),
       })),
       { id: "github", group: "Links", label: "GitHub", icon: GithubMark, verb: "Open link", run: external(contactInfo.github) },
-      { id: "twitter", group: "Links", label: "Twitter", icon: Twitter, keywords: "x", verb: "Open link", run: external(contactInfo.twitter) },
-      { id: "linkedin", group: "Links", label: "LinkedIn", icon: Linkedin, verb: "Open link", run: external(contactInfo.linkedin) },
+      { id: "twitter", group: "Links", label: "Twitter", icon: XIcon, keywords: "x", verb: "Open link", run: external(contactInfo.twitter) },
+      { id: "linkedin", group: "Links", label: "LinkedIn", icon: LinkedinIcon, verb: "Open link", run: external(contactInfo.linkedin) },
       {
         id: "email",
         group: "Actions",
@@ -202,7 +196,7 @@ export function CommandMenu({ posts }: CommandMenuProps) {
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
       },
     ];
-  }, [pathname, posts, resolvedTheme, router, setTheme]);
+  }, [posts, resolvedTheme, router, setTheme]);
 
   // Every word typed must appear somewhere in the label, group or keywords
   const results = useMemo(() => {

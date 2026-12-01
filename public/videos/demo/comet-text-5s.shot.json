@@ -1,0 +1,37 @@
+{
+  "url": "http://localhost:3111/craft/comet-text",
+  "output": "out/comet-text-5s.mp4",
+  "pointer": "none",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "frame": "[data-comet-demo]",
+  "padding": 56,
+  "outputWidth": 1920,
+  "theme": "dark",
+  "setup": [
+    {
+      "do": "wait",
+      "ms": 3000
+    },
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true], nav[aria-label=Crafts] { visibility: hidden !important }</style>'); const stage = document.querySelector('[data-craft-stage]'); stage.style.height = Math.round(stage.clientWidth * 9 / 16) + 'px'; stage.scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    {
+      "do": "wait",
+      "ms": 600
+    },
+    {
+      "do": "eval",
+      "js": "new Promise((done) => {\n  const state = () => document.querySelector('[data-comet-state]').dataset.cometState;\n  let rested = state() === 'done';\n  const id = setInterval(() => {\n    if (state() === 'done') rested = true;\n    else if (rested) { clearInterval(id); done(); }\n  }, 4);\n})"
+    }
+  ],
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 4580
+    }
+  ]
+}

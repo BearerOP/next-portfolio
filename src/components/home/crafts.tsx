@@ -9,7 +9,7 @@ interface Demo {
   description: string;
   /** Recorded with the package-my-work skill; re-render from the .shot.json beside it. */
   video: string;
-  /** The entry this opens in `src/components/craft-page/catalog.tsx`. */
+  /** The entry this opens in `src/components/craft-page/catalog.tsx`, at /craft/<id>. */
   componentId: string;
   /** ISO date it was published. The list is shown newest first. */
   date: string;
@@ -19,6 +19,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Comet Text",
+    description: "streaming text led by a block, with a trail of thinning bars that resolve into the letters.",
+    video: "/videos/demo/comet-text-5s.mp4",
+    componentId: "comet-text",
+    date: "2026-12-01",
+    isNew: true,
+  },
   {
     title: "Dia Footer",
     description: "a rubber-band footer whose columns of colour stretch up as you pull past the end.",
@@ -69,9 +77,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** The craft page reads this to open on the right component. */
-const select = (componentId: string) => sessionStorage.setItem("craft-selected-component", componentId);
-
 /**
  * Crafts as a column of figures, newest first: the clip on a full-width
  * stage, then two ruled caption rows (figure number and title, date and link).
@@ -119,11 +124,10 @@ export function Crafts() {
             </div>
             <div className="flex items-center border-r border-line px-2">
               <Button
-                href="/craft"
+                href={`/craft/${demo.componentId}`}
                 size="sm"
                 variant="ghost"
                 aria-label={`Get the code for ${demo.title}`}
-                onClick={() => select(demo.componentId)}
                 icon={<ArrowUpRight className="size-4" />}
               >
                 Get the code

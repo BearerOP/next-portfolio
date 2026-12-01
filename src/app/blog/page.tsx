@@ -7,6 +7,8 @@ import { Navbar } from "@/components/navbar";
 import { formatPostDate, getPosts } from "@/lib/blog";
 
 export const metadata: Metadata = {
+  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  twitter: { card: "summary_large_image" },
   title: "Blog // Notes on design engineering",
   description: "Notes on design engineering, motion, and the things I build.",
   alternates: { canonical: "/blog" },

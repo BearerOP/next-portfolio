@@ -1,10 +1,12 @@
 "use client";
 
-import { Instagram, Linkedin, Shuffle, Twitter } from "lucide-react";
+import { Share, Shuffle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { InstagramIcon } from "@/components/brand-icons";
 import { DiaText } from "@/components/craft/dia-text";
-import { Button, Label, Panel, PanelSection, Tooltip } from "@/components/ds";
+import { Button, Label, Menu, Panel, PanelSection } from "@/components/ds";
+import { shareItems } from "@/components/share-items";
 import useSound from "@/hooks/use-sound";
 import { QUOTE_MARK, quotes } from "@/lib/quotes";
 import { siteUrl } from "@/lib/site";
@@ -83,34 +85,17 @@ export function Quote() {
           <div className="flex items-center gap-1">
             {quote && (
               <>
-                <Label className="mr-1 hidden sm:inline">Share</Label>
-                <Tooltip content="Post on X">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    href={`https://x.com/intent/post?text=${encodeURIComponent(words)}&url=${encodeURIComponent(link)}`}
-                    aria-label="Share this quote on X"
-                    icon={<Twitter className="size-4" />}
-                  />
-                </Tooltip>
-                <Tooltip content="Post on LinkedIn">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}
-                    aria-label="Share this quote on LinkedIn"
-                    icon={<Linkedin className="size-4" />}
-                  />
-                </Tooltip>
-                <Tooltip content="Picture for Instagram">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={toInstagram}
-                    aria-label="Get this quote as a picture for Instagram"
-                    icon={<Instagram className="size-4" />}
-                  />
-                </Tooltip>
+                <Menu
+                  label="Share this quote"
+                  icon={<Share className="size-4" />}
+                  side="top"
+                  items={[
+                    ...shareItems({ url: link, title: `A quote by ${quote.by}`, text: words }),
+                    { label: "Picture for Instagram", icon: <InstagramIcon className="size-4" />, onSelect: toInstagram },
+                  ]}
+                >
+                  Share
+                </Menu>
               </>
             )}
             <Button size="sm" variant="ghost" onClick={another} icon={<Shuffle className="size-4" />}>

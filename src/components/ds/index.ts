@@ -5,6 +5,7 @@ export { DataTable, type DataTableProps } from "./data-table";
 export { Disclosure, type DisclosureProps } from "./disclosure";
 export { Focus, type FocusProps } from "./focus";
 export { Label, type LabelProps } from "./label";
+export { Menu, type MenuItem, type MenuProps } from "./menu";
 export { PageFrame } from "./page-frame";
 export { Petal, type PetalProps } from "./petal";
 export { Panel, PanelSection, type PanelProps, type PanelSectionProps } from "./panel";

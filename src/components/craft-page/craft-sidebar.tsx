@@ -45,7 +45,9 @@ export function CraftSidebar({ items, selected, onSelect }: CraftSidebarProps) {
     <nav aria-label="Crafts" className="fixed left-4 top-1/2 z-30 hidden w-56 -translate-y-1/2 xl:block">
       <div className="relative">
         {/* The toggle: fixed in the corner, above both states of the box behind it */}
-        <div className="absolute left-1 top-1 z-10">
+        {/* Clipped to the shell's inner corner, so the hover tint is rounded like the box it sits in;
+            unclipped while focused, so the focus ring is not cut off */}
+        <div className="absolute left-1 top-1 z-10 overflow-hidden rounded-xl focus-within:overflow-visible">
           <Button
             variant="ghost"
             size="sm"

@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { catalog } from "@/components/craft-page/catalog";
 import { getPosts } from "@/lib/blog";
 import { siteUrl } from "@/lib/site";
 
@@ -14,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/craft`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...catalog.map((entry) => ({
+      url: `${siteUrl}/craft/${entry.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     { url: `${siteUrl}/resume`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/split`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { BadgeCheck, FileText, Linkedin, Mail, Twitter } from "lucide-react";
+import { BadgeCheck, FileText, Mail } from "lucide-react";
 import { Annotation, Button, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
+import { LinkedinIcon, XIcon } from "@/components/brand-icons";
 import { GithubMark } from "@/components/github-mark";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
@@ -8,8 +9,8 @@ import { CopyCommand } from "./copy-command";
 import { HireMe, MAILTO } from "./hire-me";
 
 const links = [
-  { name: "Twitter", href: contactInfo.twitter, icon: Twitter },
-  { name: "LinkedIn", href: contactInfo.linkedin, icon: Linkedin },
+  { name: "Twitter", href: contactInfo.twitter, icon: XIcon },
+  { name: "LinkedIn", href: contactInfo.linkedin, icon: LinkedinIcon },
   { name: "GitHub", href: contactInfo.github, icon: GithubMark },
   { name: "Email", href: `mailto:${contactInfo.email}`, icon: Mail },
   { name: "Resume", href: "/resume", icon: FileText },

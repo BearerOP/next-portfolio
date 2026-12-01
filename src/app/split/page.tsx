@@ -6,6 +6,8 @@ import { SplitGuide } from "@/components/split-tool/split-guide";
 import { SplitTool } from "@/components/split-tool/split-tool";
 
 export const metadata: Metadata = {
+  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  twitter: { card: "summary_large_image" },
   title: "Split // Cut a wide image into parts",
   description:
     "Cut a wide image into two, three or four parts that read as one continuous picture in a multi-image post. Runs in your browser; nothing is uploaded.",

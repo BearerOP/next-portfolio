@@ -5,6 +5,14 @@ const nextConfig = {
   // Lets a second build or dev server run beside the main one without the two
   // overwriting each other's output: NEXT_DIST_DIR=.next-verify next dev -p 3111
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  experimental: {
+    // Files that server code reads from disk at request time, which the build cannot see by
+    // following imports: the font the preview pictures are drawn with, and the blog posts
+    // (a post's preview picture is drawn on demand).
+    outputFileTracingIncludes: {
+      '/**': ['./src/assets/fonts/**', './content/blog/**'],
+    },
+  },
   images: {
     remotePatterns: [
       {

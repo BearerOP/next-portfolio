@@ -6,6 +6,8 @@ import { Navbar } from "@/components/navbar";
 import { personalInfo, resumeDownloadUrl, resumePreviewUrl } from "@/lib/resume";
 
 export const metadata: Metadata = {
+  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  twitter: { card: "summary_large_image" },
   title: "Resume // Ankit Yadav",
   description: "The resume of Ankit Yadav, full stack developer and design engineer.",
   alternates: { canonical: "/resume" },

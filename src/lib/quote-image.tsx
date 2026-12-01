@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { quoteCard } from "@/components/ds/tokens";
+import { serifFont } from "./og-font";
 import { getQuote, QUOTE_MARK, quotes } from "./quotes";
 
 /** Link previews (X, LinkedIn) and a square for Instagram. */
@@ -7,15 +8,6 @@ export const quoteImageSizes = {
   wide: { width: 1200, height: 630 },
   square: { width: 1080, height: 1080 },
 } as const;
-
-// Instrument Serif Italic, the face the quote is set in on the page (SIL OFL, see src/assets/fonts).
-// Loaded on first use, not on import: Next also imports the picture routes on the server just to
-// read their `size` and `alt`, where this relative URL cannot be fetched.
-let serif: Promise<ArrayBuffer> | undefined;
-const loadSerif = () =>
-  (serif ??= fetch(new URL("../assets/fonts/InstrumentSerif-Italic.ttf", import.meta.url)).then((response) =>
-    response.arrayBuffer()
-  ));
 
 const pad = (value: number) => String(value).padStart(3, "0");
 
@@ -110,7 +102,7 @@ export async function renderQuoteImage(id: string, shape: keyof typeof quoteImag
     {
       width,
       height,
-      fonts: [{ name: "Instrument Serif", data: await loadSerif(), style: "italic", weight: 400 }],
+      fonts: await serifFont(),
     }
   );
 }

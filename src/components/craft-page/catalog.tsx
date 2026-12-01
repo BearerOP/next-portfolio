@@ -3,6 +3,7 @@ import { FamilyStyleModal } from "@/components/craft/family-style-modal";
 import { OriginAwareCards } from "@/components/craft/origin-aware-cards";
 import { PackageMyWork } from "@/components/craft/package-my-work";
 import * as snippets from "@/components/craft/snippets";
+import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { ToastDemo } from "./toast-demo";
@@ -21,6 +22,8 @@ export interface CraftEntry {
   id: string;
   name: string;
   category: string;
+  /** Its main file in src/components/craft, for "Open in GitHub". */
+  sourceFile: string;
   /** Marks a recent addition in the index and on the home page. */
   isNew?: boolean;
   description: string;
@@ -36,9 +39,50 @@ export interface CraftEntry {
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
   {
+    id: "comet-text",
+    name: "Comet Text",
+    category: "Text",
+    sourceFile: "comet-text.tsx",
+    isNew: true,
+    description:
+      "Streaming text with a comet at its edge: a full block leads, and a trail of thinner and thinner bars resolves into the letters behind it",
+    demo: <CometTextDemo />,
+    stage: "centered",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file, React only, no dependencies. It runs on requestAnimationFrame and re-renders once per character.",
+        listings: { usage: snippets.cometTextUsage, source: snippets.cometTextSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Made for real streams", description: "Keep appending to the text and it carries on from where it is, instead of starting over" },
+      { title: "No reflow", description: "The whole text is laid out from the first frame, so lines wrap where they will end up and nothing below it moves" },
+      { title: "Any font", description: "Each bar takes the width of the character it stands in for, so it works in proportional type as well as mono" },
+      { title: "The trail is yours", description: "Pass any list of widths: a long soft tail, a short hard one, or a single block cursor" },
+      { title: "Readable by screen readers", description: "The text is real text from the start, not revealed character by character to assistive tech" },
+      { title: "Respects reduced motion", description: "The text simply appears" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["text", "string", "-", "The text to stream; append to it for a live stream"],
+        ["speed", "number", "70", "Characters per second"],
+        ["trail", "number[]", "9 steps", "Bar widths, leading edge first, each 0 to 1"],
+        ["trailColor", "string", "text colour, 55%", "Colour of the trail"],
+        ["loop", "boolean", "false", "Start over after finishing"],
+        ["loopDelay", "number", "1800", "Rest before looping, in ms"],
+        ["autoPlay", "boolean", "true", "Set false to hold the text hidden"],
+        ["onDone", "() => void", "-", "Called when the last character lands"],
+      ],
+    },
+  },
+  {
     id: "dia-footer",
     name: "Dia Footer",
     category: "Scroll",
+    sourceFile: "stretchy-footer.tsx",
     isNew: true,
     description:
       "A Dia-style rubber-band footer: pull past the end of the page and it lifts on a spring while columns of blurred colour stretch up from the floor, then wobble back",
@@ -82,6 +126,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "dia-text",
     name: "Dia Text",
     category: "Text",
+    sourceFile: "dia-text.tsx",
     isNew: true,
     description:
       "Text written in by a band of colour sweeping across it, then left in its base colour. A web port of the Dia-style text reveal, with no dependencies",
@@ -123,6 +168,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "package-my-work",
     name: "Package My Work",
     category: "Skill",
+    sourceFile: "package-my-work.tsx",
     description:
       "A Claude Code skill that turns UI work into a crisp, shareable clip, shown here as a looping before and after: the raw recording on the left, the packaged clip on the right",
     demo: <PackageMyWork />,
@@ -171,6 +217,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "toast-notification",
     name: "Toast Notification",
     category: "Notification",
+    sourceFile: "toast-notification.tsx",
     description:
       "Toast notification system with multiple toasts, stacking animations, and hover effects using Motion for React",
     demo: <ToastDemo />,
@@ -207,6 +254,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "family-style-modal",
     name: "Family Style Modal",
     category: "Modal",
+    sourceFile: "family-style-modal.tsx",
     description:
       "Multi-step modal component with smooth animations and stateful workflow using Framer Motion",
     demo: <FamilyStyleModal />,
@@ -239,6 +287,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "origin-aware-cards",
     name: "Origin Aware Cards",
     category: "Animation",
+    sourceFile: "origin-aware-cards.tsx",
     description: "Interactive card component with origin-aware animations using Framer Motion",
     demo: <OriginAwareCards />,
     stage: "centered",

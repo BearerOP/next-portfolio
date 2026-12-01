@@ -14,6 +14,7 @@ import {
 import { useCraft } from "@/contexts/craft-context";
 import { cn } from "@/lib/utils";
 import { catalog, type CraftStep } from "./catalog";
+import { CraftActions } from "./craft-actions";
 import { CraftSidebar } from "./craft-sidebar";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -114,15 +115,18 @@ export function CraftPage() {
           }
         >
           <PanelSection>
-            <h1 className="flex items-center gap-3 font-sans text-2xl font-semibold tracking-tight">
-              {entry.name}
-              {entry.isNew && (
-                <span className="bg-highlight px-2 py-1 font-mono text-label uppercase leading-none tracking-normal text-highlight-foreground">
-                  New
-                </span>
-              )}
-            </h1>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <h1 className="flex items-center gap-3 font-sans text-2xl font-semibold tracking-tight">
+                {entry.name}
+                {entry.isNew && (
+                  <span className="bg-highlight px-2 py-1 font-mono text-label uppercase leading-none tracking-normal text-highlight-foreground">
+                    New
+                  </span>
+                )}
+              </h1>
+              <CraftActions entry={entry} />
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
           </PanelSection>
         </Panel>
 

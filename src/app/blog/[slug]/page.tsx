@@ -26,6 +26,8 @@ export function generateMetadata({ params }: Props): Metadata {
     title: post.title,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
+    // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+    twitter: { card: "summary_large_image" },
     openGraph: { type: "article", title: post.title, description: post.description, publishedTime: post.date },
   };
 }

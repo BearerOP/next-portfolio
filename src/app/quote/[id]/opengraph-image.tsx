@@ -1,7 +1,6 @@
 import { getQuote } from "@/lib/quotes";
 import { quoteImageSizes, renderQuoteImage } from "@/lib/quote-image";
 
-export const runtime = "edge";
 export const size = quoteImageSizes.wide;
 export const contentType = "image/png";
 export const alt = "A quote from Ankit Yadav's portfolio";

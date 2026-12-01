@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 interface CraftContextType {
   selectedComponent: string;
@@ -9,27 +9,36 @@ interface CraftContextType {
 
 const CraftContext = createContext<CraftContextType | undefined>(undefined);
 
-export function CraftProvider({ children }: { children: ReactNode }) {
-  const [selectedComponent, setSelectedComponentState] = useState<string>("dia-footer");
+const STORAGE_KEY = "craft-selected-component";
+/** The newest craft, shown at /craft when nothing else was chosen. */
+const DEFAULT = "comet-text";
 
-  // Load from sessionStorage on mount
+interface CraftProviderProps {
+  children: ReactNode;
+  /** The craft named in the address (/craft/<id>). It wins over anything remembered. */
+  initial?: string;
+}
+
+export function CraftProvider({ children, initial }: CraftProviderProps) {
+  const [selectedComponent, setSelectedComponentState] = useState<string>(initial ?? DEFAULT);
+
+  // At the bare /craft address, return to the craft that was open last
   useEffect(() => {
-    const saved = sessionStorage.getItem("craft-selected-component");
-    if (saved) {
-      setSelectedComponentState(saved);
-    }
-  }, []);
+    if (initial) return;
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) setSelectedComponentState(saved);
+  }, [initial]);
 
-  // Save to sessionStorage when changed
   const setSelectedComponent = (id: string) => {
     setSelectedComponentState(id);
-    sessionStorage.setItem("craft-selected-component", id);
+    sessionStorage.setItem(STORAGE_KEY, id);
+    // Keep the address on the open craft, so it can be copied or shared as it is.
+    // No navigation: the page is already showing it.
+    window.history.replaceState(null, "", `/craft/${id}`);
   };
 
   return (
-    <CraftContext.Provider value={{ selectedComponent, setSelectedComponent }}>
-      {children}
-    </CraftContext.Provider>
+    <CraftContext.Provider value={{ selectedComponent, setSelectedComponent }}>{children}</CraftContext.Provider>
   );
 }
 
