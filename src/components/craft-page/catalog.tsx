@@ -20,6 +20,8 @@ export interface CraftEntry {
   id: string;
   name: string;
   category: string;
+  /** Marks a recent addition in the index and on the home page. */
+  isNew?: boolean;
   description: string;
   demo: ReactNode;
   /** `centered` puts the demo in the middle of a hatched stage; `fill` lets it draw edge to edge. */
@@ -190,6 +192,7 @@ export const catalog: readonly CraftEntry[] = [
     id: "dia-text",
     name: "Dia Text",
     category: "Text",
+    isNew: true,
     description:
       "Text written in by a band of colour sweeping across it, then left in its base colour. A web port of the Dia-style text reveal, with no dependencies",
     demo: <DiaTextDemo />,

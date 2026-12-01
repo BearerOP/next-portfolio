@@ -87,7 +87,8 @@ const config: Config = {
   			},
   			fill: {
   				DEFAULT: 'var(--fill)',
-  				strong: 'var(--fill-strong)'
+  				strong: 'var(--fill-strong)',
+  				solid: 'var(--fill-solid)'
   			},
   			live: 'hsl(var(--live))',
   			primary: {

@@ -70,7 +70,7 @@ export function CraftPage() {
             items={catalog.map((item, position) => ({
               id: item.id,
               label: item.name,
-              annotation: `${pad(position + 1)} // ${item.category}`,
+              annotation: `${pad(position + 1)} // ${item.category}${item.isNew ? " // New" : ""}`,
             }))}
           />
         </div>
@@ -109,7 +109,14 @@ export function CraftPage() {
           }
         >
           <PanelSection>
-            <h1 className="font-sans text-2xl font-semibold tracking-tight">{entry.name}</h1>
+            <h1 className="flex items-center gap-3 font-sans text-2xl font-semibold tracking-tight">
+              {entry.name}
+              {entry.isNew && (
+                <span className="bg-foreground px-2 py-1 font-mono text-label uppercase leading-none tracking-normal text-background">
+                  New
+                </span>
+              )}
+            </h1>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
           </PanelSection>
         </Panel>

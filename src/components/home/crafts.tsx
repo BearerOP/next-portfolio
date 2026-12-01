@@ -32,6 +32,7 @@ const demos = [
     componentId: "dia-text",
     // The colour band is the whole effect; in greyscale there is nothing to see
     inColour: true,
+    isNew: true,
   },
 ] as const;
 
@@ -74,7 +75,14 @@ export function Crafts() {
             />
             <div className="flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
-                <h3 className="truncate font-sans text-sm font-semibold">{demo.title}</h3>
+                <h3 className="flex items-center gap-2 font-sans text-sm font-semibold">
+                  <span className="truncate">{demo.title}</span>
+                  {"isNew" in demo && (
+                    <span className="shrink-0 bg-foreground px-1 py-0.5 font-mono text-label uppercase leading-none text-background">
+                      New
+                    </span>
+                  )}
+                </h3>
                 <p className="truncate text-xs text-muted-foreground">{demo.description}</p>
               </div>
               <Button

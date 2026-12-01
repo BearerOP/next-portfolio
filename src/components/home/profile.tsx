@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FileText, Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { BadgeCheck, FileText, Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { Annotation, Button, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
@@ -11,7 +11,7 @@ const links = [
   { name: "LinkedIn", href: contactInfo.linkedin, icon: Linkedin },
   { name: "GitHub", href: contactInfo.github, icon: Github },
   { name: "Email", href: `mailto:${contactInfo.email}`, icon: Mail },
-  { name: "Resume", href: personalInfo.resumeUrl, icon: FileText },
+  { name: "Resume", href: "/resume", icon: FileText },
 ] as const;
 
 const employer = workExperience.find((job) => job.current);
@@ -60,6 +60,11 @@ export function Profile() {
                 BearerOP
               </span>
             </Focus>
+            <span className="self-end">
+              <Tooltip content="Verified">
+                <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-foreground text-background" />
+              </Tooltip>
+            </span>
           </h1>
         </div>
       </div>

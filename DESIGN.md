@@ -40,6 +40,7 @@ Tokens are named for their **role**, never their value. A class says what the co
 | Outline | `border-line-strong` | The outer edge of a panel, a control, a tag |
 | Tint | `bg-fill` | Header strips, label cells, hover on rows |
 | Strong tint | `bg-fill-strong` | Hover on controls, image placeholders, skeletons |
+| Solid tint | `bg-fill-solid` | The strong tint, opaque: hover on a control that may sit on an image (secondary `Button`) |
 | Hatching | `bg-hatch` | Margins and empty states, never behind text |
 | Live | `bg-live` | Something happening right now (`StatusDot` only) |
 
@@ -81,7 +82,7 @@ Import everything from `@/components/ds`. Components take typed props and, excep
 | `Tooltip` | Naming an icon-only `Button` on hover and focus | Essential information; it is a hint, the `aria-label` is the name |
 | `Disclosure` | A list row with secondary detail that expands in place | Navigation |
 | `Reveal` | The entrance of one panel | Individual words or nested elements |
-| `Annotation` | A handwritten note in the gutter, outside the content column, with an arrow pointing in. Pass it to `Panel` via `annotation`, or place it in a `relative` box. A few per page. With `onClick` it is a button ("hire me") | Information the reader needs (hidden below `lg`, where there is no gutter), so a clickable note must repeat something the frame already offers. Never inside the frame |
+| `Annotation` | A handwritten note in the gutter, outside the content column, with an arrow pointing in. Pass it to `Panel` via `annotation`, or place it in a `relative` box. A few per page. With `onClick` it is a button ("hire me") and shakes once on hover | Information the reader needs (hidden below `lg`, where there is no gutter), so a clickable note must repeat something the frame already offers. Never inside the frame |
 | `Focus` | Framing a proper noun in the profile (name, handle, employer) with corner brackets that close in on hover and focus. Pass `href` to make it a link, or `pinned` to keep the frame drawn at rest (one per panel) | Sentences, or more than a few terms in a panel |
 | `Petal` | A drifting leaf in the margins. `PageFrame` scatters them already | Inside panels; it is the only soft, coloured shape and belongs to the margins |
 | `Tabs` | Switching between views of the same thing. `cells` for an index grid, `line` for compact tabs above content | Navigating to another page (use `Button href`) |
