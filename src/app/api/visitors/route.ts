@@ -17,13 +17,20 @@ const REVALIDATE_SECONDS = 3600;
 
 export const revalidate = 3600;
 
+/**
+ * "No count to show" is a normal answer, not a failure: the footer simply
+ * leaves the counter out. Answering 200 keeps a missing token or an upstream
+ * hiccup from showing up as a failed request in every visitor's console.
+ */
+const unavailable = () => NextResponse.json({ visitors: null, pageviews: null });
+
 export async function GET() {
   const token = process.env.VERCEL_ANALYTICS_TOKEN;
   const projectId = process.env.VERCEL_ANALYTICS_PROJECT_ID;
   const teamId = process.env.VERCEL_ANALYTICS_TEAM_ID;
 
   if (!token || !projectId) {
-    return NextResponse.json({ error: "Visitor count is not configured" }, { status: 503 });
+    return unavailable();
   }
 
   const url = new URL(ENDPOINT);
@@ -37,18 +44,18 @@ export async function GET() {
     });
     if (!response.ok) {
       console.error(`Vercel Web Analytics API responded ${response.status}`);
-      return NextResponse.json({ error: "Visitor count is unavailable" }, { status: 502 });
+      return unavailable();
     }
 
     const json: { data?: { visitors?: unknown; pageviews?: unknown } } = await response.json();
     const { visitors, pageviews } = json.data ?? {};
     if (typeof visitors !== "number" || typeof pageviews !== "number") {
-      return NextResponse.json({ error: "Unexpected analytics response" }, { status: 502 });
+      return unavailable();
     }
 
     return NextResponse.json({ visitors, pageviews });
   } catch (error) {
     console.error("Vercel Web Analytics request failed", error);
-    return NextResponse.json({ error: "Visitor count is unavailable" }, { status: 502 });
+    return unavailable();
   }
 }

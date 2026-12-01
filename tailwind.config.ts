@@ -91,6 +91,10 @@ const config: Config = {
   				solid: 'var(--fill-solid)'
   			},
   			live: 'hsl(var(--live))',
+  			highlight: {
+  				DEFAULT: 'hsl(var(--highlight))',
+  				foreground: 'hsl(var(--highlight-foreground))'
+  			},
   			primary: {
   				DEFAULT: 'hsl(var(--primary))',
   				foreground: 'hsl(var(--primary-foreground))'

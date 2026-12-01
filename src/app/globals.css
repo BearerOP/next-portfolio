@@ -46,6 +46,9 @@
 
     /* Status */
     --live: 142 71% 36%;
+    /* The one accent: the verified badge and "New" markers */
+    --highlight: 217 91% 53%;
+    --highlight-foreground: 0 0% 100%;
 
     /* Motion */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -77,6 +80,7 @@
     --hatch: rgb(255 255 255 / 0.06);
 
     --live: 142 71% 45%;
+    --highlight: 217 91% 60%;
   }
 }
 
@@ -479,4 +483,9 @@ html.projects-morph::view-transition-new(.project-thumb) {
   aspect-ratio: 1 / 1.35;
   min-height: 32rem;
   border: 0;
+}
+
+/* A scrolling list that has more below: its last rows fade out */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, black calc(100% - 4rem), transparent);
 }

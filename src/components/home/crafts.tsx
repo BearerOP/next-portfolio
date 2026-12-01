@@ -1,106 +1,137 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Annotation, Button, Label, Panel } from "@/components/ds";
-import { cn } from "@/lib/utils";
+import { CraftVideo } from "./craft-video";
 
-const demos = [
+interface Demo {
+  title: string;
+  description: string;
+  /** Recorded with the package-my-work skill; re-render from the .shot.json beside it. */
+  video: string;
+  /** The entry this opens in `src/components/craft-page/catalog.tsx`. */
+  componentId: string;
+  /** ISO date it was published. The list is shown newest first. */
+  date: string;
+  /** For a clip whose subject is colour itself; everything else is greyscale at rest. */
+  inColour?: boolean;
+  isNew?: boolean;
+}
+
+const demos: Demo[] = [
   {
-    title: "Origin Aware Card",
-    description: "Expandable cards with layout animations",
-    // Recorded with the package-my-work skill; re-render from the .shot.json beside it
-    video: "/videos/demo/origin-aware-cards-11s.mp4",
-    componentId: "origin-aware-cards",
-  },
-  {
-    title: "Family Style Modal",
-    description: "Multi-step animated modal with smooth transitions",
-    video: "/videos/demo/family-style-modal-11s.mp4",
-    componentId: "family-style-modal",
-  },
-  {
-    title: "Package My Work",
-    description: "A Claude Code skill that records UI work as a crisp, shareable clip",
-    // Rendered by the skill itself
-    video: "/videos/demo/package-my-work.mp4",
-    componentId: "package-my-work",
-  },
-  {
-    title: "Dia Text",
-    description: "Text written in by a sweeping band of colour",
-    video: "/videos/demo/dia-text-7s.mp4",
-    componentId: "dia-text",
-    // The colour band is the whole effect; in greyscale there is nothing to see
+    title: "Dia Footer",
+    description: "a rubber-band footer whose columns of colour stretch up as you pull past the end.",
+    video: "/videos/demo/dia-footer-7s.mp4",
+    componentId: "dia-footer",
+    date: "2026-12-01",
     inColour: true,
     isNew: true,
   },
-] as const;
+  {
+    title: "Dia Text",
+    description: "text written in by a sweeping band of colour.",
+    video: "/videos/demo/dia-text-7s.mp4",
+    componentId: "dia-text",
+    date: "2026-11-30",
+    inColour: true,
+    isNew: true,
+  },
+  {
+    title: "Package My Work",
+    description: "a Claude Code skill that records UI work as a crisp, shareable clip.",
+    // Rendered by the skill itself
+    video: "/videos/demo/package-my-work.mp4",
+    componentId: "package-my-work",
+    date: "2026-11-26",
+  },
+  {
+    title: "Family Style Modal",
+    description: "a multi-step modal that morphs between its steps.",
+    video: "/videos/demo/family-style-modal-11s.mp4",
+    componentId: "family-style-modal",
+    date: "2025-11-10",
+  },
+  {
+    title: "Origin Aware Card",
+    description: "cards that expand from where they sit and fold back into place.",
+    video: "/videos/demo/origin-aware-cards-11s.mp4",
+    componentId: "origin-aware-cards",
+    date: "2025-11-10",
+  },
+];
 
+// Sorted here so a new entry can be added anywhere in the list above
+const newestFirst = [...demos].sort((a, b) => b.date.localeCompare(a.date));
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** The craft page reads this to open on the right component. */
+const select = (componentId: string) => sessionStorage.setItem("craft-selected-component", componentId);
+
+/**
+ * Crafts as a column of figures, newest first: the clip on a full-width
+ * stage, then two ruled caption rows (figure number and title, date and link).
+ */
 export function Crafts() {
   return (
     <Panel
       id="craft"
       annotation={<Annotation side="left">try these</Annotation>}
       label="Lab // Craft"
-      meta={`Total: ${String(demos.length).padStart(2, "0")}`}
+      meta={`Total: ${pad(newestFirst.length)}`}
       footer={
         <>
-          <Label>Sheet 05</Label>
-          <Label>Interactive components</Label>
+          <Label>Sheet 03</Label>
+          <Button href="/craft" size="sm" variant="ghost" icon={<ArrowRight className="size-4" />}>
+            All crafts
+          </Button>
         </>
       }
     >
-      <div className="grid md:grid-cols-2">
-        {demos.map((demo, index) => (
-          <article
-            key={demo.componentId}
-            className={cn(
-              "media-mono-group flex flex-col border-b border-line last:border-b-0 md:border-b-0 md:odd:border-r",
-              // Second row onwards needs a rule above it on the two-column grid
-              index >= 2 && "md:border-t"
-            )}
-          >
-            <video
-              src={demo.video}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-label={`${demo.title} demo`}
-              className={cn(
-                "aspect-video w-full border-b border-line bg-fill-strong object-cover",
-                !("inColour" in demo) && "media-mono"
+      {newestFirst.map((demo, index) => (
+        <article key={demo.componentId} className="media-mono-group">
+          {/* Hatched band between figures, like the margin between drawings */}
+          {index > 0 && <div aria-hidden className="h-6 border-y border-line bg-hatch" />}
+          <CraftVideo src={demo.video} label={`${demo.title} demo`} inColour={demo.inColour} />
+          <div className="flex border-t border-line">
+            <div className="flex w-28 shrink-0 items-center whitespace-nowrap border-r border-line px-3 py-4 sm:w-32 sm:px-4">
+              <Label>Fig.{pad(index + 1)}</Label>
+            </div>
+            <h3 className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 p-4 font-sans text-sm">
+              <span>
+                <span className="font-semibold">{demo.title}</span>
+                <span className="text-muted-foreground"> – {demo.description}</span>
+              </span>
+              {demo.isNew && (
+                <span className="shrink-0 bg-highlight px-1 py-0.5 font-mono text-label uppercase leading-none text-highlight-foreground">
+                  New
+                </span>
               )}
-            />
-            <div className="flex items-center justify-between gap-4 p-4">
-              <div className="min-w-0">
-                <h3 className="flex items-center gap-2 font-sans text-sm font-semibold">
-                  <span className="truncate">{demo.title}</span>
-                  {"isNew" in demo && (
-                    <span className="shrink-0 bg-foreground px-1 py-0.5 font-mono text-label uppercase leading-none text-background">
-                      New
-                    </span>
-                  )}
-                </h3>
-                <p className="truncate text-xs text-muted-foreground">{demo.description}</p>
-              </div>
+            </h3>
+          </div>
+          <div className="flex border-t border-line">
+            <div className="flex w-28 shrink-0 items-center whitespace-nowrap border-r border-line px-3 py-4 sm:w-32 sm:px-4">
+              <Label>{formatDate(demo.date)}</Label>
+            </div>
+            <div className="flex items-center border-r border-line px-2">
               <Button
                 href="/craft"
                 size="sm"
-                aria-label={`Open ${demo.title} in Craft`}
-                // The craft page reads this to open on the right component
-                onClick={() => sessionStorage.setItem("craft-selected-component", demo.componentId)}
+                variant="ghost"
+                aria-label={`Get the code for ${demo.title}`}
+                onClick={() => select(demo.componentId)}
                 icon={<ArrowUpRight className="size-4" />}
               >
-                Open
+                Get the code
               </Button>
             </div>
-          </article>
-        ))}
-        {/* An odd count leaves the last cell empty; hatch it like any other margin */}
-        {demos.length % 2 === 1 && <div aria-hidden className="hidden border-t border-line bg-hatch md:block" />}
-      </div>
+          </div>
+        </article>
+      ))}
     </Panel>
   );
 }

@@ -1,5 +1,28 @@
 import { MetadataRoute } from "next";
 
+/**
+ * Shown in the browser's install dialog; one wide (desktop) and one narrow (phone).
+ * Retake both when the home page changes noticeably.
+ * Declared apart from the manifest because Next's type predates `form_factor`
+ * and `label`, which browsers require here.
+ */
+const screenshots = [
+  {
+    src: "/images/screenshot-desktop.png",
+    sizes: "1280x720",
+    type: "image/png",
+    form_factor: "wide",
+    label: "Home page on desktop",
+  },
+  {
+    src: "/images/screenshot-mobile.png",
+    sizes: "780x1688",
+    type: "image/png",
+    form_factor: "narrow",
+    label: "Home page on a phone",
+  },
+];
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Ankit Yadav - Portfolio",
@@ -25,19 +48,8 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
         purpose: "any",
       },
-      {
-        src: "/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
     ],
+    screenshots,
     categories: ["portfolio", "technology", "development"],
     orientation: "any",
     dir: "ltr",

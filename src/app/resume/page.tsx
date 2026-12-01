@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
 import { Button, Label, PageFrame, Panel, PanelSection } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
-import { personalInfo, resumePreviewUrl } from "@/lib/resume";
+import { personalInfo, resumeDownloadUrl, resumePreviewUrl } from "@/lib/resume";
 
 export const metadata: Metadata = {
   title: "Resume // Ankit Yadav",
@@ -26,9 +26,16 @@ export default function Resume() {
                     {personalInfo.fullName}, full stack developer and design engineer.
                   </p>
                 </div>
-                <Button href={personalInfo.resumeUrl} size="sm" icon={<ArrowUpRight className="size-4" />}>
-                  Open original
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {resumeDownloadUrl && (
+                    <Button href={resumeDownloadUrl} size="sm" icon={<Download className="size-4" />}>
+                      Download
+                    </Button>
+                  )}
+                  <Button href={personalInfo.resumeUrl} size="sm" icon={<ArrowUpRight className="size-4" />}>
+                    Open original
+                  </Button>
+                </div>
               </div>
             </PanelSection>
           </Panel>

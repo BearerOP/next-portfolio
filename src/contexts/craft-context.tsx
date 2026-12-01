@@ -10,7 +10,7 @@ interface CraftContextType {
 const CraftContext = createContext<CraftContextType | undefined>(undefined);
 
 export function CraftProvider({ children }: { children: ReactNode }) {
-  const [selectedComponent, setSelectedComponentState] = useState<string>("origin-aware-cards");
+  const [selectedComponent, setSelectedComponentState] = useState<string>("dia-footer");
 
   // Load from sessionStorage on mount
   useEffect(() => {

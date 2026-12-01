@@ -1,4 +1,5 @@
 import { PageFrame, Reveal } from "@/components/ds";
+import { BlogPosts } from "@/components/home/blog-posts";
 import { Crafts } from "@/components/home/crafts";
 import { Education, Experience } from "@/components/home/experience";
 import { GithubActivity } from "@/components/home/github-activity";
@@ -9,15 +10,31 @@ import { Projects } from "@/components/home/projects";
 import { Quote } from "@/components/home/quote";
 import { TechStack } from "@/components/home/tech-stack";
 import { SiteFooter } from "@/components/home/site-footer";
+import { getPosts } from "@/lib/blog";
+import { HashAnchor } from "@/components/hash-anchor";
 import { Navbar } from "@/components/navbar";
 
-// Each section is one Panel; the order here is the order on the sheet.
-const sections = [Profile, TechStack, GithubActivity, NowPlaying, Projects, Crafts, Experience, Education, Insights, Quote];
-
 export default function Home() {
+  // Each section is one Panel; the order here is the order on the sheet.
+  // The blog only takes a place once something is published.
+  const sections = [
+    Profile,
+    GithubActivity,
+    NowPlaying,
+    Crafts,
+    Projects,
+    ...(getPosts().length > 0 ? [BlogPosts] : []),
+    TechStack,
+    Experience,
+    Education,
+    Insights,
+    Quote,
+  ];
+
   return (
     <>
       <Navbar />
+      <HashAnchor />
       <PageFrame>
         <main className="flex flex-col gap-6">
           {sections.map((Section, index) => (

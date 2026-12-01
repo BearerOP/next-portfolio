@@ -41,6 +41,8 @@ interface AsLink {
   /** Internal path or absolute URL. External URLs open in a new tab. */
   href: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** The link points at the page (or section) being viewed. Navigation only. */
+  active?: boolean;
 }
 
 export type ButtonProps = ButtonBase & (WithText | IconOnly) & (AsButton | AsLink);
@@ -76,7 +78,8 @@ export function Button(props: ButtonProps) {
     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-40",
     variants[variant],
-    iconOnly ? sizes[size].icon : sizes[size].text
+    iconOnly ? sizes[size].icon : sizes[size].text,
+    props.href !== undefined && props.active && "bg-fill-strong text-foreground"
   );
 
   const content = (
@@ -110,6 +113,7 @@ export function Button(props: ButtonProps) {
         href={props.href}
         onClick={props.onClick}
         aria-label={props["aria-label"]}
+        aria-current={props.active ? "page" : undefined}
         className={className}
         data-hover-sound=""
         {...dataAttributes}

@@ -64,17 +64,24 @@ export function ToastContainer({ toasts, onClose, maxVisible = 3 }: ToastContain
                                     pointerEvents: isHovered || isTop ? 'auto' : 'none',
                                 }}
                             >
-                                <Toast
-                                    isOpen={true}
-                                    onClose={() => onClose(toast.id)}
-                                    variant={toast.variant}
-                                    title={toast.title}
-                                    message={toast.message}
-                                    duration={toast.duration}
-                                    showCloseButton={toast.showCloseButton}
-                                    width={toast.width}
-                                    standalone={false}
-                                />
+                                <div className="relative mx-auto w-fit">
+                                    <Toast
+                                        isOpen={true}
+                                        onClose={() => onClose(toast.id)}
+                                        variant={toast.variant}
+                                        title={toast.title}
+                                        message={toast.message}
+                                        duration={toast.duration}
+                                        showCloseButton={toast.showCloseButton}
+                                        width={toast.width}
+                                        standalone={false}
+                                    />
+                                    {/* Bridges the gap to the toast below, so the expanded stack is
+                                        one hover area and does not collapse between toasts */}
+                                    {isHovered && index > 0 && (
+                                        <div aria-hidden className="absolute inset-x-0 top-full h-6" />
+                                    )}
+                                </div>
                             </motion.div>
                         )
                     })}

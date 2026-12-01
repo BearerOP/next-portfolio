@@ -14,6 +14,7 @@ import {
 import { useCraft } from "@/contexts/craft-context";
 import { cn } from "@/lib/utils";
 import { catalog, type CraftStep } from "./catalog";
+import { CraftSidebar } from "./craft-sidebar";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -59,22 +60,26 @@ export function CraftPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <Panel label="Lab // Index" meta={`Total: ${pad(catalog.length)}`}>
-        {/* The grid's own right and bottom rules double the panel edge; pull them under it */}
-        <div className="-mb-px -mr-px overflow-hidden">
-          <Tabs
-            aria-label="Component"
-            variant="cells"
-            value={entry.id}
-            onChange={setSelectedComponent}
-            items={catalog.map((item, position) => ({
-              id: item.id,
-              label: item.name,
-              annotation: `${pad(position + 1)} // ${item.category}${item.isNew ? " // New" : ""}`,
-            }))}
-          />
-        </div>
-      </Panel>
+      <CraftSidebar items={catalog} selected={entry.id} onSelect={setSelectedComponent} />
+      {/* From `xl` up the sidebar is the index; below that there is no gutter for it */}
+      <div className="xl:hidden">
+        <Panel label="Lab // Index" meta={`Total: ${pad(catalog.length)}`}>
+          {/* The grid's own right and bottom rules double the panel edge; pull them under it */}
+          <div className="-mb-px -mr-px overflow-hidden">
+            <Tabs
+              aria-label="Component"
+              variant="cells"
+              value={entry.id}
+              onChange={setSelectedComponent}
+              items={catalog.map((item, position) => ({
+                id: item.id,
+                label: item.name,
+                annotation: `${pad(position + 1)} // ${item.category}${item.isNew ? " // New" : ""}`,
+              }))}
+            />
+          </div>
+        </Panel>
+      </div>
 
       {/* Keyed so tab and expand state reset when the component changes */}
       <div key={entry.id} className="flex flex-col gap-6">
@@ -112,7 +117,7 @@ export function CraftPage() {
             <h1 className="flex items-center gap-3 font-sans text-2xl font-semibold tracking-tight">
               {entry.name}
               {entry.isNew && (
-                <span className="bg-foreground px-2 py-1 font-mono text-label uppercase leading-none tracking-normal text-background">
+                <span className="bg-highlight px-2 py-1 font-mono text-label uppercase leading-none tracking-normal text-highlight-foreground">
                   New
                 </span>
               )}

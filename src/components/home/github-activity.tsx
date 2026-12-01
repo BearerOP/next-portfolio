@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Label, Panel, PanelSection, Segmented } from "@/components/ds";
+import { Github } from "lucide-react";
+import { Label, Panel, PanelSection, Segmented, TextLink } from "@/components/ds";
+import { contactInfo } from "@/lib/resume";
 import { cn } from "@/lib/utils";
 
 interface Day {
@@ -219,16 +221,27 @@ export function GithubActivity() {
     <Panel
       id="activity"
       label={mode === "hatch" ? "Activity // Hatching_matrix" : "Activity // Daily_counts"}
-      meta={ready ? `Total: ${state.data.totalContributions}` : "Last 12 months"}
+      meta={
+        <TextLink href={contactInfo.github} tone="muted" aria-label="BearerOP on GitHub">
+          <Github aria-hidden="true" className="size-3.5" />
+          @BearerOP
+        </TextLink>
+      }
       footer={
         <>
-          <Label>Sheet 03</Label>
-          <Label>@BearerOP</Label>
+          <Label>Sheet 02</Label>
+          {/* The hatching matrix follows the contribution graph on Parminder's portfolio */}
+          <Label>
+            Graph design by{" "}
+            <TextLink href="https://parminder.pro" tone="muted">
+              parminder.pro
+            </TextLink>
+          </Label>
         </>
       }
     >
       <PanelSection className="flex items-center justify-between gap-4 py-2">
-        <Label>Cells</Label>
+        <Label>{ready ? `Total: ${state.data.totalContributions} // Last 12 months` : "Last 12 months"}</Label>
         <Segmented aria-label="What each cell shows" options={modes} value={mode} onChange={choose} />
       </PanelSection>
       <PanelSection>

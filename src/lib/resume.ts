@@ -9,7 +9,7 @@ export const personalInfo = {
   fullName: "Ankit Yadav",
   firstName: "Ankit",
   lastName: "Yadav",
-  title: "Full Stack Developer cum Design Engineer",
+  title: "Founding Frontend and App Developer",
   headline: "Passionate Frontend Developer crafting elegant solutions",
   bio: "Experienced frontend developer proficient in web development, software engineering, and building scalable applications. Passionate about creating seamless user experiences and robust backend systems.",
   location: {
@@ -28,7 +28,7 @@ export const personalInfo = {
  * Drive updates the site with no deploy. The file must be shared as
  * "Anyone with the link". Empty: the page falls back to a link out.
  */
-const resumeDriveUrl: string = "https://drive.google.com/file/d/15ULeR-4YowSrZhRT37KcJ4OheFh298vD/view";
+const resumeDriveUrl: string = "https://drive.google.com/file/d/1513g3-9RBbzPEjsMEavDx3EvUddggFtL/view";
 
 const resumeFileId = resumeDriveUrl.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/)?.slice(1).find(Boolean);
 //https://drive.google.com/file/d/15ULeR-4YowSrZhRT37KcJ4OheFh298vD/view
@@ -91,7 +91,7 @@ export const education = [
     logo: "/images/logos/liet-logo.jpeg",
     achievements: [
       "Maintained 8.31 CGPA throughout the program",
-      "Coursework: Networking, Python, C/C++, JavaScript, DSA, OOPs",
+      "Coursework: Java, Python, C/C++, JavaScript, DSA, OOPs",
     ],
     description: "Focused on software engineering, data structures, object-oriented programming, and web development.",
   },
@@ -117,8 +117,8 @@ export const education = [
 export const workExperience = [
   {
     id: "elara",
-    company: "Elara",
-    position: "Frontend Developer",
+    company: "Elara AI",
+    position: "Founding Frontend and App Developer",
     location: "Remote",
     websiteUrl: "https://joinelara.com",
     relatedLinks: [
@@ -135,14 +135,17 @@ export const workExperience = [
     endDate: "Present",
     current: true,
     logo: "/images/logos/elara-logo.png",
-    description: "Developing AI-powered fashion styling platform at joinelara.com enabling personalized outfit suggestions, virtual try-ons, and digital wardrobe management.",
+    description: "Founding frontend and app developer on Elara AI, an AI fashion stylist with virtual try-on, on iOS, Android, the web and a browser extension.",
     responsibilities: [
-      "Developed AI-powered fashion styling platform enabling users to receive personalized outfit suggestions, generate virtual try-ons, create custom outfits, and manage digital wardrobes seamlessly",
-      "Built responsive UI components using Next.js, Tailwind CSS, and Shadcn UI with cohesive design system, custom color schemes, and Framer Motion animations for enhanced user engagement",
-      "Implemented Zustand for efficient state management across wardrobe organization, outfit creation, and AI suggestion features with real-time updates and seamless user interactions",
-      "Configured PWA capabilities and optimized performance through code splitting, lazy loading, and SEO enhancements, achieving improved Core Web Vitals scores and faster load times",
+      "Shipped iOS and Android apps from one React Native and Expo codebase, reaching 5,000+ installs and 4x growth in Android monthly active devices in 90 days",
+      "Designed a Liquid Glass UI across iOS and web with zoom transitions and enter and exit motion (Reanimated, Motion) that respects reduced-motion settings",
+      "Built virtual try-on end to end: live progress, iOS Live Activities, and prompt-based editing with version history",
+      "Built 8 home and lock screen widgets, a Control Center control, 6+ alternate app icons, and personalized rich push notifications with deep links",
+      "Built a live-camera wardrobe scan with on-device detection, parallel uploads, and automatic retry",
+      "Implemented SSE streaming with automatic session resumption after network drops, and cut the Android crash rate by 31%",
+      "Built subscriptions with in-app purchase, paywalls, and plan limits, plus Sign in with Apple and Google",
     ],
-    technologies: ["Next.js", "Expo", "React Native", "Swift", "Customer.io", "Figma", "Framer Motion", "Tailwind CSS"],
+    technologies: ["React Native", "Expo", "Reanimated", "WidgetKit", "Next.js", "Motion", "Zustand", "Tailwind CSS"],
   },
   {
     id: "jan-suraaj",
@@ -151,15 +154,14 @@ export const workExperience = [
     location: "Patna, Bihar",
     websiteUrl: "https://jansuraaj.org",
     startDate: "September 2025",
-    endDate: "December 2025",
+    endDate: "November 2025",
     current: false,
     logo: "/images/logos/jspt-logo.png",
-    description: "Developing comprehensive electoral software solutions supporting Bihar Assembly Elections 2025 campaign operations.",
+    description: "Built electoral software supporting campaign operations for the Bihar Assembly Elections 2025.",
     responsibilities: [
-      "Built production-grade Electronic Voting Machine interfaces supporting 74.2M voters across 243 constituencies, featuring authentic Indian EVM styling, LED indicators, and real-time audio feedback for Bihar Assembly Elections 2025",
-      "Automated constituency analysis using Google Apps Script, processing electoral data from 90,712+ polling stations across 120 constituencies, delivering real-time dashboards and analytics for 13M+ registered voters",
-      "Developed opinion poll visualization platforms and prediction tables for 200,000+ party members, matching industry-standard formats with full customization for rapid campaign deployment",
-      "Created interactive political dashboards with real-time electoral data management and voter sentiment analysis, supporting field operations across all 243 seats and 38 districts statewide",
+      "Built production-grade EVM interfaces supporting millions of voters across 243 constituencies with authentic Indian EVM styling, LED indicators, and real-time audio feedback for Bihar Assembly Elections 2025",
+      "Automated constituency analysis using Google Apps Script for polling stations, delivering real-time dashboards and analytics for 13M+ registered voters across 120 constituencies",
+      "Developed interactive political dashboards with opinion poll visualizations, prediction tables, and electoral data management supporting field operations across 243 seats statewide",
     ],
     technologies: ["Next.js", "Framer Motion", "TypeScript", "Tailwind CSS", "React", "Google Apps Script", "JavaScript", "Data Visualization", "Dashboard Development", "Electoral Systems"],
   },
@@ -172,9 +174,9 @@ export const workExperience = [
     endDate: "September 2025",
     current: false,
     logo: "/images/logos/spl-logo.png",
-    description: "Designed and developed internal applications using the Clappia no-code platform to streamline operations.",
+    description: "Designed and developed internal applications on the Clappia platform to streamline operations.",
     responsibilities: [
-      "Designed and developed internal attendance applications and digital forms using the Clappia no-code platform to streamline employee time tracking and reporting",
+      "Designed and developed internal attendance applications and digital forms using the Clappia platform to streamline employee time tracking and reporting",
       "Automated daily task checklists for individual staff based on their roles using Clappia, improving operational efficiency and accountability",
     ],
     technologies: ["Clappia", "No-Code Development", "Workflow Automation"],
@@ -184,7 +186,7 @@ export const workExperience = [
 // Skills organized by category
 export const skills = {
   coursework: [
-    { name: "Networking", level: "Advanced", years: 3 },
+    { name: "Java", level: "Advanced", years: 3 },
     { name: "Python", level: "Advanced", years: 3 },
     { name: "C/C++", level: "Advanced", years: 4 },
     { name: "JavaScript", level: "Advanced", years: 3 },
@@ -199,6 +201,14 @@ export const skills = {
     { name: "CSS3", level: "Advanced", years: 4 },
     { name: "Tailwind CSS", level: "Advanced", years: 2 },
     { name: "Shadcn UI", level: "Advanced", years: 1 },
+    { name: "Motion", level: "Advanced", years: 2 },
+    { name: "Zustand", level: "Advanced", years: 1 },
+  ],
+  mobile: [
+    { name: "React Native", level: "Advanced", years: 1 },
+    { name: "Expo", level: "Advanced", years: 1 },
+    { name: "Reanimated", level: "Advanced", years: 1 },
+    { name: "WidgetKit", level: "Intermediate", years: 1 },
   ],
   backend: [
     { name: "Node.js", level: "Advanced", years: 3 },
@@ -213,6 +223,7 @@ export const skills = {
   tools: [
     { name: "Git", level: "Advanced", years: 3 },
     { name: "Postman", level: "Advanced", years: 3 },
+    { name: "Firebase", level: "Advanced", years: 2 },
     { name: "Linux", level: "Intermediate", years: 2 },
     { name: "Selenium", level: "Intermediate", years: 1 },
   ],
@@ -248,7 +259,14 @@ export const allSkills = [
   "C/C++",
   "DSA",
   "OOPs",
-  "Networking",
+  "Java",
+  "React Native",
+  "Expo",
+  "Reanimated",
+  "Zustand",
+  "WidgetKit",
+  "Firebase",
+  "Motion",
   "Web Development",
   "Software Engineering",
   "Full Stack Development",
@@ -668,3 +686,7 @@ export type Certification = typeof certifications[number];
 export type Achievement = typeof achievements[number];
 export type Language = typeof languages[number];
 export type Testimonial = typeof testimonials[number];
+/** A direct download of the same file, or `undefined` until the link above is set. */
+export const resumeDownloadUrl = resumeFileId
+  ? `https://drive.google.com/uc?export=download&id=${resumeFileId}`
+  : undefined;

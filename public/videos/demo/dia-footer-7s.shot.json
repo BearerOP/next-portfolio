@@ -1,0 +1,30 @@
+{
+  "url": "http://localhost:3111/craft",
+  "output": "out/dia-footer-7s.mp4",
+  "pointer": "mouse",
+  "viewport": { "width": 1280, "height": 800 },
+  "frame": "[data-stretchy-demo]",
+  "padding": 0,
+  "outputWidth": 1920,
+  "theme": "dark",
+  "cursorStart": { "x": 420, "y": 560 },
+  "setup": [
+    {
+      "do": "eval",
+      "js": "sessionStorage.setItem('craft-selected-component','dia-footer'); location.reload()"
+    },
+    { "do": "wait", "ms": 4000 },
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true] { visibility: hidden !important }</style>'); const demo = document.querySelector('[data-stretchy-demo]'); demo.style.height = Math.round(demo.clientWidth * 9 / 16) + 'px'; demo.scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    { "do": "wait", "ms": 800 }
+  ],
+  "steps": [
+    { "do": "wait", "ms": 500 },
+    { "do": "click", "to": "[data-stretchy-demo] button" },
+    { "do": "wait", "ms": 2600 },
+    { "do": "click" },
+    { "do": "wait", "ms": 2600 }
+  ]
+}

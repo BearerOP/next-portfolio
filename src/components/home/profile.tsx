@@ -62,7 +62,7 @@ export function Profile() {
             </Focus>
             <span className="self-end">
               <Tooltip content="Verified">
-                <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-foreground text-background" />
+                <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-highlight text-highlight-foreground" />
               </Tooltip>
             </span>
           </h1>

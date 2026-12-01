@@ -4,6 +4,7 @@ import { skills } from "@/lib/resume";
 
 const groups = [
   { label: "Frontend", items: skills.frontend },
+  { label: "Mobile", items: skills.mobile },
   { label: "Backend", items: skills.backend },
   { label: "Database", items: skills.database },
   { label: "Tools", items: skills.tools },
@@ -19,7 +20,7 @@ export function TechStack() {
       meta={`Total: ${total}`}
       footer={
         <>
-          <Label>Sheet 02</Label>
+          <Label>Sheet 05</Label>
           <Label>{groups.length} groups</Label>
         </>
       }

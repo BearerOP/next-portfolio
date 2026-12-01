@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export interface DiaTextProps {
-  /** One string, or several to cycle through when `loop` is on. */
-  text: string | readonly string[];
+  /**
+   * One line, or several to cycle through when `loop` is on. A line is a
+   * string, or inline markup such as `<>Built <em>end to end</em></>`.
+   */
+  text: ReactNode | readonly ReactNode[];
   /** The colours inside the moving band, leading edge last. */
   sweepColors?: readonly string[];
   /** What the text settles into behind the band. Defaults to the surrounding text colour. */
@@ -55,6 +58,14 @@ function sweepGradient(colors: readonly string[], base: string, bandRatio: numbe
   return `linear-gradient(90deg, ${base} 0%, ${base} ${bandStart.toFixed(3)}%, ${stops.join(", ")}, transparent ${bandEnd.toFixed(3)}%, transparent 100%)`;
 }
 
+/** The words of a line, whatever markup it carries: what decides whether the line has changed. */
+function plainText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plainText).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return plainText(node.props.children);
+  return "";
+}
+
 /**
  * Text that is written in by a band of colour sweeping across it, the way Dia
  * reveals a line. Works on any text, wrapped or not; the type comes from
@@ -74,9 +85,11 @@ export function DiaText({
   style,
   onSweepEnd,
 }: DiaTextProps) {
-  const textKey = Array.isArray(text) ? text.join("\u0000") : (text as string);
-  const texts = useMemo(() => textKey.split("\u0000"), [textKey]);
-  const isMulti = texts.length > 1;
+  const texts: readonly ReactNode[] = Array.isArray(text) ? text : [text];
+  const count = texts.length;
+  // Compared by their words, so inline JSX that is rebuilt every render does not restart the sweep
+  const textKey = texts.map(plainText).join("\u0000");
+  const isMulti = count > 1;
 
   const [index, setIndex] = useState(0);
   /** Bumped to replay the sweep when the text itself has not changed. */
@@ -96,7 +109,7 @@ export function DiaText({
     let timer: ReturnType<typeof setTimeout> | undefined;
     const running: Animation[] = [];
     const next = () => {
-      if (isMulti) setIndex((current) => (current + 1) % texts.length);
+      if (isMulti) setIndex((current) => (current + 1) % count);
       setCycle((current) => current + 1);
     };
 
@@ -148,7 +161,7 @@ export function DiaText({
       clearTimeout(timer);
       for (const animation of running) animation.cancel();
     };
-  }, [label, index, cycle, autoPlay, duration, delay, loop, loopDelay, isMulti, texts.length]);
+  }, [textKey, index, cycle, autoPlay, duration, delay, loop, loopDelay, isMulti, count]);
 
   return (
     <span
@@ -157,8 +170,10 @@ export function DiaText({
       className={className}
       style={{
         display: "inline-block",
-        // Room for italic and swash overhang, which the clip would otherwise shave off
-        paddingInline: "0.08em",
+        // The text is only painted inside this box, so it needs room for what hangs outside the
+        // line: italic and swash overhang at the sides, descenders and accents above and below
+        paddingInline: "0.12em",
+        paddingBlock: "0.2em",
         backgroundImage: sweepGradient(sweepColors, baseColor, bandRatio),
         backgroundSize: `${(2 + bandRatio) * 100}% 100%`,
         backgroundRepeat: "no-repeat",

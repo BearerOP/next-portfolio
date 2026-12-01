@@ -28,12 +28,11 @@ export function Panel({ label, meta, footer, live = false, id, annotation, child
   return (
     <section id={id} aria-label={label} className="cross-rules border border-line-strong bg-background">
       {annotation}
-      <header className="flex items-center justify-between gap-4 border-b border-line bg-fill px-4 py-2">
+      <header className="flex items-center justify-between gap-4 border-b border-line bg-fill px-4 py-3">
         <span className="flex min-w-0 items-center gap-2">
           <StatusDot state={live ? "live" : "idle"} />
-          <Label as="h2" tone="default" className="truncate">
-            {label}
-          </Label>
+          {/* A step up from `Label`: the heading has to outrank the annotations around it */}
+          <h2 className="truncate font-mono text-xs font-bold uppercase tracking-widest text-foreground">{label}</h2>
         </span>
         {meta && <Label className="shrink-0">{meta}</Label>}
       </header>

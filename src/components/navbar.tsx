@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { Github } from "lucide-react";
 import { Button } from "@/components/ds";
+import { getPosts } from "@/lib/blog";
 import { contactInfo, personalInfo } from "@/lib/resume";
 import { AmbientSound } from "./ambient-sound";
 import { BookCallButton } from "./book-call-button";
+import { CommandMenu } from "./command-menu";
+import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
-const links = [
-  { label: "Home", href: "/" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Craft", href: "/craft" },
-  { label: "Split", href: "/split" },
-  { label: "Blog", href: "/blog" },
-] as const;
+/** A short vertical rule between the controls on the right. */
+const rule = <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-line-strong sm:block" />;
 
 export function Navbar() {
+  // Only what the command menu lists; the menu is a client component
+  const posts = getPosts().map(({ slug, title }) => ({ slug, title }));
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-background/80 backdrop-blur-md">
       <nav aria-label="Main" className="flex h-14 items-center gap-4 px-4">
@@ -31,24 +31,22 @@ export function Navbar() {
           </Link>
         </div>
 
-        <div className="hidden items-center md:flex">
-          {links.map((link, index) => (
-            <Button key={link.href} href={link.href} variant="ghost" size="sm">
-              <span className="opacity-50">{String(index + 1).padStart(2, "0")} {"//"}</span>
-              {link.label}
-            </Button>
-          ))}
-        </div>
+        <NavLinks />
 
         <div className="flex flex-1 items-center justify-end gap-2">
+          <CommandMenu posts={posts} />
+          {rule}
           <Button
             href={contactInfo.github}
             variant="ghost"
             aria-label="GitHub profile"
             icon={<Github className="size-4" />}
           />
+          {rule}
           <AmbientSound />
+          {rule}
           <ThemeToggle />
+          {rule}
           <BookCallButton />
         </div>
       </nav>

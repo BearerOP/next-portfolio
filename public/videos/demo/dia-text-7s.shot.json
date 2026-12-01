@@ -2,7 +2,10 @@
   "url": "http://localhost:3111/craft",
   "output": "out/dia-text-7s.mp4",
   "pointer": "none",
-  "viewport": { "width": 1280, "height": 800 },
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
   "frame": "[data-craft-stage]",
   "padding": 0,
   "outputWidth": 1920,
@@ -12,16 +15,27 @@
       "do": "eval",
       "js": "sessionStorage.setItem('craft-selected-component','dia-text'); location.reload()"
     },
-    { "do": "wait", "ms": 4000 },
+    {
+      "do": "wait",
+      "ms": 4000
+    },
     {
       "do": "eval",
-      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true] { visibility: hidden !important }</style>'); document.querySelector('[data-craft-stage]').scrollIntoView({ block: 'center', behavior: 'instant' })"
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true] { visibility: hidden !important }</style>'); const stage = document.querySelector('[data-craft-stage]'); stage.style.height = Math.round(stage.clientWidth * 9 / 16) + 'px'; stage.scrollIntoView({ block: 'center', behavior: 'instant' })"
     },
-    { "do": "wait", "ms": 800 },
+    {
+      "do": "wait",
+      "ms": 800
+    },
     {
       "do": "eval",
       "js": "new Promise((done) => {\n  const line = document.querySelector('[data-dia-demo] [data-index]');\n  let left = line.dataset.index !== '0';\n  const id = setInterval(() => {\n    const now = document.querySelector('[data-dia-demo] [data-index]').dataset.index;\n    if (now !== '0') left = true;\n    else if (left) { clearInterval(id); done(); }\n  }, 4);\n})"
     }
   ],
-  "steps": [{ "do": "wait", "ms": 6930 }]
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 6930
+    }
+  ]
 }
