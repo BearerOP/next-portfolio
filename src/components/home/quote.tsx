@@ -4,6 +4,7 @@ import { Shuffle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DiaText } from "@/components/craft/dia-text";
 import { Button, Label, Panel, PanelSection } from "@/components/ds";
+import useSound from "@/hooks/use-sound";
 import { quotes } from "@/lib/quotes";
 import { cn } from "@/lib/utils";
 
@@ -23,13 +24,18 @@ export function Quote() {
 
   useEffect(() => setIndex(Math.floor(Math.random() * quotes.length)), []);
 
-  const another = () =>
+  // The same chime as the "hire me" note
+  const chime = useSound("/audio/switch.wav");
+
+  const another = () => {
+    chime();
     setIndex((current) => {
       if (quotes.length < 2) return current;
       let next = current;
       while (next === current) next = Math.floor(Math.random() * quotes.length);
       return next;
     });
+  };
 
   const quote = index === null ? null : quotes[index];
 
