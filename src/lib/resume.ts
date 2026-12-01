@@ -22,6 +22,22 @@ export const personalInfo = {
   resumeUrl: "https://dub.sh/resume189",
 } as const;
 
+/**
+ * The Google Drive share link of the resume PDF (".../file/d/<id>/view").
+ * The /resume page embeds Drive's own preview of it, so replacing the file in
+ * Drive updates the site with no deploy. The file must be shared as
+ * "Anyone with the link". Empty: the page falls back to a link out.
+ */
+const resumeDriveUrl: string = "https://drive.google.com/file/d/15ULeR-4YowSrZhRT37KcJ4OheFh298vD/view";
+
+const resumeFileId = resumeDriveUrl.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/)?.slice(1).find(Boolean);
+//https://drive.google.com/file/d/15ULeR-4YowSrZhRT37KcJ4OheFh298vD/view
+/** Drive's embeddable viewer for the resume, or `undefined` until the link above is set. */
+export const resumePreviewUrl = resumeFileId
+  ? `https://drive.google.com/file/d/${resumeFileId}/preview`
+  : undefined;
+
+
 // Contact Information
 export const contactInfo = {
   email: "work.ankit189@gmail.com",

@@ -35,6 +35,8 @@ export function HireMe() {
     setTimeout(() => {
       window.location.href = MAILTO;
       busy.current = false;
+      // Already shaking from hover means no animation end fires to clear this
+      setWiggling(false);
     }, WIGGLE_MS);
   };
 

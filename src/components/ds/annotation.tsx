@@ -14,7 +14,7 @@ export interface AnnotationProps {
   onClick?: () => void;
   /** Required with `onClick`: says what the note does, e.g. "Email me". */
   "aria-label"?: string;
-  /** Shakes the words once. Set it on click and clear it in `onWiggleEnd`. */
+  /** Shakes the words once. Set it on click and clear it in `onWiggleEnd`. A clickable note also shakes on hover. */
   wiggling?: boolean;
   onWiggleEnd?: () => void;
 }
@@ -49,7 +49,7 @@ export function Annotation({
     // Clear the column padding and the hatched strip before the note starts
     side === "left" ? "right-full mr-12" : "left-full ml-12 flex-row-reverse",
     onClick
-      ? "transition-[color,transform] duration-press ease-out hover:text-foreground active:scale-press focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+      ? "group/note transition-[color,transform] duration-press ease-out hover:text-foreground active:scale-press focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       : "pointer-events-none"
   );
 
@@ -60,7 +60,9 @@ export function Annotation({
           onAnimationEnd={onWiggleEnd}
           className={cn(
             "block whitespace-nowrap font-hand text-xl leading-none",
-            wiggling && "motion-safe:animate-wiggle"
+            wiggling && "motion-safe:animate-wiggle",
+            // A clickable note shakes once when pointed at
+            onClick && "motion-safe:group-hover/note:animate-wiggle"
           )}
         >
           {children}

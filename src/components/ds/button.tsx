@@ -47,7 +47,8 @@ export type ButtonProps = ButtonBase & (WithText | IconOnly) & (AsButton | AsLin
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-foreground text-background border-foreground hover:bg-foreground/85",
-  secondary: "bg-background text-foreground border-line-strong hover:bg-fill-strong",
+  // Opaque on hover too: a secondary button can sit on an image
+  secondary: "bg-background text-foreground border-line-strong hover:bg-fill-solid",
   ghost: "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-fill-strong",
 };
 

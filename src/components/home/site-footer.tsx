@@ -7,7 +7,7 @@ const links = [
   { label: "LinkedIn", href: contactInfo.linkedin },
   { label: "GitHub", href: contactInfo.github },
   { label: "Mail", href: `mailto:${contactInfo.email}` },
-  { label: "Resume", href: personalInfo.resumeUrl },
+  { label: "Resume", href: "/resume" },
 ] as const;
 
 /** Site footer: the row of social links under the last panel. */
