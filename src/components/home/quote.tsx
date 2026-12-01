@@ -1,15 +1,14 @@
 "use client";
 
-import { Shuffle } from "lucide-react";
+import { Instagram, Linkedin, Shuffle, Twitter } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { DiaText } from "@/components/craft/dia-text";
-import { Button, Label, Panel, PanelSection } from "@/components/ds";
+import { Button, Label, Panel, PanelSection, Tooltip } from "@/components/ds";
 import useSound from "@/hooks/use-sound";
-import { quotes } from "@/lib/quotes";
+import { QUOTE_MARK, quotes } from "@/lib/quotes";
+import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
-
-const QUOTE_MARK =
-  "M25.086 77.292c-4.821 0-9.115-1.205-12.882-3.616-3.767-2.561-6.78-6.102-9.04-10.622C1.054 58.534 0 53.411 0 47.686c0-5.273.904-10.396 2.712-15.368 1.959-4.972 4.746-9.567 8.362-13.786a59.042 59.042 0 0 1 12.43-11.3C28.325 3.917 33.599 1.507 39.324 0l11.074 13.786c-6.479 2.561-11.677 5.951-15.594 10.17-3.767 4.219-5.65 7.835-5.65 10.848 0 1.356.377 2.863 1.13 4.52.904 1.507 2.637 3.089 5.198 4.746 3.767 2.41 6.328 4.972 7.684 7.684 1.507 2.561 2.26 5.5 2.26 8.814 0 5.123-1.959 9.19-5.876 12.204-3.767 3.013-8.588 4.52-14.464 4.52Zm54.24 0c-4.821 0-9.115-1.205-12.882-3.616-3.767-2.561-6.78-6.102-9.04-10.622-2.11-4.52-3.164-9.643-3.164-15.368 0-5.273.904-10.396 2.712-15.368 1.959-4.972 4.746-9.567 8.362-13.786a59.042 59.042 0 0 1 12.43-11.3C82.565 3.917 87.839 1.507 93.564 0l11.074 13.786c-6.479 2.561-11.677 5.951-15.594 10.17-3.767 4.219-5.65 7.835-5.65 10.848 0 1.356.377 2.863 1.13 4.52.904 1.507 2.637 3.089 5.198 4.746 3.767 2.41 6.328 4.972 7.684 7.684 1.507 2.561 2.26 5.5 2.26 8.814 0 5.123-1.959 9.19-5.876 12.204-3.767 3.013-8.588 4.52-14.464 4.52Z";
 
 /** How long the colour band takes to cross a quote. */
 const SWEEP_MS = 1200;
@@ -39,6 +38,40 @@ export function Quote() {
 
   const quote = index === null ? null : quotes[index];
 
+  // Each quote has a page of its own (/quote/67) whose link preview is a picture of the quote,
+  // which is how the picture gets into a post: X and LinkedIn take a link, not an image.
+  const number = index === null ? null : index + 1;
+  const link = `${siteUrl}/quote/${number}`;
+  const words = quote ? `\u201c${quote.text}\u201d \u2014 ${quote.by}` : "";
+
+  // Instagram has no "post this" link. On a phone, hand the picture to the share sheet
+  // (Instagram is in it); anywhere else save it, to be posted by hand.
+  const toInstagram = async () => {
+    if (number === null) return;
+    try {
+      const response = await fetch(`/quote/${number}/square`);
+      if (!response.ok) throw new Error(`Picture request failed: ${response.status}`);
+      const file = new File([await response.blob()], `quote-${number}.png`, { type: "image/png" });
+      // Only on touch devices: a desktop share sheet has no Instagram in it
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      if (touch && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: words });
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = file.name;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      toast("Picture saved. Post it from Instagram.");
+    } catch (error) {
+      // Closing the share sheet is not a failure
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast("Could not make the picture. Try again.");
+    }
+  };
+
   return (
     <Panel
       id="quote"
@@ -47,9 +80,43 @@ export function Quote() {
       footer={
         <>
           <Label>Sheet 09</Label>
-          <Button size="sm" variant="ghost" onClick={another} icon={<Shuffle className="size-4" />}>
-            Another
-          </Button>
+          <div className="flex items-center gap-1">
+            {quote && (
+              <>
+                <Label className="mr-1 hidden sm:inline">Share</Label>
+                <Tooltip content="Post on X">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    href={`https://x.com/intent/post?text=${encodeURIComponent(words)}&url=${encodeURIComponent(link)}`}
+                    aria-label="Share this quote on X"
+                    icon={<Twitter className="size-4" />}
+                  />
+                </Tooltip>
+                <Tooltip content="Post on LinkedIn">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}
+                    aria-label="Share this quote on LinkedIn"
+                    icon={<Linkedin className="size-4" />}
+                  />
+                </Tooltip>
+                <Tooltip content="Picture for Instagram">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={toInstagram}
+                    aria-label="Get this quote as a picture for Instagram"
+                    icon={<Instagram className="size-4" />}
+                  />
+                </Tooltip>
+              </>
+            )}
+            <Button size="sm" variant="ghost" onClick={another} icon={<Shuffle className="size-4" />}>
+              Another
+            </Button>
+          </div>
         </>
       }
     >

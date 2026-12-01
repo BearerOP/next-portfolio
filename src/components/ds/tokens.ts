@@ -13,6 +13,18 @@ export const graphRamp = {
 /** The petal's leaf-to-sky gradient. The one soft colour on the sheet. */
 export const petalGradient = { from: "#a6c9a9", to: "#8da7ff" } as const;
 
+/**
+ * The shareable quote picture (`src/lib/quote-image.tsx`), drawn outside the
+ * browser where CSS variables do not exist. Mirrors the dark sheet.
+ */
+export const quoteCard = {
+  background: "#0a0a0a",
+  foreground: "#ededed",
+  muted: "#8f8f8f",
+  line: "#2e2e2e",
+  mark: "#1f1f1f",
+} as const;
+
 /** Painted behind an exported JPEG, which has no transparency. */
 export const exportMatte = "#ffffff";
 

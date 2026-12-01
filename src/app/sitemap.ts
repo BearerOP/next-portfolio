@@ -5,6 +5,8 @@ import { siteUrl } from "@/lib/site";
 /**
  * One entry per page. Sections of the home page (`/#projects` and so on) are
  * left out: a sitemap lists documents, and crawlers drop the fragment.
+ * The /quote/<n> pages are left out too: they exist for sharing and are
+ * marked noindex, and a sitemap should only list pages meant for search.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

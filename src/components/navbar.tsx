@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Github } from "lucide-react";
 import { Button } from "@/components/ds";
 import { getPosts } from "@/lib/blog";
 import { contactInfo, personalInfo } from "@/lib/resume";
 import { AmbientSound } from "./ambient-sound";
 import { BookCallButton } from "./book-call-button";
 import { CommandMenu } from "./command-menu";
+import { GithubMark } from "./github-mark";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -40,7 +40,7 @@ export function Navbar() {
             href={contactInfo.github}
             variant="ghost"
             aria-label="GitHub profile"
-            icon={<Github className="size-4" />}
+            icon={<GithubMark className="size-4" />}
           />
           {rule}
           <AmbientSound />

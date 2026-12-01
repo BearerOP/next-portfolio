@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Annotation, Button, Label, Panel, PanelSection, Segmented, Tag } from "@/components/ds";
+import { GithubMark } from "@/components/github-mark";
 import { projects } from "@/lib/resume";
 import { cn } from "@/lib/utils";
 import { ProjectImage } from "./project-image";
@@ -85,7 +86,7 @@ function Links({ project }: { project: Project }) {
           href={sourceUrl}
           size="sm"
           variant="ghost"
-          icon={project.buttonText ? undefined : <Github className="size-4" />}
+          icon={project.buttonText ? undefined : <GithubMark className="size-4" />}
         >
           {project.buttonText ?? "Source"}
         </Button>

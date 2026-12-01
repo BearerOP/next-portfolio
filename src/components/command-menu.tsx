@@ -7,7 +7,6 @@ import {
   CornerDownLeft,
   FileText,
   FolderKanban,
-  Github,
   Home,
   Linkedin,
   Mail,
@@ -26,13 +25,14 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { toast } from "sonner";
 import { Button } from "@/components/ds";
 import { contactInfo } from "@/lib/resume";
+import { GithubMark } from "./github-mark";
 import { cn } from "@/lib/utils";
 
 interface Command {
   id: string;
   group: "Menu" | "Craft" | "Blog" | "Links" | "Actions";
   label: string;
-  icon: LucideIcon;
+  icon: LucideIcon | typeof GithubMark;
   /** Extra words the search matches, beyond the label. */
   keywords?: string;
   /** Second key of a "G then letter" shortcut that works anywhere on the site. */
@@ -164,7 +164,7 @@ export function CommandMenu({ posts }: CommandMenuProps) {
         verb: "Read post",
         run: visit(`/blog/${post.slug}`),
       })),
-      { id: "github", group: "Links", label: "GitHub", icon: Github, verb: "Open link", run: external(contactInfo.github) },
+      { id: "github", group: "Links", label: "GitHub", icon: GithubMark, verb: "Open link", run: external(contactInfo.github) },
       { id: "twitter", group: "Links", label: "Twitter", icon: Twitter, keywords: "x", verb: "Open link", run: external(contactInfo.twitter) },
       { id: "linkedin", group: "Links", label: "LinkedIn", icon: Linkedin, verb: "Open link", run: external(contactInfo.linkedin) },
       {

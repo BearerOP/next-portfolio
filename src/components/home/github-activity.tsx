@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Github } from "lucide-react";
+import { GithubMark } from "@/components/github-mark";
 import { Label, Panel, PanelSection, Segmented, TextLink } from "@/components/ds";
 import { contactInfo } from "@/lib/resume";
 import { cn } from "@/lib/utils";
@@ -223,7 +223,7 @@ export function GithubActivity() {
       label={mode === "hatch" ? "Activity // Hatching_matrix" : "Activity // Daily_counts"}
       meta={
         <TextLink href={contactInfo.github} tone="muted" aria-label="BearerOP on GitHub">
-          <Github aria-hidden="true" className="size-3.5" />
+          <GithubMark className="size-3.5" />
           @BearerOP
         </TextLink>
       }

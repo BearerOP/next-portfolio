@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { BadgeCheck, FileText, Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { BadgeCheck, FileText, Linkedin, Mail, Twitter } from "lucide-react";
 import { Annotation, Button, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
+import { GithubMark } from "@/components/github-mark";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
 import { CopyCommand } from "./copy-command";
@@ -9,7 +10,7 @@ import { HireMe, MAILTO } from "./hire-me";
 const links = [
   { name: "Twitter", href: contactInfo.twitter, icon: Twitter },
   { name: "LinkedIn", href: contactInfo.linkedin, icon: Linkedin },
-  { name: "GitHub", href: contactInfo.github, icon: Github },
+  { name: "GitHub", href: contactInfo.github, icon: GithubMark },
   { name: "Email", href: `mailto:${contactInfo.email}`, icon: Mail },
   { name: "Resume", href: "/resume", icon: FileText },
 ] as const;
@@ -95,7 +96,17 @@ export function Profile() {
               {" "}
               Currently at{" "}
               <Focus href={employer.websiteUrl}>
-                <span className="font-sans font-semibold">Elara AI</span>
+                <span className="inline-flex items-center gap-2 align-middle font-sans font-semibold">
+                  {/* A sticker, so it keeps its colour and sits a little crooked; it straightens on hover */}
+                  <Image
+                    src="/images/logos/elara-sticker.png"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="size-6 -rotate-6 rounded transition-transform duration-ui ease-out group-hover/focus:rotate-0"
+                  />
+                  Elara AI
+                </span>
               </Focus>{" "}
               building an AI fashion stylist.
             </>
