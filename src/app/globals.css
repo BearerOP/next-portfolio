@@ -544,6 +544,11 @@ html.projects-morph::view-transition-new(.project-thumb) {
     opacity: var(--pulse-min);
   }
 }
+/* `DrawIn`: held back until its drawing starts, so the content cannot flash in first */
+[data-draw="pending"] {
+  opacity: 0;
+}
+
 /* Drawn in, not faded: the wireframe runtime sets the content's opacity and blur frame by frame,
    so a transition on them would only smear its timing */
 .skel[data-reveal="draw"] .skel-content {

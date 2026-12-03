@@ -19,11 +19,16 @@ export interface WindowTotals {
   newVisitors: number;
 }
 
+/** The windows the panel can show. */
+export const insightsRanges = ["24h", "7d", "30d"] as const;
+export type InsightsRange = (typeof insightsRanges)[number];
+
 export interface InsightsSummary {
-  /** Length of the window, in days. */
-  range: number;
-  /** One entry per day of the window, oldest first, zero-filled. */
-  days: { day: string; visitors: number; views: number }[];
+  range: InsightsRange;
+  /** What one point of the chart covers. */
+  unit: "hour" | "day";
+  /** One entry per hour or day of the window, oldest first, zero-filled. `at` is the start of it, ISO, UTC. */
+  points: { at: string; visitors: number; views: number }[];
   totals: WindowTotals;
   /** The window of the same length immediately before, for the change figures. */
   previous: WindowTotals;
@@ -74,40 +79,71 @@ export async function recordView(view: { visitor: string; path: string; device: 
   });
 }
 
-const totalsSql = `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(is_new), 0) AS fresh
-                   FROM page_views WHERE day BETWEEN ? AND ?`;
+const HOUR_MS = 3600_000;
+const DAYS: Record<Exclude<InsightsRange, "24h">, number> = { "7d": 7, "30d": 30 };
 
-export async function getSummary(range = 7): Promise<InsightsSummary> {
+/** `created_at` is stored as "YYYY-MM-DD HH:MM:SS" in UTC; this writes a moment the same way. */
+const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+
+/**
+ * The plan for one window: which rows are in it, which were in the one
+ * before, how rows are grouped into points, and the points to fill.
+ * Days are whole UTC days, matched on the `day` column. The last 24 hours
+ * are the current hour and the 23 before it, matched on `created_at`.
+ */
+function plan(range: InsightsRange) {
+  if (range === "24h") {
+    const thisHour = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;
+    const start = thisHour - 23 * HOUR_MS;
+    return {
+      unit: "hour" as const,
+      where: "created_at >= ? AND created_at < ?",
+      current: [stamp(start), stamp(thisHour + HOUR_MS)],
+      previous: [stamp(start - 24 * HOUR_MS), stamp(start)],
+      bucket: "strftime('%Y-%m-%dT%H:00:00Z', created_at)",
+      points: Array.from({ length: 24 }, (_, index) => `${new Date(start + index * HOUR_MS).toISOString().slice(0, 13)}:00:00Z`),
+    };
+  }
+  const days = DAYS[range];
+  return {
+    unit: "day" as const,
+    where: "day BETWEEN ? AND ?",
+    current: [utcDay(-(days - 1)), utcDay()],
+    previous: [utcDay(-(2 * days - 1)), utcDay(-days)],
+    bucket: "day || 'T00:00:00Z'",
+    points: Array.from({ length: days }, (_, index) => `${utcDay(index - (days - 1))}T00:00:00Z`),
+  };
+}
+
+export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsSummary> {
   await ensureTable();
 
-  const start = utcDay(-(range - 1));
-  const today = utcDay();
-  const previousStart = utcDay(-(2 * range - 1));
-  const previousEnd = utcDay(-range);
+  const window = plan(range);
+  const totalsSql = `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(is_new), 0) AS fresh
+                     FROM page_views WHERE ${window.where}`;
 
-  const [daily, current, previous, devices] = await turso.batch(
+  const [series, current, previous, devices] = await turso.batch(
     [
       {
-        sql: `SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors
-              FROM page_views WHERE day BETWEEN ? AND ? GROUP BY day`,
-        args: [start, today],
+        sql: `SELECT ${window.bucket} AS bucket, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors
+              FROM page_views WHERE ${window.where} GROUP BY bucket`,
+        args: window.current,
       },
-      { sql: totalsSql, args: [start, today] },
-      { sql: totalsSql, args: [previousStart, previousEnd] },
+      { sql: totalsSql, args: window.current },
+      { sql: totalsSql, args: window.previous },
       {
         sql: `SELECT device, COUNT(DISTINCT visitor) AS visitors
-              FROM page_views WHERE day BETWEEN ? AND ? GROUP BY device`,
-        args: [start, today],
+              FROM page_views WHERE ${window.where} GROUP BY device`,
+        args: window.current,
       },
     ],
     "read"
   );
 
-  const byDay = new Map(daily.rows.map((row) => [String(row.day), row]));
-  const days = Array.from({ length: range }, (_, index) => {
-    const day = utcDay(index - (range - 1));
-    const row = byDay.get(day);
-    return { day, visitors: Number(row?.visitors ?? 0), views: Number(row?.views ?? 0) };
+  const byBucket = new Map(series.rows.map((row) => [String(row.bucket), row]));
+  const points = window.points.map((at) => {
+    const row = byBucket.get(at);
+    return { at, visitors: Number(row?.visitors ?? 0), views: Number(row?.views ?? 0) };
   });
 
   const totals = (row: (typeof current.rows)[number] | undefined): WindowTotals => ({
@@ -124,7 +160,8 @@ export async function getSummary(range = 7): Promise<InsightsSummary> {
 
   return {
     range,
-    days,
+    unit: window.unit,
+    points,
     totals: totals(current.rows[0]),
     previous: totals(previous.rows[0]),
     devices: deviceCounts,

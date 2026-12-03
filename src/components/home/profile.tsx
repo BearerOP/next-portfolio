@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { BadgeCheck, FileText, Mail } from "lucide-react";
-import { Annotation, Button, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
+import { Annotation, Button, DrawIn, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
 import { LinkedinIcon, XIcon } from "@/components/brand-icons";
 import { GithubMark } from "@/components/github-mark";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
@@ -26,6 +26,8 @@ const employer = workExperience.find((job) => job.current);
 export function Profile() {
   return (
     <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background">
+      {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
+      <DrawIn>
       <div className="relative">
         <HireMe />
         {/* Clipping happens one level in, so the gutter note and the sheet rules are not cut off */}
@@ -120,6 +122,8 @@ export function Profile() {
           </Button>
         </div>
       </div>
+
+      </DrawIn>
 
       <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2">
         <Label>Sheet 01</Label>

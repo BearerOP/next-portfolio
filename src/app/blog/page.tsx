@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { Button, Label, PageFrame, Panel, PanelSection, Tag } from "@/components/ds";
+import { Button, DrawIn, Label, PageFrame, Panel, PanelSection, Tag } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { formatPostDate, getPosts } from "@/lib/blog";
@@ -46,6 +46,8 @@ export default function Blog() {
             }
           >
             {posts.length === 0 ? (
+              // Drawn in: the empty sheet, sketched before anything is written on it
+              <DrawIn duration={1800}>
               <div className="flex min-h-96 items-center justify-center bg-hatch p-4">
                 <div className="flex max-w-sm flex-col items-center gap-2 border border-line-strong bg-background p-6 text-center">
                   <Label>00 {"//"} Empty</Label>
@@ -56,6 +58,7 @@ export default function Blog() {
                   </p>
                 </div>
               </div>
+              </DrawIn>
             ) : (
               <ul className="-mb-px">
                 {posts.map((post, index) => (

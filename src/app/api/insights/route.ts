@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getSummary, recordView, type Device } from "@/lib/insights";
+import { getSummary, insightsRanges, recordView, type Device, type InsightsRange } from "@/lib/insights";
 
 export const dynamic = "force-dynamic";
 
-const RANGE_DAYS = 7;
 /** How long the CDN may serve one summary before asking again. */
 const CACHE_SECONDS = 300;
 
@@ -16,10 +15,12 @@ function deviceOf(userAgent: string): Device {
   return "desktop";
 }
 
-/** The summary the Insights panel draws. */
-export async function GET() {
+/** The summary the Insights panel draws: /api/insights?range=24h | 7d | 30d (7d when absent or unknown). */
+export async function GET(request: Request) {
+  const asked = new URL(request.url).searchParams.get("range");
+  const range: InsightsRange = insightsRanges.includes(asked as InsightsRange) ? (asked as InsightsRange) : "7d";
   try {
-    const summary = await getSummary(RANGE_DAYS);
+    const summary = await getSummary(range);
     return NextResponse.json(summary, {
       headers: { "Cache-Control": `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${CACHE_SECONDS * 2}` },
     });

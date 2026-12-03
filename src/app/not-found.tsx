@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { Annotation, Button, Label, PageFrame, Panel, PanelSection } from "@/components/ds";
+import { Annotation, Button, DrawIn, Label, PageFrame, Panel, PanelSection } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { RequestedPath } from "@/components/not-found/requested-path";
@@ -27,6 +27,8 @@ export default function NotFound() {
               </>
             }
           >
+            {/* The panel's frame stays put; what is on the sheet is drawn in, then shown */}
+            <DrawIn>
             <PanelSection padding="none">
               <div className="bg-grid bg-grid-cell">
                 <Tiles404 />
@@ -52,6 +54,7 @@ export default function NotFound() {
                 Craft
               </Button>
             </PanelSection>
+            </DrawIn>
           </Panel>
         </main>
         <SiteFooter />

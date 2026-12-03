@@ -86,14 +86,22 @@ export function Annotation({
   if (onClick) {
     return (
       // ds-lint-disable-next-line raw-html -- the handwritten note itself is the control; Button is a ruled rectangle
-      <button type="button" onClick={onClick} aria-label={rest["aria-label"]} className={className} data-hover-sound="">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={rest["aria-label"]}
+        className={className}
+        data-hover-sound=""
+        // A gutter note is outside the sheet: a wireframe drawing of the sheet (`DrawIn`) leaves it out
+        data-t-generate-skip=""
+      >
         {content}
       </button>
     );
   }
 
   return (
-    <span aria-hidden="true" className={className}>
+    <span aria-hidden="true" className={className} data-t-generate-skip="">
       {content}
     </span>
   );

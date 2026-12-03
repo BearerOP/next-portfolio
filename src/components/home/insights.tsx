@@ -1,15 +1,30 @@
 "use client";
 
-import { useEffect, useState, type PointerEvent } from "react";
-import { Label, Panel, PanelSection, SkeletonReveal } from "@/components/ds";
-import type { InsightsSummary } from "@/lib/insights";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Label, Panel, PanelSection, Segmented, SkeletonReveal } from "@/components/ds";
+import type { InsightsRange, InsightsSummary } from "@/lib/insights";
 import { cn } from "@/lib/utils";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "ready"; data: InsightsSummary };
 
 const number = new Intl.NumberFormat("en-US");
+// Days are whole UTC days, so they are named in UTC; hours are shown on the reader's own clock
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
+const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const fullDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const hour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+const fullHour = new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+
+const ranges: readonly { value: InsightsRange; label: string; meta: string }[] = [
+  { value: "24h", label: "24 hours", meta: "Last 24 hours" },
+  { value: "7d", label: "7 days", meta: "Last 7 days" },
+  { value: "30d", label: "30 days", meta: "Last 30 days" },
+];
+
+/** At most this many labels under the chart; a month of them would not fit. */
+const MAX_TICKS = 7;
+/** Length of the chart's redraw when the period changes: quicker than a first arrival. */
+const REDRAW_MS = 1300;
 
 /** Change against the previous window, as text. No previous data means no claim. */
 function change(current: number, previous: number) {
@@ -61,21 +76,29 @@ function smoothPath(points: readonly { x: number; y: number }[]) {
   return path;
 }
 
-function Chart({ days }: { days: InsightsSummary["days"] }) {
+function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
   const [active, setActive] = useState<number | null>(null);
 
-  const peak = Math.max(1, ...days.map((day) => day.views));
-  const x = (index: number) => (days.length > 1 ? (index / (days.length - 1)) * WIDTH : WIDTH / 2);
+  const peak = Math.max(1, ...points.map((point) => point.views));
+  const x = (index: number) => (points.length > 1 ? (index / (points.length - 1)) * WIDTH : WIDTH / 2);
   const y = (value: number) => HEIGHT - (value / peak) * (HEIGHT - TOP);
-  const line = (key: "views" | "visitors") => smoothPath(days.map((day, index) => ({ x: x(index), y: y(day[key]) })));
+  const line = (key: "views" | "visitors") => smoothPath(points.map((point, index) => ({ x: x(index), y: y(point[key]) })));
 
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-    setActive(Math.round(ratio * (days.length - 1)));
+    setActive(Math.round(ratio * (points.length - 1)));
   };
 
-  const shown = active === null ? null : days[active];
+  const shown = active === null ? null : (points[active] ?? null);
+  const name = (at: string) => (unit === "hour" ? fullHour : fullDay).format(new Date(at));
+  // Evenly spaced labels, first and last included, so they line up under the chart
+  const count = Math.min(points.length, MAX_TICKS);
+  const ticks = Array.from({ length: count }, (_, index) =>
+    count > 1 ? Math.round((index * (points.length - 1)) / (count - 1)) : 0
+  );
+  const tick = (at: string) =>
+    unit === "hour" ? hour.format(new Date(at)) : points.length > 7 ? shortDate.format(new Date(at)) : weekday.format(new Date(at));
   const left = active === null ? 0 : (x(active) / WIDTH) * 100;
 
   return (
@@ -94,8 +117,8 @@ function Chart({ days }: { days: InsightsSummary["days"] }) {
         </div>
         <p className="text-caption tabular-nums text-muted-foreground" aria-hidden="true">
           {shown
-            ? `${fullDay.format(new Date(shown.day))} · ${number.format(shown.views)} views · ${number.format(shown.visitors)} visitors`
-            : `Peak: ${number.format(peak)} views in a day`}
+            ? `${name(shown.at)} · ${number.format(shown.views)} views · ${number.format(shown.visitors)} visitors`
+            : `Peak: ${number.format(peak)} views in ${unit === "hour" ? "an hour" : "a day"}`}
         </p>
       </div>
 
@@ -109,7 +132,7 @@ function Chart({ days }: { days: InsightsSummary["days"] }) {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label="Views and visitors per day. The table that follows has the figures."
+          aria-label={`Views and visitors per ${unit}. The table that follows has the figures.`}
           className="absolute inset-0 size-full overflow-visible"
           fill="none"
           strokeWidth="2"
@@ -137,28 +160,29 @@ function Chart({ days }: { days: InsightsSummary["days"] }) {
       </div>
 
       <div aria-hidden="true" className="flex justify-between">
-        {days.map((day, index) => (
-          <Label key={day.day} tone={index === active ? "default" : "muted"}>
-            {weekday.format(new Date(day.day))}
+        {ticks.map((index) => (
+          <Label key={points[index].at} tone={index === active ? "default" : "muted"}>
+            {tick(points[index].at)}
           </Label>
         ))}
       </div>
 
-      <table className="sr-only">
-        <caption>Views and visitors per day</caption>
+      {/* For screen readers only, so it is left out of the wireframe drawing */}
+      <table className="sr-only" data-t-generate-skip="">
+        <caption>Views and visitors per {unit}</caption>
         <thead>
           <tr>
-            <th scope="col">Day</th>
+            <th scope="col">{unit === "hour" ? "Hour" : "Day"}</th>
             <th scope="col">Views</th>
             <th scope="col">Visitors</th>
           </tr>
         </thead>
         <tbody>
-          {days.map((day) => (
-            <tr key={day.day}>
-              <th scope="row">{fullDay.format(new Date(day.day))}</th>
-              <td>{day.views}</td>
-              <td>{day.visitors}</td>
+          {points.map((point) => (
+            <tr key={point.at}>
+              <th scope="row">{name(point.at)}</th>
+              <td>{point.views}</td>
+              <td>{point.visitors}</td>
             </tr>
           ))}
         </tbody>
@@ -204,23 +228,56 @@ function InsightsSkeleton() {
 
 export function Insights() {
   const [state, setState] = useState<State>({ status: "loading" });
+  const [range, setRange] = useState<InsightsRange>("7d");
+  // A change of range keeps the old figures on screen, dimmed, until the new ones land:
+  // the skeleton and its drawing are for the first arrival only
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/insights")
+    setPending(true);
+    fetch(`/api/insights?range=${range}`)
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((data: InsightsSummary) => {
         if (!cancelled) setState({ status: "ready", data });
       })
       .catch(() => {
         if (!cancelled) setState({ status: "unavailable" });
+      })
+      .finally(() => {
+        if (!cancelled) setPending(false);
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [range]);
 
   const data = state.status === "ready" ? state.data : null;
+
+  // A new period redraws the chart, and only the chart: a field of dots, the plot traced over it,
+  // then the new lines. The first arrival is left to the panel's own drawing.
+  const chart = useRef<HTMLDivElement>(null);
+  const shownRange = useRef<InsightsRange | null>(null);
+  useEffect(() => {
+    if (!data) return;
+    const previous = shownRange.current;
+    shownRange.current = data.range;
+    const element = chart.current;
+    if (previous === null || previous === data.range || !element) return;
+
+    let run: { cancel: () => void } | undefined;
+    let cancelled = false;
+    import("@/vendor/transitions-ui-generation/ui-generation.js")
+      .then(({ generate }) => {
+        if (!cancelled) run = generate(element, { mode: "skeleton", duration: REDRAW_MS, keys: 1 });
+      })
+      // Without the drawing the new chart simply shows
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      run?.cancel();
+    };
+  }, [data]);
   const empty = data !== null && data.totals.views === 0 && data.previous.views === 0;
   const deviceTotal = data ? devices.reduce((sum, device) => sum + data.devices[device.key], 0) : 0;
 
@@ -228,7 +285,7 @@ export function Insights() {
     <Panel
       id="insights"
       label="Stats // Insights"
-      meta="Last 7 days"
+      meta={ranges.find((option) => option.value === range)?.meta}
       footer={
         <>
           <Label>Sheet 08</Label>
@@ -236,16 +293,22 @@ export function Insights() {
         </>
       }
     >
+      <PanelSection className="flex items-center justify-between gap-4 py-2">
+        <Label>Range</Label>
+        <Segmented aria-label="Period shown" options={ranges} value={range} onChange={setRange} />
+      </PanelSection>
       <SkeletonReveal reveal="draw" loaded={state.status !== "loading"} skeleton={<InsightsSkeleton />}>
       {data && !empty ? (
-        <div>
+        <div className={cn("transition-opacity duration-ui ease-out", pending && "opacity-50")} aria-busy={pending}>
           <div className="grid border-b border-line sm:grid-cols-3">
             <Stat label="Visitors" value={data.totals.visitors} delta={change(data.totals.visitors, data.previous.visitors)} />
             <Stat label="Views" value={data.totals.views} delta={change(data.totals.views, data.previous.views)} />
             <Stat label="New visitors" value={data.totals.newVisitors} delta={change(data.totals.newVisitors, data.previous.newVisitors)} />
           </div>
           <PanelSection>
-            <Chart days={data.days} />
+            <div ref={chart}>
+              <Chart points={data.points} unit={data.unit} />
+            </div>
           </PanelSection>
           <PanelSection label="Devices">
             <dl className="flex flex-wrap gap-x-6 gap-y-2">
@@ -269,7 +332,7 @@ export function Insights() {
           {state.status !== "loading" && (
             <div className="flex min-h-40 items-center justify-center bg-hatch">
               <p className="border border-line bg-background px-4 py-2 text-xs text-muted-foreground">
-                {empty ? "No visits recorded yet. Counting starts with the next one." : "Insights are unavailable right now."}
+                {empty ? "No visits recorded in this period yet." : "Insights are unavailable right now."}
               </p>
             </div>
           )}
