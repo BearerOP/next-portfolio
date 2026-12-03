@@ -27,7 +27,7 @@ export function Profile() {
   return (
     <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background">
       {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
-      <DrawIn>
+      <DrawIn duration={2400}>
       <div className="relative">
         <HireMe />
         {/* Clipping happens one level in, so the gutter note and the sheet rules are not cut off */}

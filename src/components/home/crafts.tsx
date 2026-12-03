@@ -85,6 +85,7 @@ export function Crafts() {
   return (
     <Panel
       id="craft"
+      draw
       annotation={<Annotation side="left">try these</Annotation>}
       label="Lab // Craft"
       meta={`Total: ${pad(newestFirst.length)}`}

@@ -207,6 +207,7 @@ export function Projects() {
   return (
     <Panel
       id="projects"
+      draw
       annotation={<Annotation side="right">things i built</Annotation>}
       label="Work // Projects"
       meta={`Total: ${String(projects.length).padStart(2, "0")}`}

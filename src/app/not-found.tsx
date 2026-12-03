@@ -28,7 +28,7 @@ export default function NotFound() {
             }
           >
             {/* The panel's frame stays put; what is on the sheet is drawn in, then shown */}
-            <DrawIn>
+            <DrawIn duration={2400}>
             <PanelSection padding="none">
               <div className="bg-grid bg-grid-cell">
                 <Tiles404 />

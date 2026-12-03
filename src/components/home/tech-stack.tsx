@@ -16,6 +16,7 @@ export function TechStack() {
   return (
     <Panel
       id="stack"
+      draw
       label="Spec // Tech_stack"
       meta={`Total: ${total}`}
       footer={
