@@ -3,7 +3,7 @@
 import { Music2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Label, Panel, PanelSection, Slider, TextLink } from "@/components/ds";
+import { Label, Panel, PanelSection, SkeletonReveal, Slider, TextLink } from "@/components/ds";
 import { useSpotifyPlayer } from "./spotify-player";
 
 interface SpotifyData {
@@ -94,52 +94,69 @@ export function NowPlaying() {
       }
     >
       <PanelSection className="media-mono-group flex items-center gap-4">
-        <div className="relative flex size-14 shrink-0 items-center justify-center border border-line bg-fill-strong">
-          {data ? (
-            <Image src={data.albumImageUrl} alt={data.album} fill unoptimized className="media-mono object-cover" />
-          ) : (
-            <Music2 aria-hidden="true" className="size-5 text-muted-foreground" />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          {data ? (
-            <>
-              <p className="truncate text-sm font-medium">
-                <TextLink href={data.songUrl}>{data.title}</TextLink>
-              </p>
-              <p className="truncate text-xs text-muted-foreground">{data.artist}</p>
-              <div className="mt-2 flex items-center gap-2">
-                <Label>{formatTime(position)}</Label>
-                {playback ? (
-                  // Playing on this page: the bar becomes a scrubber
-                  <div className="min-w-0 flex-1">
-                    <Slider
-                      aria-label="Seek"
-                      max={length}
-                      step={250}
-                      value={Math.min(position, length)}
-                      onChange={seek}
-                      glideMs={playback.playing ? REPORT_MS : undefined}
-                    />
-                  </div>
-                ) : (
-                  <div className="h-px flex-1 overflow-hidden bg-line-strong">
-                    {/* scaleX, not width: stays on the compositor */}
-                    <div
-                      className="h-full w-full origin-left bg-foreground transition-transform duration-1000 ease-linear"
-                      style={{ transform: `scaleX(${fraction})` }}
-                    />
-                  </div>
-                )}
-                <Label>{formatTime(length)}</Label>
+        <SkeletonReveal
+          reveal="draw"
+          loaded={!loading}
+          className="min-w-0 flex-1"
+          skeleton={
+            // Cover, title, artist and the progress line, where the track will be
+            <div className="flex items-center gap-4">
+              <div className="size-14 shrink-0 bg-fill-strong" />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="h-4 w-40 max-w-full bg-fill-strong" />
+                <div className="h-3 w-24 bg-fill-strong" />
+                <div className="mt-1 h-3 w-full bg-fill-strong" />
               </div>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {loading ? "Checking what's playing…" : "Nothing playing right now."}
-            </p>
-          )}
-        </div>
+            </div>
+          }
+        >
+          <div className="flex items-center gap-4">
+            <div className="relative flex size-14 shrink-0 items-center justify-center border border-line bg-fill-strong">
+              {data ? (
+                <Image src={data.albumImageUrl} alt={data.album} fill unoptimized className="media-mono object-cover" />
+              ) : (
+                <Music2 aria-hidden="true" className="size-5 text-muted-foreground" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              {data ? (
+                <>
+                  <p className="truncate text-sm font-medium">
+                    <TextLink href={data.songUrl}>{data.title}</TextLink>
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{data.artist}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Label>{formatTime(position)}</Label>
+                    {playback ? (
+                      // Playing on this page: the bar becomes a scrubber
+                      <div className="min-w-0 flex-1">
+                        <Slider
+                          aria-label="Seek"
+                          max={length}
+                          step={250}
+                          value={Math.min(position, length)}
+                          onChange={seek}
+                          glideMs={playback.playing ? REPORT_MS : undefined}
+                        />
+                      </div>
+                    ) : (
+                      <div className="h-px flex-1 overflow-hidden bg-line-strong">
+                        {/* scaleX, not width: stays on the compositor */}
+                        <div
+                          className="h-full w-full origin-left bg-foreground transition-transform duration-1000 ease-linear"
+                          style={{ transform: `scaleX(${fraction})` }}
+                        />
+                      </div>
+                    )}
+                    <Label>{formatTime(length)}</Label>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">Nothing playing right now.</p>
+              )}
+            </div>
+          </div>
+        </SkeletonReveal>
         {button}
       </PanelSection>
       {player}

@@ -58,7 +58,8 @@ function fadeTo(target: number) {
   const startedAt = performance.now();
   const step = (now: number) => {
     const progress = Math.min((now - startedAt) / FADE_MS, 1);
-    element.volume = from + (target - from) * progress;
+    // Clamped: rounding at the end of a fade can land a hair below 0, which the browser rejects with an error
+    element.volume = Math.min(1, Math.max(0, from + (target - from) * progress));
     if (progress < 1) fade = requestAnimationFrame(step);
     else if (target === 0) element.pause();
   };

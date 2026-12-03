@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { GithubMark } from "@/components/github-mark";
-import { Label, Panel, PanelSection, Segmented, TextLink } from "@/components/ds";
+import { Label, Panel, PanelSection, Segmented, SkeletonReveal, TextLink } from "@/components/ds";
 import { contactInfo } from "@/lib/resume";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +72,28 @@ function toMonthLabels(weeks: (Day | null)[][]) {
   });
   if (labels.length > 1 && labels[1].week - labels[0].week < 3) labels.shift();
   return labels;
+}
+
+/** A year of empty tiles, laid out exactly like the real graph. */
+const SKELETON_WEEKS = 53;
+
+function GraphSkeleton() {
+  return (
+    <div className="graph-sheet py-2">
+      <div className="mb-1 ml-8 h-4" />
+      <div className="pl-8">
+        <div className="graph-grid" style={{ gridTemplateColumns: `repeat(${SKELETON_WEEKS}, minmax(0, 1fr))` }}>
+          {Array.from({ length: SKELETON_WEEKS }, (_, week) => (
+            <div key={week} className="graph-week">
+              {Array.from({ length: 7 }, (_, day) => (
+                <span key={day} className="graph-cell" />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function GithubActivity() {
@@ -247,18 +269,11 @@ export function GithubActivity() {
       <PanelSection>
         {/* The readout is positioned against this box, outside the scrolling area, so it is never clipped */}
         <div ref={frame} className="relative">
-          {/* Skeleton and graph share one grid cell, so swapping them never shifts the layout */}
-          <div ref={scroller} className="grid min-h-32 overflow-x-auto scrollbar-hide">
-            <div
-              aria-hidden="true"
-              className={cn(
-                "col-start-1 row-start-1 bg-fill-strong transition-opacity duration-ui ease-out",
-                // The pulse animates opacity, so it has to stop for the skeleton to fade out
-                state.status === "loading" ? "opacity-100 motion-safe:animate-pulse" : "opacity-0"
-              )}
-            />
+          {/* The skeleton is the same grid with empty tiles, so the graph lands exactly where it stood */}
+          <div ref={scroller} className="overflow-x-auto scrollbar-hide">
+            <SkeletonReveal reveal="draw" loaded={state.status !== "loading"} skeleton={<GraphSkeleton />}>
             {state.status === "error" && (
-              <p className="col-start-1 row-start-1 self-center text-center text-xs text-muted-foreground">
+              <p className="flex min-h-32 items-center justify-center text-center text-xs text-muted-foreground">
                 Couldn&apos;t load contribution data.
               </p>
             )}
@@ -266,7 +281,7 @@ export function GithubActivity() {
               <div
                 role="img"
                 aria-label={`${state.data.totalContributions} contributions in the last year`}
-                className="graph-sheet col-start-1 row-start-1 py-2 animate-in fade-in duration-ui"
+                className="graph-sheet py-2"
               >
                 <div aria-hidden="true" className="relative mb-1 ml-8 h-4">
                   {months.map(({ name, week }) => (
@@ -305,6 +320,7 @@ export function GithubActivity() {
                 </div>
               </div>
             )}
+            </SkeletonReveal>
           </div>
           {tip && (
             <div

@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "appllama-usage": {
+      "source": "Appllama/appllama-skills",
+      "sourceType": "github",
+      "skillPath": "skills/appllama-usage/SKILL.md",
+      "computedHash": "47cc3b20e51d0e58cb2752ba5b27f5e15eea94bcbd7fb44f2eda175f94def573"
+    },
     "stageshow": {
       "source": "benjitaylor/skills",
       "sourceType": "github",

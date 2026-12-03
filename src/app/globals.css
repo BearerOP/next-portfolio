@@ -489,3 +489,97 @@ html.projects-morph::view-transition-new(.project-thumb) {
 .fade-bottom {
   mask-image: linear-gradient(to bottom, black calc(100% - 4rem), transparent);
 }
+
+/*
+ * Skeleton reveal (`SkeletonReveal`): a placeholder and its content share one
+ * grid cell. Loading, the placeholder pulses; loaded, it fades and blurs out
+ * while the content fades and sharpens in, over the same time and curve so
+ * the swap reads as one motion. Timing follows transitions.dev's recipe.
+ */
+:root {
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --pulse-dur: 1000ms;
+  --pulse-min: 0.5;
+}
+.skel {
+  display: grid;
+}
+.skel-skeleton,
+.skel-content {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity var(--reveal-dur) ease-in-out,
+    filter var(--reveal-dur) ease-in-out;
+}
+.skel-skeleton {
+  pointer-events: none;
+  opacity: 1;
+  filter: blur(0);
+}
+.skel-content {
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+}
+.skel[data-loaded] .skel-skeleton {
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+}
+.skel[data-loaded] .skel-content {
+  opacity: 1;
+  /* `none`, not blur(0): a filter of any kind would trap fixed and layered children inside it */
+  filter: none;
+}
+/* The pulse is on the placeholder's own boxes, leaving the wrapper's opacity free for the reveal */
+.skel:not([data-loaded]) .skel-skeleton > * {
+  animation: skel-pulse var(--pulse-dur) ease-in-out infinite;
+}
+@keyframes skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+/* Drawn in, not faded: the wireframe runtime sets the content's opacity and blur frame by frame,
+   so a transition on them would only smear its timing */
+.skel[data-reveal="draw"] .skel-content {
+  transition: none;
+}
+
+/*
+ * The wireframe drawing (transitions.dev's UI generation runtime). It picks
+ * its dark values from `prefers-color-scheme` or [data-theme]; this site uses
+ * a `.dark` class, so both themes are set here. Greys only: the drawing is
+ * the working layer, and the real UI brings whatever colour there is.
+ */
+:root {
+  --gen-line: #9a9a9a;
+  --gen-strong: #6c6c6c;
+  --gen-ink: rgba(13, 13, 13, 0.32);
+  --gen-surface: hsl(var(--background));
+  --gen-text: #0d0d0d;
+  --gen-muted: #8b8b8b;
+  --gen-font: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dark {
+  --gen-line: #6f6f6f;
+  --gen-strong: #a3a3a3;
+  --gen-ink: rgba(245, 245, 245, 0.3);
+  --gen-surface: hsl(var(--background));
+  --gen-text: #f2f2f2;
+  --gen-muted: #8f8f8f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel-skeleton,
+  .skel-content {
+    transition: none;
+  }
+  .skel:not([data-loaded]) .skel-skeleton > * {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type PointerEvent } from "react";
-import { Label, Panel, PanelSection } from "@/components/ds";
+import { Label, Panel, PanelSection, SkeletonReveal } from "@/components/ds";
 import type { InsightsSummary } from "@/lib/insights";
 import { cn } from "@/lib/utils";
 
@@ -174,6 +174,34 @@ const devices = [
 ] as const;
 
 /** Visits to this site over the last week, counted by the site itself. */
+/**
+ * The panel's shape while the numbers load: three figures, the chart, the device row.
+ * Box heights mirror the real rows line for line, so the reveal does not move the page.
+ */
+function InsightsSkeleton() {
+  return (
+    <div>
+      <div className="grid border-b border-line sm:grid-cols-3">
+        {[0, 1, 2].map((cell) => (
+          <div key={cell} className="flex flex-col gap-1 border-b border-line p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
+            <div className="h-4 w-16 bg-fill-strong" />
+            <div className="h-8 w-20 bg-fill-strong" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 border-b border-line p-4">
+        <div className="h-4 w-40 bg-fill-strong" />
+        <div className="mb-px h-40 bg-fill-strong" />
+        <div className="h-4 bg-fill-strong" />
+      </div>
+      <div className="flex flex-col gap-2 p-4">
+        <div className="h-4 w-16 bg-fill-strong" />
+        <div className="h-5 w-64 max-w-full bg-fill-strong" />
+      </div>
+    </div>
+  );
+}
+
 export function Insights() {
   const [state, setState] = useState<State>({ status: "loading" });
 
@@ -208,8 +236,9 @@ export function Insights() {
         </>
       }
     >
+      <SkeletonReveal reveal="draw" loaded={state.status !== "loading"} skeleton={<InsightsSkeleton />}>
       {data && !empty ? (
-        <div className="animate-in fade-in duration-ui">
+        <div>
           <div className="grid border-b border-line sm:grid-cols-3">
             <Stat label="Visitors" value={data.totals.visitors} delta={change(data.totals.visitors, data.previous.visitors)} />
             <Stat label="Views" value={data.totals.views} delta={change(data.totals.views, data.previous.views)} />
@@ -237,20 +266,16 @@ export function Insights() {
         </div>
       ) : (
         <PanelSection>
-          <div
-            className={cn(
-              "flex min-h-40 items-center justify-center",
-              state.status === "loading" ? "bg-fill-strong motion-safe:animate-pulse" : "bg-hatch"
-            )}
-          >
-            {state.status !== "loading" && (
+          {state.status !== "loading" && (
+            <div className="flex min-h-40 items-center justify-center bg-hatch">
               <p className="border border-line bg-background px-4 py-2 text-xs text-muted-foreground">
                 {empty ? "No visits recorded yet. Counting starts with the next one." : "Insights are unavailable right now."}
               </p>
-            )}
-          </div>
+            </div>
+          )}
         </PanelSection>
       )}
+      </SkeletonReveal>
     </Panel>
   );
 }
