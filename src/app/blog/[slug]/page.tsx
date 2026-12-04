@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeft } from "lucide-react";
 import { mdxComponents } from "@/components/blog/mdx";
-import { Button, Label, PageFrame, Panel, PanelSection, Tag } from "@/components/ds";
+import { Breadcrumbs, Button, Label, PageFrame, Panel, PanelSection, Tag } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { formatPostDate, getPost, getPosts } from "@/lib/blog";
@@ -54,6 +54,11 @@ export default function BlogPost({ params }: Props) {
             }
           >
             <PanelSection>
+              <div className="mb-3">
+                <Breadcrumbs
+                  items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: post.title }]}
+                />
+              </div>
               <h1 className="font-sans text-2xl font-semibold tracking-tight">{post.title}</h1>
               {post.description && (
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{post.description}</p>

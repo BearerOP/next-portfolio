@@ -10,6 +10,7 @@ import { ConditionalSplashLayout } from "@/components/conditional-splash-layout"
 import { MotionProvider } from "@/components/motion-provider";
 import { HoverSound } from "@/components/hover-sound";
 import { InsightsBeacon } from "@/components/insights-beacon";
+import { OfflineSupport } from "@/components/offline-support";
 import { Analytics } from "@vercel/analytics/next"
 
 // metadata imports
@@ -101,6 +102,7 @@ export default function RootLayout({
               <ScrollToTopButton />
               <HoverSound />
               <InsightsBeacon />
+              <OfflineSupport />
             </ThemeProvider>
           </MotionProvider>
         </ConditionalSplashLayout>

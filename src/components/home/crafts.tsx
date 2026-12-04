@@ -1,14 +1,25 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { XIcon } from "@/components/brand-icons";
 import { Annotation, Button, Label, Panel } from "@/components/ds";
 import { CraftVideo } from "./craft-video";
+
+// The Stageshow kit is only needed for this one figure, so it loads apart from the page
+const TactileButtonPreview = dynamic(
+  () => import("@/components/craft-page/tactile-button-preview").then((module) => module.TactileButtonPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
 
 interface Demo {
   title: string;
   description: string;
   /** Recorded with the package-my-work skill; re-render from the .shot.json beside it. */
-  video: string;
+  video?: string;
+  /** A live figure in place of a clip, e.g. a Stageshow walkthrough. */
+  preview?: ReactNode;
   /** The entry this opens in `src/components/craft-page/catalog.tsx`, at /craft/<id>. */
   componentId: string;
   /** ISO date it was published. The list is shown newest first. */
@@ -16,9 +27,20 @@ interface Demo {
   /** For a clip whose subject is colour itself; everything else is greyscale at rest. */
   inColour?: boolean;
   isNew?: boolean;
+  /** The X post that announced it, without tracking parameters. */
+  xPost?: string;
 }
 
 const demos: Demo[] = [
+  {
+    title: "Tactile Button",
+    description: "a raised button whose surface presses while the label stays still, with loading and success states.",
+    preview: <TactileButtonPreview />,
+    componentId: "tactile-button",
+    date: "2026-12-04",
+    xPost: "https://x.com/ankit_twt/status/2128899912893190441",
+    isNew: true,
+  },
   {
     title: "Comet Text",
     description: "streaming text led by a block, with a trail of thinning bars that resolve into the letters.",
@@ -33,6 +55,7 @@ const demos: Demo[] = [
     video: "/videos/demo/dia-footer-7s.mp4",
     componentId: "dia-footer",
     date: "2026-12-01",
+    xPost: "https://x.com/ankit_twt/status/2128387720187969942",
     inColour: true,
     isNew: true,
   },
@@ -102,7 +125,8 @@ export function Crafts() {
         <article key={demo.componentId} className="media-mono-group">
           {/* Hatched band between figures, like the margin between drawings */}
           {index > 0 && <div aria-hidden className="h-6 border-y border-line bg-hatch" />}
-          <CraftVideo src={demo.video} label={`${demo.title} demo`} inColour={demo.inColour} />
+          {demo.preview ??
+            (demo.video && <CraftVideo src={demo.video} label={`${demo.title} demo`} inColour={demo.inColour} />)}
           <div className="flex border-t border-line">
             <div className="flex w-28 shrink-0 items-center whitespace-nowrap border-r border-line px-3 py-4 sm:w-32 sm:px-4">
               <Label>Fig.{pad(index + 1)}</Label>
@@ -134,6 +158,19 @@ export function Crafts() {
                 Get the code
               </Button>
             </div>
+            {demo.xPost && (
+              <div className="flex items-center border-r border-line px-2">
+                <Button
+                  href={demo.xPost}
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`View the ${demo.title} post on X`}
+                  icon={<XIcon className="size-4" />}
+                >
+                  View post
+                </Button>
+              </div>
+            )}
           </div>
         </article>
       ))}

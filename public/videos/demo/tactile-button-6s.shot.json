@@ -1,0 +1,65 @@
+{
+  "url": "http://localhost:3111/",
+  "output": "out/tactile-button-6s.mp4",
+  "pointer": "none",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "frame": "#craft article .aspect-video",
+  "padding": 0,
+  "isolate": "#craft article .aspect-video",
+  "outputWidth": 3840,
+  "theme": "light",
+  "setup": [
+    {
+      "do": "eval",
+      "js": "localStorage.setItem('theme', 'light'); location.reload()"
+    },
+    {
+      "do": "wait",
+      "ms": 4000
+    },
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.querySelector('#craft article .aspect-video').scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    {
+      "do": "wait",
+      "ms": 5000
+    },
+    {
+      "do": "eval",
+      "js": "new Promise((done) => {\n  const check = () => document.querySelector('#craft article .t-success-check').dataset.state;\n  let prev = check();\n  const id = setInterval(() => {\n    const now = check();\n    if (prev === 'in' && now === 'out') { clearInterval(id); done(); }\n    prev = now;\n  }, 4);\n})"
+    },
+    {
+      "do": "wait",
+      "ms": 600
+    }
+  ],
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 900
+    },
+    {
+      "do": "zoom",
+      "to": "#craft article .aspect-video .isolate",
+      "padding": 90,
+      "ms": 800
+    },
+    {
+      "do": "wait",
+      "ms": 2400
+    },
+    {
+      "do": "zoom",
+      "to": "reset",
+      "ms": 800
+    },
+    {
+      "do": "wait",
+      "ms": 1050
+    }
+  ]
+}

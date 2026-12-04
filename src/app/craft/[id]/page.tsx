@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { catalog } from "@/components/craft-page/catalog";
 import { CraftPage } from "@/components/craft-page/craft-page";
-import { PageFrame } from "@/components/ds";
+import { Breadcrumbs, PageFrame } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { CraftProvider } from "@/contexts/craft-context";
@@ -30,12 +30,18 @@ export function generateMetadata({ params }: Props): Metadata {
 
 /** One craft at its own address, so it can be linked and shared: /craft/dia-text. */
 export default function Craft({ params }: Props) {
-  if (!catalog.some((entry) => entry.id === params.id)) notFound();
+  const entry = catalog.find((candidate) => candidate.id === params.id);
+  if (!entry) notFound();
 
   return (
     <CraftProvider initial={params.id}>
       <Navbar />
       <PageFrame>
+        <div className="mb-3">
+          <Breadcrumbs
+            items={[{ label: "Home", href: "/" }, { label: "Craft", href: "/craft" }, { label: entry.name }]}
+          />
+        </div>
         <CraftPage />
         <SiteFooter />
       </PageFrame>

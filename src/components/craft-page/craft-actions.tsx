@@ -3,7 +3,7 @@
 import { Check, ChevronDown, Copy, FileText, Share } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ChatGPTIcon, ClaudeIcon, CursorIcon, GrokIcon, SciraIcon, V0Icon } from "@/components/brand-icons";
+import { ChatGPTIcon, ClaudeIcon, CursorIcon, GrokIcon, SciraIcon, V0Icon, XIcon } from "@/components/brand-icons";
 import { Button, Menu, type MenuItem } from "@/components/ds";
 import { GithubMark } from "@/components/github-mark";
 import { shareItems } from "@/components/share-items";
@@ -46,6 +46,7 @@ export function CraftActions({ entry }: { entry: CraftEntry }) {
   const openIn: MenuItem[] = [
     { label: "View as Markdown", icon: <FileText className="size-4" />, href: `/craft/${entry.id}/md` },
     { label: "Open in GitHub", icon: <GithubMark className="size-4" />, href: `${REPOSITORY}/${entry.sourceFile}` },
+    ...(entry.xPost ? [{ label: "View the post on X", icon: <XIcon className="size-4" />, href: entry.xPost }] : []),
     { label: "Open in v0", icon: <V0Icon className="size-4" />, href: `https://v0.dev/?q=${prompt}` },
     { label: "Open in ChatGPT", icon: <ChatGPTIcon className="size-4" />, href: `https://chatgpt.com/?hints=search&q=${prompt}` },
     { label: "Open in Claude", icon: <ClaudeIcon className="size-4" />, href: `https://claude.ai/new?q=${prompt}` },

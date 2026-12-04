@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Annotation, Button, Label, Panel, PanelSection, Segmented, Tag } from "@/components/ds";
 import { GithubMark } from "@/components/github-mark";
@@ -28,6 +28,8 @@ type ViewTransitionDocument = Document & {
 const MORPH_CLASS = "projects-morph";
 
 const MAX_TAGS = 4;
+/** Projects shown before "View more": two rows of the grid. */
+const FIRST = 4;
 const STORAGE_KEY = "projects-view";
 
 const views = [
@@ -175,6 +177,8 @@ export function Projects() {
   }, []);
 
   const [morphing, setMorphing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const restId = useId();
 
   const choose = (next: View) => {
     if (next === view) return;
@@ -204,6 +208,20 @@ export function Projects() {
     }
   };
 
+  const layout = view === "grid" ? "grid md:grid-cols-2" : undefined;
+
+  const item = (project: Project, index: number) => {
+    // Position is part of the key: two entries in resume.ts share an id
+    const key = `${index}-${project.id}`;
+    // Folded-away projects sit out the layout change: there is nothing of them to track
+    const morph = morphing && (expanded || index < FIRST);
+    return view === "grid" ? (
+      <ProjectCard key={key} project={project} index={index} morphing={morph} />
+    ) : (
+      <ProjectRow key={key} project={project} index={index} morphing={morph} />
+    );
+  };
+
   return (
     <Panel
       id="projects"
@@ -222,17 +240,37 @@ export function Projects() {
         <Label>View</Label>
         <Segmented aria-label="Project layout" options={views} value={view} onChange={choose} />
       </PanelSection>
-      <div className={cn("-mb-px", view === "grid" && "grid md:grid-cols-2")}>
-        {projects.map((project, index) => {
-          // Position is part of the key: two entries in resume.ts share an id
-          const key = `${index}-${project.id}`;
-          return view === "grid" ? (
-            <ProjectCard key={key} project={project} index={index} morphing={morphing} />
-          ) : (
-            <ProjectRow key={key} project={project} index={index} morphing={morphing} />
-          );
-        })}
+      <div className={layout}>{projects.slice(0, FIRST).map((project, index) => item(project, index))}</div>
+      <div
+        id={restId}
+        className={cn(
+          // 0fr -> 1fr animates to the real height of the rest, as Disclosure does
+          "grid transition-[grid-template-rows,opacity] duration-panel ease-out motion-reduce:transition-none",
+          expanded ? "grid-rows-open opacity-100" : "invisible grid-rows-closed opacity-0"
+        )}
+      >
+        <div className={cn("min-h-0 overflow-hidden", layout)}>
+          {projects.slice(FIRST).map((project, index) => item(project, index + FIRST))}
+        </div>
       </div>
+      {projects.length > FIRST && (
+        <div className="flex justify-center p-3">
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={expanded}
+            aria-controls={restId}
+            onClick={() => setExpanded((value) => !value)}
+            icon={
+              <ChevronDown
+                className={cn("size-4 transition-transform duration-ui ease-out motion-reduce:transition-none", expanded && "rotate-180")}
+              />
+            }
+          >
+            {expanded ? "View less" : `View more (${projects.length - FIRST})`}
+          </Button>
+        </div>
+      )}
     </Panel>
   );
 }

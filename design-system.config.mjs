@@ -24,14 +24,5 @@ export default {
     // Visitors copy these, so they deliberately carry their own colours and raw
     // markup. The /craft page itself (src/components/craft-page) IS linted.
     "src/components/craft",
-    // Legacy components that nothing imports. Delete them, or migrate them to
-    // the design system and remove them from this list. Do not add to it.
-    "src/components/archive-icon.tsx",
-    "src/components/contribution-grid.tsx",
-    "src/components/copy-button.tsx",
-    "src/components/figma-button.tsx",
-    "src/components/github.tsx",
-    "src/components/video-player-component.tsx",
-    "src/components/volume-icon.tsx",
   ],
 };

@@ -48,6 +48,7 @@ export interface CommandMenuProps {
 
 /** Names and ids mirror `src/components/craft-page/catalog.tsx`; importing it would pull every demo into every page. */
 const crafts = [
+  { id: "tactile-button", name: "Tactile Button" },
   { id: "comet-text", name: "Comet Text" },
   { id: "dia-footer", name: "Dia Footer" },
   { id: "dia-text", name: "Dia Text" },

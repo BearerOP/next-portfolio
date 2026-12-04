@@ -6,6 +6,7 @@ import * as snippets from "@/components/craft/snippets";
 import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
+import { TactileButtonDemo } from "./tactile-button-demo";
 import { ToastDemo } from "./toast-demo";
 
 export interface CraftStep {
@@ -26,6 +27,8 @@ export interface CraftEntry {
   sourceFile: string;
   /** Marks a recent addition in the index and on the home page. */
   isNew?: boolean;
+  /** The X post that announced it, without tracking parameters. */
+  xPost?: string;
   description: string;
   demo: ReactNode;
   /** `centered` puts the demo in the middle of a hatched stage; `fill` lets it draw edge to edge. */
@@ -38,6 +41,62 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "tactile-button",
+    name: "Tactile Button",
+    category: "Button",
+    sourceFile: "tactile-button.tsx",
+    isNew: true,
+    xPost: "https://x.com/ankit_twt/status/2128899912893190441",
+    description:
+      "A raised button whose surface gives when you press it while the label stays sharp and still, with a bars loader and a drawn check for loading and success. Black on a light page, white on a dark one",
+    demo: <TactileButtonDemo />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Install dependencies",
+        body: "It also uses the cn() helper from shadcn/ui (clsx and tailwind-merge) and the shadcn colour roles: primary, primary-foreground and ring.",
+        code: "npm install class-variance-authority lucide-react",
+      },
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. Every class means the same in Tailwind v3 and v4, so it needs no config changes in either.",
+        listings: { usage: snippets.tactileButtonUsage, source: snippets.tactileButtonSource },
+      },
+      {
+        title: "Add the success check to your global stylesheet.",
+        body: "The drawn check is the success-check transition from transitions.dev, tuned down to suit an icon inside a button. Without it the check simply appears.",
+        code: snippets.tactileButtonCss,
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "The surface presses, the label does not", description: "Fill, border and shadow live on a pseudo-element, and only that layer scales, so the text never blurs or shifts" },
+      { title: "A border that belongs to the gradient", description: "The edge is the exact colour the gradient ends on, worked out from the fill, so it holds in both themes" },
+      { title: "Loading and success without a resize", description: "Label, loader and success mark share one grid cell, so the button keeps the width of the widest" },
+      { title: "A classic bars loader", description: "Twelve bars turned one step at a time, drawn in the label's colour" },
+      { title: "Keyboard and menu aware", description: "Enter presses the surface like a click does, and a button that opens a popup stays still so the popup does not shift" },
+      { title: "Optical icon padding", description: "An icon sits a little closer to the edge than text would, so the content reads as centred" },
+      { title: "Any element", description: "Pass render to draw it as a link or any other tag" },
+      { title: "Respects reduced motion", description: "No press scale, no label blur, and the check appears already drawn" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["children", "ReactNode", "-", "The label"],
+        ["className", "string", "-", "Extra classes on the button"],
+        ["variant", '"default"', "default", "The only look for now"],
+        ["size", '"sm" | "md" | "lg"', "lg", "Height, padding, type and icon size"],
+        ["rounded", "boolean", "false", "A pill instead of rounded corners"],
+        ["flat", "boolean", "false", "Drops the gradient, lit edge and shadow"],
+        ["loading", "boolean", "false", "Shows the bars loader and ignores clicks"],
+        ["success", "ReactNode", "-", "Shows a drawn check and this text; true for the check alone"],
+        ["iconStart, iconEnd", "ReactNode", "-", "An icon before or after the label"],
+        ["render", "element", "-", "Replaces the rendered tag"],
+      ],
+      note: "Every other prop of a button (disabled, onClick, type and so on) is passed through.",
+    },
+  },
   {
     id: "comet-text",
     name: "Comet Text",
@@ -84,6 +143,7 @@ export const catalog: readonly CraftEntry[] = [
     category: "Scroll",
     sourceFile: "stretchy-footer.tsx",
     isNew: true,
+    xPost: "https://x.com/ankit_twt/status/2128387720187969942",
     description:
       "A Dia-style rubber-band footer: pull past the end of the page and it lifts on a spring while columns of blurred colour stretch up from the floor, then wobble back",
     demo: <StretchyFooterDemo />,

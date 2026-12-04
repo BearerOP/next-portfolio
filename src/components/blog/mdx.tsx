@@ -1,5 +1,8 @@
 import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { CodeBlock, TextLink } from "@/components/ds";
+import { Clip } from "./clip";
+import { ExitTimingDemo } from "./exit-timing-demo";
+import { MenuBlinkDemo } from "./menu-blink-demo";
 
 /** The text inside a fenced code block: MDX hands it over as <pre><code>…</code></pre>. */
 function codeOf(children: ReactNode): string {
@@ -41,4 +44,8 @@ export const mdxComponents = {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} loading="lazy" className="media-mono w-full border border-line" />
   ),
+  // Interactive figures a post can place by name, e.g. <MenuBlinkDemo />
+  MenuBlinkDemo,
+  ExitTimingDemo,
+  Clip,
 };

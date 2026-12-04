@@ -1,4 +1,5 @@
 export { Annotation, type AnnotationProps } from "./annotation";
+export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./breadcrumbs";
 export { Button, type ButtonProps } from "./button";
 export { CodeBlock, type CodeBlockProps } from "./code-block";
 export { DataTable, type DataTableProps } from "./data-table";
