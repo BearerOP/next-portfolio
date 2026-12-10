@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { joinDrawQueue, loadDrawRuntime, ON_SCREEN } from "./draw-queue";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { hasDrawn, joinDrawQueue, loadDrawRuntime, markDrawn, ON_SCREEN } from "./draw-queue";
 import "@/vendor/transitions-ui-generation/ui-generation.css";
 
 export interface DrawInProps {
+  /** Names this drawing. It plays once per page load: on a return to the page the content just shows. */
+  name: string;
   children: ReactNode;
   /** Length of the wireframe drawing, in ms. The whole run is a little longer. */
   duration?: number;
@@ -29,12 +31,14 @@ const AFTER_ENTRANCE_MS = 380;
  * is transitions.dev's UI generation, vendored in
  * src/vendor/transitions-ui-generation.
  */
-export function DrawIn({ children, duration = 1600 }: DrawInProps) {
+export function DrawIn({ name, children, duration = 1600 }: DrawInProps) {
   const host = useRef<HTMLDivElement>(null);
+  // Decided once, on mount: already played means this is a return to the page
+  const [seen] = useState(() => hasDrawn(name));
 
   useEffect(() => {
     const element = host.current;
-    if (!element) return;
+    if (!element || seen) return;
     let run: { cancel: () => void } | undefined;
     let generate: Awaited<ReturnType<typeof loadDrawRuntime>>["generate"] | undefined;
     let timer: number | undefined;
@@ -43,6 +47,7 @@ export function DrawIn({ children, duration = 1600 }: DrawInProps) {
     const ticket = joinDrawQueue(element, () => {
       // The runtime hides the element itself from here on, in the same frame, so there is no flash
       show();
+      markDrawn(name);
       run = generate?.(element, { mode: "skeleton", duration });
     });
 
@@ -70,13 +75,13 @@ export function DrawIn({ children, duration = 1600 }: DrawInProps) {
       ticket.leave();
       run?.cancel();
       // Back to waiting, not shown: if the effect runs again (as it does twice in development),
-      // the content must not show in between
-      element.setAttribute("data-draw", "pending");
+      // the content must not show in between. Once it has played it stays shown.
+      if (!hasDrawn(name)) element.setAttribute("data-draw", "pending");
     };
-  }, [duration]);
+  }, [name, seen, duration]);
 
   return (
-    <div ref={host} data-draw="pending">
+    <div ref={host} data-draw={seen ? "done" : "pending"}>
       {children}
       {/* No script, no drawing: show the content */}
       <noscript>

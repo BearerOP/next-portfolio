@@ -79,7 +79,7 @@ export function NowPlaying() {
   return (
     <Panel
       id="listening"
-      label="Signal // Spotify"
+      label="Spotify"
       live={playing || (playback?.playing ?? false)}
       meta={
         playback?.playing
@@ -95,7 +95,6 @@ export function NowPlaying() {
     >
       <PanelSection className="media-mono-group flex items-center gap-4">
         <SkeletonReveal
-          reveal="draw"
           loaded={!loading}
           className="min-w-0 flex-1"
           skeleton={

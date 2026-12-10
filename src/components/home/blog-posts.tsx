@@ -18,8 +18,7 @@ export function BlogPosts() {
   return (
     <Panel
       id="blog"
-      draw
-      label="Journal // Blog"
+      label="Blog"
       meta={`Total: ${pad(posts.length)}`}
       footer={
         <>

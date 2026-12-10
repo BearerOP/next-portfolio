@@ -34,7 +34,7 @@ const structuredData = {
   "@type": "Person",
   name: "Ankit Yadav",
   url: siteUrl,
-  image: `${siteUrl}/images/og-v2.jpg`,
+  image: `${siteUrl}/images/flower-og-image.png`,
   sameAs: [
     "https://github.com/bearerop",
     "https://linkedin.com/in/yadavankit189",

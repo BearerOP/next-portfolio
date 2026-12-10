@@ -42,7 +42,7 @@ export default function QuotePage({ params }: Props) {
       <PageFrame petals="few">
         <main className="flex flex-col gap-6">
           <Panel
-            label="Note // Quote"
+            label="Quote"
             meta={`${pad(quote.number)} of ${pad(quotes.length)}`}
             footer={
               <>

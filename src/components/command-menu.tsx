@@ -12,6 +12,7 @@ import {
   Newspaper,
   PenTool,
   Scissors,
+  Menu as MenuIcon,
   Search,
   Sparkles,
   SunMoon,
@@ -48,6 +49,7 @@ export interface CommandMenuProps {
 
 /** Names and ids mirror `src/components/craft-page/catalog.tsx`; importing it would pull every demo into every page. */
 const crafts = [
+  { id: "app-icon-switcher", name: "App Icon Switcher" },
   { id: "tactile-button", name: "Tactile Button" },
   { id: "comet-text", name: "Comet Text" },
   { id: "dia-footer", name: "Dia Footer" },
@@ -322,8 +324,21 @@ export function CommandMenu({ posts }: CommandMenuProps) {
   return (
     <>
       <span ref={trigger} className="flex">
-        <Button variant="ghost" size="sm" onClick={show} aria-label="Open command menu" icon={<Search className="size-4" />}>
-          <span aria-hidden="true" className="hidden items-center gap-1 sm:flex">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={show}
+          aria-label="Open menu"
+          // Below `md` the page links are not in the bar, so this is how they are reached: it says so
+          icon={
+            <>
+              <MenuIcon className="size-4 md:hidden" />
+              <Search className="hidden size-4 md:block" />
+            </>
+          }
+        >
+          <span className="md:hidden">Menu</span>
+          <span aria-hidden="true" className="hidden items-center gap-1 md:flex">
             <Key>{modifier}</Key>
             <Key>K</Key>
           </span>

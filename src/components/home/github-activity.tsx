@@ -242,7 +242,7 @@ export function GithubActivity() {
   return (
     <Panel
       id="activity"
-      label={mode === "hatch" ? "Activity // Hatching_matrix" : "Activity // Daily_counts"}
+      label="GitHub Contributions"
       meta={
         <TextLink href={contactInfo.github} tone="muted" aria-label="BearerOP on GitHub">
           <GithubMark className="size-3.5" />
@@ -251,7 +251,6 @@ export function GithubActivity() {
       }
       footer={
         <>
-          <Label>Sheet 02</Label>
           {/* The hatching matrix follows the contribution graph on Parminder's portfolio */}
           <Label>
             Graph design by{" "}
@@ -271,7 +270,7 @@ export function GithubActivity() {
         <div ref={frame} className="relative">
           {/* The skeleton is the same grid with empty tiles, so the graph lands exactly where it stood */}
           <div ref={scroller} className="overflow-x-auto scrollbar-hide">
-            <SkeletonReveal reveal="draw" loaded={state.status !== "loading"} skeleton={<GraphSkeleton />}>
+            <SkeletonReveal reveal="draw" name="contributions" loaded={state.status !== "loading"} skeleton={<GraphSkeleton />}>
             {state.status === "error" && (
               <p className="flex min-h-32 items-center justify-center text-center text-xs text-muted-foreground">
                 Couldn&apos;t load contribution data.

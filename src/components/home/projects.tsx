@@ -225,13 +225,11 @@ export function Projects() {
   return (
     <Panel
       id="projects"
-      draw
       annotation={<Annotation side="right">things i built</Annotation>}
-      label="Work // Projects"
+      label="Projects"
       meta={`Total: ${String(projects.length).padStart(2, "0")}`}
       footer={
         <>
-          <Label>Sheet 04</Label>
           <Label>{view === "grid" ? "Grid: 02_col" : "List: 01_col"}</Label>
         </>
       }

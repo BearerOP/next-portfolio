@@ -17,7 +17,7 @@ const OPEN_S = 0.22;
 const CLOSE_S = 0.15;
 
 /**
- * The craft index ("Lab // Index") as a ruler on the left edge of the screen,
+ * The craft index (the "Index" panel) as a ruler on the left edge of the screen,
  * centred vertically: every craft is a tick, the open one is the long tick,
  * and a blue dot marks a new one.
  *
@@ -78,7 +78,7 @@ export function CraftSidebar({ items, selected, onSelect }: CraftSidebarProps) {
         >
           <div className="flex h-8 items-center gap-2 pl-10 pr-3">
             <Label tone="default" className="flex-1">
-              Lab {"//"} Index
+              Index
             </Label>
             <Label>{String(items.length).padStart(2, "0")}</Label>
           </div>

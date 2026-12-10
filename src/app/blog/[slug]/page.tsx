@@ -42,7 +42,7 @@ export default function BlogPost({ params }: Props) {
       <PageFrame petals="few">
         <main>
           <Panel
-            label="Journal // Post"
+            label="Post"
             meta={formatPostDate(post.date)}
             footer={
               <>

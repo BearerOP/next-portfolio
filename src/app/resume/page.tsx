@@ -19,7 +19,7 @@ export default function Resume() {
       <Navbar />
       <PageFrame petals="few">
         <main className="flex flex-col gap-6">
-          <Panel label="Document // Resume" meta="Format: PDF">
+          <Panel label="Resume" meta="Format: PDF">
             <PanelSection>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -43,7 +43,7 @@ export default function Resume() {
           </Panel>
 
           <Panel
-            label="Preview // Sheet"
+            label="Preview"
             meta={resumePreviewUrl ? "Live from Drive" : "Status: Unavailable"}
             footer={
               <>

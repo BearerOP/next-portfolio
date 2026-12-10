@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { Annotation, Button, DrawIn, Label, PageFrame, Panel, PanelSection } from "@/components/ds";
+import { Annotation, Button, Label, PageFrame, Panel, PanelSection } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { RequestedPath } from "@/components/not-found/requested-path";
@@ -17,7 +17,7 @@ export default function NotFound() {
       <PageFrame>
         <main>
           <Panel
-            label="Error // 404"
+            label="Error 404"
             meta={<RequestedPath />}
             annotation={<Annotation side="right">hover the tiles</Annotation>}
             footer={
@@ -27,14 +27,12 @@ export default function NotFound() {
               </>
             }
           >
-            {/* The panel's frame stays put; what is on the sheet is drawn in, then shown */}
-            <DrawIn duration={2400}>
             <PanelSection padding="none">
               <div className="bg-grid bg-grid-cell">
                 <Tiles404 />
               </div>
             </PanelSection>
-            <PanelSection label="Status // Not_found">
+            <PanelSection label="Not found">
               <h1 className="font-sans text-2xl font-semibold tracking-tight">
                 This sheet isn&apos;t in the set.
               </h1>
@@ -54,7 +52,6 @@ export default function NotFound() {
                 Craft
               </Button>
             </PanelSection>
-            </DrawIn>
           </Panel>
         </main>
         <SiteFooter />

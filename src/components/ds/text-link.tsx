@@ -20,6 +20,8 @@ export interface TextLinkProps {
 export function TextLink({ href, children, tone = "default", ...rest }: TextLinkProps) {
   const className = cn(
     "inline-flex items-center gap-1 underline decoration-line-strong underline-offset-4",
+    // A line of small text is a thin target for a thumb: the link answers 8px above and below what is drawn
+    "relative after:absolute after:inset-x-0 after:-inset-y-2",
     "transition-colors duration-ui ease-out hover:decoration-foreground",
     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     tone === "muted" ? "text-muted-foreground hover:text-foreground" : "text-foreground"

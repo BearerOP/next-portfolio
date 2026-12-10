@@ -15,11 +15,11 @@ export default function Prototype() {
       <Navbar />
       <PageFrame petals="few">
         <main className="flex flex-col gap-6">
-          <Panel label="Prototype // Tactile Button" meta="Not in Craft yet">
+          <Panel label="Tactile Button" meta="Not in Craft yet">
             <Layouts />
           </Panel>
 
-          <Panel label="Reference // Props">
+          <Panel label="Props">
             <DataTable
               caption="Props of the tactile button"
               columns={["Prop", "Type", "Default"]}

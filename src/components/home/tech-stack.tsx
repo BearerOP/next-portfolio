@@ -16,12 +16,10 @@ export function TechStack() {
   return (
     <Panel
       id="stack"
-      draw
-      label="Spec // Tech_stack"
+      label="Tech Stack"
       meta={`Total: ${total}`}
       footer={
         <>
-          <Label>Sheet 05</Label>
           <Label>{groups.length} groups</Label>
         </>
       }

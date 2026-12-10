@@ -27,7 +27,7 @@ export function Profile() {
   return (
     <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background">
       {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
-      <DrawIn duration={2400}>
+      <DrawIn name="profile" duration={2400}>
       <div className="relative">
         <HireMe />
         {/* Clipping happens one level in, so the gutter note and the sheet rules are not cut off */}
@@ -54,20 +54,24 @@ export function Profile() {
         </div>
         <div className="absolute inset-x-4 bottom-4 flex items-end gap-4">
           <AvatarToggle />
-          <h1 className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+          {/* Two lines that each start at the same edge: the name, then "aka" with the handle.
+              The handle stays in one piece, so it never wraps away from its "aka" or its badge */}
+          <h1 className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2">
             <span className="font-instrument text-4xl italic leading-none tracking-tight md:text-5xl">
               {personalInfo.fullName}
             </span>
-            <span className="text-sm text-muted-foreground">aka</span>
-            <Focus href={contactInfo.github}>
-              <span className="font-instrument text-3xl italic leading-none tracking-tight text-muted-foreground transition-colors duration-ui ease-out group-hover/focus:text-foreground md:text-4xl">
-                BearerOP
+            <span className="flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2">
+              <span className="text-sm text-muted-foreground">aka</span>
+              <Focus href={contactInfo.github}>
+                <span className="font-instrument text-3xl italic leading-none tracking-tight text-muted-foreground transition-colors duration-ui ease-out group-hover/focus:text-foreground md:text-4xl">
+                  BearerOP
+                </span>
+              </Focus>
+              <span className="self-end">
+                <Tooltip content="Verified">
+                  <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-highlight text-highlight-foreground" />
+                </Tooltip>
               </span>
-            </Focus>
-            <span className="self-end">
-              <Tooltip content="Verified">
-                <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-highlight text-highlight-foreground" />
-              </Tooltip>
             </span>
           </h1>
         </div>
@@ -125,8 +129,7 @@ export function Profile() {
 
       </DrawIn>
 
-      <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2">
-        <Label>Sheet 01</Label>
+      <footer className="flex items-center justify-end gap-4 border-t border-line px-4 py-2">
         <Label>
           {personalInfo.age} · {personalInfo.location.city}, IN
         </Label>

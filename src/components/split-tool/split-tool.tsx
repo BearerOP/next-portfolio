@@ -326,7 +326,7 @@ export function SplitTool() {
 
   return (
     <Panel
-      label="Tool // Split"
+      label="Split"
       meta="Local only"
       footer={
         <>

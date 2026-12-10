@@ -70,7 +70,7 @@ export function SplitGuide() {
   return (
     <>
       <Panel
-        label="Guide // How_to"
+        label="How to"
         meta="03 steps"
         annotation={<Annotation side="left">stays on your device</Annotation>}
       >
@@ -87,7 +87,7 @@ export function SplitGuide() {
         </Ruled>
       </Panel>
 
-      <Panel label="Notes // Why_split" meta="04 notes">
+      <Panel label="Why split" meta="04 notes">
         {/* One tall tile down the left, small tiles beside it, the wide lead under them */}
         <Ruled>
           <Tile lead="Room for more" picture={<LimitDemo />} className="md:row-span-2">

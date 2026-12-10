@@ -64,7 +64,7 @@ export function CraftPage() {
       <CraftSidebar items={catalog} selected={entry.id} onSelect={setSelectedComponent} />
       {/* From `xl` up the sidebar is the index; below that there is no gutter for it */}
       <div className="xl:hidden">
-        <Panel label="Lab // Index" meta={`Total: ${pad(catalog.length)}`}>
+        <Panel label="Index" meta={`Total: ${pad(catalog.length)}`}>
           {/* The grid's own right and bottom rules double the panel edge; pull them under it */}
           <div className="-mb-px -mr-px overflow-hidden">
             <Tabs
@@ -85,7 +85,7 @@ export function CraftPage() {
       {/* Keyed so tab and expand state reset when the component changes */}
       <div key={entry.id} className="flex flex-col gap-6">
         <Panel
-          label={`Component // ${entry.category}`}
+          label={entry.category}
           meta={`${pad(index + 1)} of ${pad(catalog.length)}`}
           footer={
             <>
@@ -130,7 +130,7 @@ export function CraftPage() {
           </PanelSection>
         </Panel>
 
-        <Panel label="Demo // Live" meta="Interactive">
+        <Panel label="Demo" meta="Interactive">
           <div
             // A stable hook for recording the demo (see public/videos/demo/*.shot.json)
             data-craft-stage=""
@@ -145,13 +145,13 @@ export function CraftPage() {
           </div>
         </Panel>
 
-        <Panel label="Install // Steps" meta={`Total: ${pad(entry.steps.length)}`}>
+        <Panel label="Install" meta={`Total: ${pad(entry.steps.length)}`}>
           {entry.steps.map((step, position) => (
             <Step key={step.title} step={step} index={position} />
           ))}
         </Panel>
 
-        <Panel label={`Spec // ${entry.featuresLabel}`} meta={`Total: ${pad(entry.features.length)}`}>
+        <Panel label={entry.featuresLabel} meta={`Total: ${pad(entry.features.length)}`}>
           <ul className="-mb-px grid md:grid-cols-2">
             {entry.features.map((feature, position) => (
               <li key={feature.title} className="flex gap-4 border-b border-line p-4 md:odd:border-r">
@@ -169,7 +169,7 @@ export function CraftPage() {
 
         {entry.props && (
           <Panel
-            label="Spec // Props"
+            label="Props"
             meta={`Total: ${pad(entry.props.rows.length)}`}
             footer={entry.props.note ? <Label>{entry.props.note}</Label> : undefined}
           >

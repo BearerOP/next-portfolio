@@ -34,17 +34,22 @@ export function Navbar() {
         <NavLinks />
 
         <div className="flex flex-1 items-center justify-end gap-2">
+          {/* On a phone this is the menu: the page links are not in the bar, and it lists them */}
           <CommandMenu posts={posts} />
           {rule}
-          <Button
-            href={contactInfo.github}
-            variant="ghost"
-            aria-label="GitHub profile"
-            icon={<GithubMark className="size-4" />}
-          />
-          {rule}
-          <AmbientSound />
-          {rule}
+          {/* Left out on a phone, where the bar has room for three things: GitHub is in the menu
+              and in the profile below, and the waterfall is for a desk */}
+          <div className="hidden items-center gap-2 sm:flex">
+            <Button
+              href={contactInfo.github}
+              variant="ghost"
+              aria-label="GitHub profile"
+              icon={<GithubMark className="size-4" />}
+            />
+            {rule}
+            <AmbientSound />
+            {rule}
+          </div>
           <ThemeToggle />
           {rule}
           <BookCallButton />

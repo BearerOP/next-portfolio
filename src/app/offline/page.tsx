@@ -17,7 +17,7 @@ export default function Offline() {
       <PageFrame>
         <main>
           <Panel
-            label="Error // Offline"
+            label="Offline"
             meta="No connection"
             footer={
               <>
@@ -26,7 +26,7 @@ export default function Offline() {
               </>
             }
           >
-            <PanelSection label="Status // Offline">
+            <PanelSection label="Status">
               <h1 className="font-sans text-2xl font-semibold tracking-tight">You are offline.</h1>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 This page has not been saved on this device yet. Pages you have already opened

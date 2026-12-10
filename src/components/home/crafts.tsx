@@ -33,6 +33,16 @@ interface Demo {
 
 const demos: Demo[] = [
   {
+    title: "App Icon Switcher",
+    description: "pick an app's Home Screen icon on iOS and Android, with the Expo code to copy.",
+    video: "/videos/blog/app-icon-picker-desk.mp4",
+    inColour: true,
+    componentId: "app-icon-switcher",
+    date: "2026-12-10",
+    xPost: "https://x.com/ankit_twt/status/2128923412919955825",
+    isNew: true,
+  },
+  {
     title: "Tactile Button",
     description: "a raised button whose surface presses while the label stays still, with loading and success states.",
     preview: <TactileButtonPreview />,
@@ -108,13 +118,11 @@ export function Crafts() {
   return (
     <Panel
       id="craft"
-      draw
       annotation={<Annotation side="left">try these</Annotation>}
-      label="Lab // Craft"
+      label="Craft"
       meta={`Total: ${pad(newestFirst.length)}`}
       footer={
         <>
-          <Label>Sheet 03</Label>
           <Button href="/craft" size="sm" variant="ghost" icon={<ArrowRight className="size-4" />}>
             All crafts
           </Button>
@@ -127,8 +135,9 @@ export function Crafts() {
           {index > 0 && <div aria-hidden className="h-6 border-y border-line bg-hatch" />}
           {demo.preview ??
             (demo.video && <CraftVideo src={demo.video} label={`${demo.title} demo`} inColour={demo.inColour} />)}
-          <div className="flex border-t border-line">
-            <div className="flex w-28 shrink-0 items-center whitespace-nowrap border-r border-line px-3 py-4 sm:w-32 sm:px-4">
+          {/* On a phone the date takes its own row: beside it, two buttons ran past the edge of the sheet */}
+          <div className="flex flex-wrap border-t border-line">
+            <div className="flex w-full shrink-0 items-center whitespace-nowrap border-b border-line px-3 py-3 sm:w-32 sm:border-b-0 sm:border-r sm:px-4 sm:py-4">
               <Label>Fig.{pad(index + 1)}</Label>
             </div>
             <h3 className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 p-4 font-sans text-sm">
@@ -143,8 +152,9 @@ export function Crafts() {
               )}
             </h3>
           </div>
-          <div className="flex border-t border-line">
-            <div className="flex w-28 shrink-0 items-center whitespace-nowrap border-r border-line px-3 py-4 sm:w-32 sm:px-4">
+          {/* On a phone the date takes its own row: beside it, two buttons ran past the edge of the sheet */}
+          <div className="flex flex-wrap border-t border-line">
+            <div className="flex w-full shrink-0 items-center whitespace-nowrap border-b border-line px-3 py-3 sm:w-32 sm:border-b-0 sm:border-r sm:px-4 sm:py-4">
               <Label>{formatDate(demo.date)}</Label>
             </div>
             <div className="flex items-center border-r border-line px-2">

@@ -77,11 +77,10 @@ export function Quote() {
   return (
     <Panel
       id="quote"
-      label="Note // Quote"
+      label="Quote"
       meta={index === null ? `Total: ${quotes.length}` : `${pad(index + 1)} of ${pad(quotes.length)}`}
       footer={
         <>
-          <Label>Sheet 09</Label>
           <div className="flex items-center gap-1">
             {quote && (
               <>

@@ -94,6 +94,15 @@ export function joinDrawQueue(element: HTMLElement, start: () => void): QueueTic
   };
 }
 
+/**
+ * Drawings that have already played since the page was loaded, by name. A drawing is for the
+ * arrival: coming back to a page from another one must not play it again, so a named drawing
+ * plays once and its content simply shows after that. A reload starts over.
+ */
+const drawn = new Set<string>();
+export const hasDrawn = (name: string) => drawn.has(name);
+export const markDrawn = (name: string) => void drawn.add(name);
+
 /** A box counts as on screen once its top is clear of the bottom 15% of the window, whatever its height. */
 export const ON_SCREEN: IntersectionObserverInit = { rootMargin: "0px 0px -15% 0px", threshold: 0 };
 

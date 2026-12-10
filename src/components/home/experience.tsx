@@ -30,12 +30,10 @@ export function Experience() {
   return (
     <Panel
       id="experience"
-      draw
-      label="Log // Experience"
+      label="Experience"
       meta={`Total: ${String(jobs.length).padStart(2, "0")}`}
       footer={
         <>
-          <Label>Sheet 06</Label>
           <Label>Newest first</Label>
         </>
       }
@@ -100,12 +98,10 @@ export function Education() {
   return (
     <Panel
       id="education"
-      draw
-      label="Log // Education"
+      label="Education"
       meta={`Total: ${String(education.length).padStart(2, "0")}`}
       footer={
         <>
-          <Label>Sheet 07</Label>
           <Label>Alwar, Rajasthan</Label>
         </>
       }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { joinDrawQueue, loadDrawRuntime, ON_SCREEN } from "./draw-queue";
+import { hasDrawn, joinDrawQueue, loadDrawRuntime, markDrawn, ON_SCREEN } from "./draw-queue";
 import "@/vendor/transitions-ui-generation/ui-generation.css";
 
 export interface SkeletonRevealProps {
@@ -24,6 +24,11 @@ export interface SkeletonRevealProps {
    * loader: never for list rows or anything that appears often.
    */
   reveal?: "fade" | "draw";
+  /**
+   * Names a `draw` reveal so it plays once per page load. On a return to the
+   * page the content fades in from the placeholder instead.
+   */
+  name?: string;
   /** Layout only (how the box sits in its parent). */
   className?: string;
 }
@@ -43,7 +48,17 @@ const DRAW_MS = 1600;
  * styles are the `skel-*` classes in globals.css, and the drawing is his
  * runtime, vendored unmodified in src/vendor/transitions-ui-generation.
  */
-export function SkeletonReveal({ loaded, skeleton, children, reveal = "fade", className }: SkeletonRevealProps) {
+export function SkeletonReveal({
+  loaded,
+  skeleton,
+  children,
+  reveal: asked = "fade",
+  name,
+  className,
+}: SkeletonRevealProps) {
+  // Decided once, on mount: a named drawing that has already played fades instead
+  const [seen] = useState(() => name !== undefined && hasDrawn(name));
+  const reveal = seen ? "fade" : asked;
   const host = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   // In `draw` mode the reveal waits for its turn in the page's drawing queue, not just for the data
@@ -71,6 +86,7 @@ export function SkeletonReveal({ loaded, skeleton, children, reveal = "fade", cl
 
     const ticket = joinDrawQueue(box, () => {
       // Its inline opacity goes to 0 in this same frame, so showing the box cannot flash the content
+      if (name !== undefined) markDrawn(name);
       run = generate?.(element, { mode: "skeleton", duration: DRAW_MS, keys: 3 });
       setStarted(true);
     });
@@ -96,7 +112,7 @@ export function SkeletonReveal({ loaded, skeleton, children, reveal = "fade", cl
       ticket.leave();
       run?.cancel();
     };
-  }, [reveal, loaded]);
+  }, [reveal, loaded, name]);
 
   return (
     <div

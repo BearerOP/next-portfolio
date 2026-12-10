@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { DrawIn } from "./draw-in";
 import { Label } from "./label";
 import { StatusDot } from "./status-dot";
 
 export interface PanelProps {
-  /** Header annotation, e.g. "PROFILE // ABOUT". Rendered as the section heading. */
+  /** Header annotation, e.g. "Projects": the plain name of what the panel holds. Rendered as the section heading. */
   label: string;
   /** Right-aligned header metadata, e.g. "TOTAL: 08". */
   meta?: ReactNode;
@@ -17,12 +16,6 @@ export interface PanelProps {
   annotation?: ReactNode;
   /** Anchor id for in-page navigation. */
   id?: string;
-  /**
-   * Draws what is on the sheet in as a wireframe when it comes on screen (see
-   * `DrawIn`). The frame, header and footer stay solid. Not for a panel whose
-   * content is fetched: give that a `SkeletonReveal reveal="draw"` inside.
-   */
-  draw?: boolean;
   children: ReactNode;
 }
 
@@ -31,7 +24,7 @@ export interface PanelProps {
  * Every home-page section is one Panel. Panels do not nest; divide a panel's
  * interior with `PanelSection`.
  */
-export function Panel({ label, meta, footer, live = false, id, annotation, draw = false, children }: PanelProps) {
+export function Panel({ label, meta, footer, live = false, id, annotation, children }: PanelProps) {
   return (
     <section id={id} aria-label={label} className="cross-rules border border-line-strong bg-background">
       {annotation}
@@ -43,9 +36,9 @@ export function Panel({ label, meta, footer, live = false, id, annotation, draw 
         </span>
         {meta && <Label className="shrink-0">{meta}</Label>}
       </header>
-      {draw ? <DrawIn>{children}</DrawIn> : children}
+      {children}
       {footer && (
-        <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2">
+        <footer className="flex items-center justify-end gap-4 border-t border-line px-4 py-2">
           {footer}
         </footer>
       )}
