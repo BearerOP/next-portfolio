@@ -302,7 +302,7 @@ export const catalog: readonly CraftEntry[] = [
     steps: [
       {
         title: "Install the skill",
-        body: "Downloads SKILL.md, the recorder and its reference into your personal Claude Code skills folder.",
+        body: "Copies SKILL.md, the recorder and its reference into your personal Claude Code skills folder. Any package manager works.",
         code: snippets.packageMyWorkSkillInstall,
       },
       {
