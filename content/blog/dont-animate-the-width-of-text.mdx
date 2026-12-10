@@ -1,0 +1,79 @@
+---
+title: "Don't animate the width of a box with text in it"
+description: "A side panel that opens by growing re-wraps its text on every frame. Give the content its final width and let the panel uncover it."
+date: 2026-12-06
+tags: [design-engineering, motion]
+---
+
+A side panel usually opens by growing: its width goes from zero to 248 pixels or so, and the page beside it gives up the room. That works for an empty box. Put a paragraph in it and the paragraph has to fit a different width on every frame, so its lines break in a new place sixty times a second.
+
+The same panel twice, opened and closed together. Only the width of the content inside differs.
+
+<PanelWidthDemo />
+
+## What goes wrong
+
+Text has no size of its own. A paragraph is as tall as the number of lines it needs, and that depends on how wide its box is. Narrow the box by a few pixels and the last word of a line drops to the next one, every line below moves down, and the paragraph gets taller.
+
+When the panel's width is animated and the content is `width: 100%`, that happens on every frame of the transition:
+
+- **Words jump between lines.** Each word moves in steps, a line at a time, while the panel around it moves smoothly. The two motions do not agree, and the eye goes to the one that stutters.
+- **The text gets tall and thin.** Halfway closed, the paragraph is a column one word wide and several times its real height, spilling out of the bottom of the panel.
+- **Everything below the paragraph moves too.** Rows, buttons and dividers slide down as the text above them grows, then come back.
+
+It is also the slow way to do it. Breaking a paragraph into lines is among the more expensive things layout does, and here the browser does it again for each frame.
+
+## Let the panel uncover the text
+
+The fix is two lines. The content takes the panel's final width and keeps it. The panel still animates, and clips whatever does not fit yet:
+
+```css
+.panel { overflow: hidden; }
+.panel .inner { width: 248px; }
+```
+
+Now the paragraph is laid out once, at the width it will have when the panel is open. During the transition nothing inside it changes. The panel is a window over finished content: opening widens the window, closing narrows it.
+
+In the demo, B never moves a word. Turn Slow on and watch one line: it keeps the same words from the first frame to the last, until the edge of the card covers it. That is the test. If a line still holds the same words while the panel moves, the text is not being laid out again.
+
+## Take the number from one place
+
+The fixed width has to match the panel's open width, or the content ends up cut off or with a gap beside it. Keep both in one variable:
+
+```css
+.panel {
+  --panel-width: 248px;
+  width: 0;
+  overflow: hidden;
+  transition: width 300ms var(--ease-out);
+}
+
+.panel[data-open] { width: var(--panel-width); }
+.panel .inner { width: var(--panel-width); }
+```
+
+If the panel can be resized by the user, set the variable from the drag and the content follows. The text re-wraps while someone is dragging, which is right: they are asking for a new width. It is only the open and close transition that should leave it alone.
+
+## Which edge the text is pinned to
+
+A fixed-width box inside a narrower one sticks to the start edge by default. In a panel on the right, that is the edge that moves, so the text travels in with the panel as one piece, clipped by the far side of the card. That is what the demo does, and it reads as a drawer sliding out.
+
+Pin it to the other edge and the text does not move at all. The panel's edge passes over it like a curtain:
+
+```css
+.panel { display: flex; justify-content: flex-end; }
+```
+
+Both are fine. Pick the first when the panel is an object that arrives, and the second when it is a region of the page being revealed.
+
+## What this does not fix
+
+The page beside the panel still changes width on every frame, because the panel is still taking room from it. If that area is a picture, a map or a canvas, it scales and nobody notices. If it is a column of text, you have moved the problem next door.
+
+For that case, stop changing the layout during the transition. Let the panel slide over the page with `transform`, and give the page its new width in one step, at the start when closing and at the end when opening. A transform does not lay anything out, so neither side re-wraps.
+
+## Closing
+
+The same rule holds on the way out, and it matters more there. A closing panel with fluid content squeezes its text down to one letter per line just before it disappears. With a fixed width the text is simply covered up. And as with [any exit](/blog/close-quicker-than-you-open), it can be quicker than the entrance.
+
+Clipping hides the panel from the eye and from nothing else. Once it is closed, take it out of the tab order and the accessibility tree with `inert` or `visibility: hidden`, or a keyboard user will tab into links they cannot see.

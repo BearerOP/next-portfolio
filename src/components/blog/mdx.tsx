@@ -3,6 +3,7 @@ import { CodeBlock, TextLink } from "@/components/ds";
 import { Clip } from "./clip";
 import { ExitTimingDemo } from "./exit-timing-demo";
 import { MenuBlinkDemo } from "./menu-blink-demo";
+import { PanelWidthDemo } from "./panel-width-demo";
 
 /** The text inside a fenced code block: MDX hands it over as <pre><code>…</code></pre>. */
 function codeOf(children: ReactNode): string {
@@ -37,7 +38,7 @@ export const mdxComponents = {
   hr: () => <hr className="border-line" />,
   pre: ({ children }: ComponentPropsWithoutRef<"pre">) => <CodeBlock code={codeOf(children).replace(/\n$/, "")} />,
   code: (props: ComponentPropsWithoutRef<"code">) => (
-    <code className="border border-line bg-fill px-1 text-xs" {...props} />
+    <code className="break-words border border-line bg-fill px-1 text-xs" {...props} />
   ),
   img: ({ src, alt = "" }: ComponentPropsWithoutRef<"img">) => (
     // Posts reference images by plain path, with no dimensions for next/image to use
@@ -47,5 +48,6 @@ export const mdxComponents = {
   // Interactive figures a post can place by name, e.g. <MenuBlinkDemo />
   MenuBlinkDemo,
   ExitTimingDemo,
+  PanelWidthDemo,
   Clip,
 };
