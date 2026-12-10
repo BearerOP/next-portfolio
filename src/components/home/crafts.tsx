@@ -35,7 +35,7 @@ const demos: Demo[] = [
   {
     title: "App Icon Switcher",
     description: "pick an app's Home Screen icon on iOS and Android, with the Expo code to copy.",
-    video: "/videos/blog/app-icon-picker-desk.mp4",
+    video: "/videos/demo/app-icon-switcher-13s.mp4",
     inColour: true,
     componentId: "app-icon-switcher",
     date: "2026-12-10",

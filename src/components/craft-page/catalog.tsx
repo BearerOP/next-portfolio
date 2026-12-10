@@ -51,7 +51,7 @@ export const catalog: readonly CraftEntry[] = [
     xPost: "https://x.com/ankit_twt/status/2128923412919955825",
     description:
       "Let people pick your app's Home Screen icon on iOS and Android, with Expo: a swipeable picker, a hook that trusts the device, and a seasonal default that never undoes a choice. The clip is the picker in a shipped app",
-    demo: <CraftVideo src="/videos/blog/app-icon-picker-desk.mp4" label="App icon picker demo" inColour />,
+    demo: <CraftVideo src="/videos/demo/app-icon-switcher-13s.mp4" label="App icon picker demo" inColour />,
     stage: "fill",
     steps: [
       {
