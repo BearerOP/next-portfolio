@@ -667,7 +667,7 @@ export const seoData = {
   title: "Ankit Yadav - Full Stack Developer Portfolio",
   description: "Discover the diverse skills and projects of Ankit Yadav, an experienced full stack developer proficient in web development, software engineering, and more.",
   keywords: allSkills,
-  ogImage: "/images/flower-og-image.png",
+  ogImage: "/images/ankit-lotus-sage-green.png",
   twitterCard: "summary_large_image",
 } as const;
 

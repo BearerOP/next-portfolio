@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     description: SOCIAL_DESCRIPTION,
     images: [
       {
-        url: `${siteUrl}/images/flower-og-image.png`,
+        url: `${siteUrl}/images/ankit-lotus-sage-green.png`,
         width: 1200,
         height: 630,
         alt: "Ankit Yadav, 23, Design Engineer. bearerop.in",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ankit Yadav - Full Stack Developer",
     description: SOCIAL_DESCRIPTION,
-    images: [`${siteUrl}/images/flower-og-image.png`],
+    images: [`${siteUrl}/images/ankit-lotus-sage-green.png`],
     creator: "@ankit_twt",
     site: "@ankit_twt",
   },
