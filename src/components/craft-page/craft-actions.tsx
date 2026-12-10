@@ -11,7 +11,8 @@ import { siteUrl } from "@/lib/site";
 import type { CraftEntry } from "./catalog";
 import { craftMarkdown } from "./markdown";
 
-const REPOSITORY = "https://github.com/BearerOP/next-portfolio/blob/master/src/components/craft";
+const REPOSITORY_ROOT = "https://github.com/BearerOP/next-portfolio/blob/master";
+const REPOSITORY = `${REPOSITORY_ROOT}/src/components/craft`;
 /** How long "Copied" stays before the button reads "Copy page" again. */
 const COPIED_MS = 1500;
 
@@ -45,7 +46,7 @@ export function CraftActions({ entry }: { entry: CraftEntry }) {
 
   const openIn: MenuItem[] = [
     { label: "View as Markdown", icon: <FileText className="size-4" />, href: `/craft/${entry.id}/md` },
-    { label: "Open in GitHub", icon: <GithubMark className="size-4" />, href: `${REPOSITORY}/${entry.sourceFile}` },
+    { label: "Open in GitHub", icon: <GithubMark className="size-4" />, href: `${entry.sourceFile.includes("/") ? REPOSITORY_ROOT : REPOSITORY}/${entry.sourceFile}` },
     ...(entry.xPost ? [{ label: "View the post on X", icon: <XIcon className="size-4" />, href: entry.xPost }] : []),
     { label: "Open in v0", icon: <V0Icon className="size-4" />, href: `https://v0.dev/?q=${prompt}` },
     { label: "Open in ChatGPT", icon: <ChatGPTIcon className="size-4" />, href: `https://chatgpt.com/?hints=search&q=${prompt}` },

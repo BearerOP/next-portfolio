@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FamilyStyleModal } from "@/components/craft/family-style-modal";
 import { OriginAwareCards } from "@/components/craft/origin-aware-cards";
 import { PackageMyWork } from "@/components/craft/package-my-work";
+import { CraftVideo } from "@/components/home/craft-video";
 import * as snippets from "@/components/craft/snippets";
 import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
@@ -23,7 +24,7 @@ export interface CraftEntry {
   id: string;
   name: string;
   category: string;
-  /** Its main file in src/components/craft, for "Open in GitHub". */
+  /** Its main file, for "Open in GitHub": a name in src/components/craft, or a path from the repository root. */
   sourceFile: string;
   /** Marks a recent addition in the index and on the home page. */
   isNew?: boolean;
@@ -41,6 +42,71 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "app-icon-switcher",
+    name: "App Icon Switcher",
+    category: "React Native",
+    sourceFile: "public/crafts/app-icon-switcher/app-icon-picker.tsx",
+    isNew: true,
+    xPost: "https://x.com/ankit_twt/status/2128923412919955825",
+    description:
+      "Let people pick your app's Home Screen icon on iOS and Android, with Expo: a swipeable picker, a hook that trusts the device, and a seasonal default that never undoes a choice. The clip is the picker in a shipped app",
+    demo: <CraftVideo src="/videos/blog/app-icon-picker-desk.mp4" label="App icon picker demo" inColour />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Install dependencies",
+        body: "An Expo app on a development build. Alternate icons do not work in Expo Go.",
+        code: snippets.appIconSwitcherInstall,
+      },
+      {
+        title: "Patch expo-dynamic-app-icon.",
+        body: "Version 1.2.0 changes the icon on iOS through a private method, which App Review rejects, and on Android by disabling your main activity, which breaks every link into the app. The patch uses the public iOS API and returns a promise, switches only launcher aliases on Android, and reads the current icon from the system.",
+        code: snippets.appIconSwitcherPatch,
+      },
+      {
+        title: "Add the launcher alias plugin as plugins/with-launcher-alias.js.",
+        body: "It gives the app's own icon an alias like the others, so the main activity keeps its link filters and is never disabled.",
+        code: snippets.appIconSwitcherPlugin,
+      },
+      {
+        title: "Declare the icons in app.json.",
+        body: "The alias plugin is listed first on purpose: a plugin listed earlier runs later, so it sees the aliases the icon plugin added.",
+        code: snippets.appIconSwitcherConfig,
+      },
+      {
+        title: "Copy the icon list as app-icons.ts.",
+        body: "One entry per icon: the key from app.json, a name, and a line that says what it looks like for screen readers. Put your own pictures in assets/app-icons.",
+        code: snippets.appIconSwitcherIcons,
+      },
+      {
+        title: "Copy the hook as use-app-icon.ts.",
+        body: "Nothing is saved. The icon is read from the device, a change shows at once, and it is put back if the system refuses.",
+        code: snippets.appIconSwitcherHook,
+      },
+      {
+        title: "Copy the picker as app-icon-picker.tsx and render it.",
+        body: "Reanimated and Gesture Handler. Restyle it freely: the colours are plain values at the bottom of the file.",
+        listings: { usage: snippets.appIconSwitcherUsage, source: snippets.appIconSwitcherPicker },
+      },
+      {
+        title: "Optional: a default icon that follows the season.",
+        body: "Usage is a hook to mount once near the root (it needs AsyncStorage, or any store you have). Source code is the rule itself, a pure function you can run through the calendar in Node.",
+        listings: { usage: snippets.appIconSwitcherSeasonUsage, source: snippets.appIconSwitcherSeason },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Public API on iOS", description: "setAlternateIconName, with the system alert as the confirmation, so there is nothing for App Review to reject" },
+      { title: "Deep links survive on Android", description: "Every icon is a launcher alias, the app's own included, and the main activity is never disabled" },
+      { title: "The device is the source of truth", description: "The icon is read from the system at launch and when the picker opens, so a reinstall or a refused change cannot leave the app out of step" },
+      { title: "One icon per flick", description: "Velocity decides the direction and the target is one step from where the drag began, so a hard flick cannot throw you past icons you wanted to see" },
+      { title: "It can be caught", description: "A new drag cancels the running spring and starts from where the icons are" },
+      { title: "The ends resist", description: "Past the first or last icon the drag follows the finger at a quarter of its speed" },
+      { title: "Reduce Motion and screen readers", description: "The spring becomes a plain 180ms move, and the carousel is one adjustable control that reads the icon's name, position and look" },
+      { title: "A seasonal default that respects a choice", description: "The app changes the icon only while it is still the one the app set, and puts the old one back when the season ends" },
+    ],
+  },
   {
     id: "tactile-button",
     name: "Tactile Button",

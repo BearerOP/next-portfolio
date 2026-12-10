@@ -1,0 +1,296 @@
+diff --git a/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconModule.kt b/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconModule.kt
+index bb1c0966e531f5b5071b01a2ec4b132518993dbe..f9ac75f17189e3169d5039d055b470c40acf9701 100644
+--- a/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconModule.kt
++++ b/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconModule.kt
+@@ -1,62 +1,93 @@
+ package expo.modules.dynamicappicon
+ 
+-import android.app.Activity;
+-import android.app.Application;
++import android.content.ComponentName
+ import android.content.Context
+-import android.content.pm.PackageManager;
+-import android.content.Intent;
+-import android.content.ComponentName;
+-
++import android.content.pm.PackageManager
+ import expo.modules.kotlin.modules.Module
+ import expo.modules.kotlin.modules.ModuleDefinition
+ 
++/**
++ * The Android side (patched): the app icon is whichever launcher `activity-alias` is enabled. The config plugin
++ * (expo-dynamic-app-icon) adds one alias per alternate icon, `<package>.MainActivity<key>`, and the app's own
++ * plugin (plugins/with-launcher-alias.js) adds `<package>.MainActivityDefault` for the primary icon and moves
++ * the launcher entry off MainActivity, so MainActivity (and every link filter on it) is never disabled.
++ *
++ * Switching enables the chosen alias and disables the others, at once and without killing the app. Launchers pick
++ * the change up on their own; some remove the Home Screen icon in doing so and the user adds it back from the app
++ * drawer.
++ */
+ class ExpoDynamicAppIconModule : Module() {
+   override fun definition() = ModuleDefinition {
+     Name("ExpoDynamicAppIcon")
+ 
++    /** Sets the icon by its key ("DEFAULT" for the app's own). Returns the key, or false when no such alias is in the build. */
+     Function("setAppIcon") { name: String ->
+-      try {
+-        var newIcon:String = context.packageName + ".MainActivity" + name
+-        var currentIcon:String = if(!SharedObject.icon.isEmpty()) SharedObject.icon else context.packageName + ".MainActivity"
+-
+-        SharedObject.packageName = context.packageName
+-        SharedObject.pm = pm
+-
++      val pm = packageManager
++      val pkg = context.packageName
++      val target = aliasName(pkg, name)
++      val aliases = launcherAliases(pm, pkg)
++      if (!aliases.contains(target)) {
++        return@Function false
++      }
++      pm.setComponentEnabledSetting(
++        ComponentName(pkg, target),
++        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
++        PackageManager.DONT_KILL_APP
++      )
++      for (alias in aliases) {
++        if (alias == target) continue
+         pm.setComponentEnabledSetting(
+-          ComponentName(context.packageName, newIcon),
+-          PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
++          ComponentName(pkg, alias),
++          PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+           PackageManager.DONT_KILL_APP
+         )
+-
+-        SharedObject.classesToKill.add(currentIcon)
+-        SharedObject.icon = newIcon
+-
+-        return@Function name
+-      } catch (e: Exception) {
+-        return@Function false
+       }
+-
+-      return@Function false
++      return@Function name
+     }
+ 
++    /** The key of the icon in use ("DEFAULT" for the app's own), read from the enabled launcher alias. */
+     Function("getAppIcon") {
+-      var componentClass:String = currentActivity.getComponentName().getClassName()
+-
+-      var currentIcon:String = if(!SharedObject.icon.isEmpty()) SharedObject.icon else componentClass
+-      
+-      var currentIconName:String = currentIcon.split("MainActivity")[1]
++      val pkg = context.packageName
++      val launcher = packageManager.getLaunchIntentForPackage(pkg)?.component?.className ?: return@Function "DEFAULT"
++      val prefix = "$pkg.MainActivity"
++      if (!launcher.startsWith(prefix)) return@Function "DEFAULT"
++      val key = launcher.removePrefix(prefix)
++      return@Function if (key.isEmpty() || key == DEFAULT_ALIAS_SUFFIX) "DEFAULT" else key
++    }
+ 
+-      return@Function if(currentIconName.isEmpty()) "DEFAULT" else currentIconName
++    /** Whether this build has alternate icons to switch between (the default alias plus at least one other). */
++    Function("supportsAlternateIcons") {
++      val pkg = context.packageName
++      val aliases = launcherAliases(packageManager, pkg)
++      return@Function aliases.contains(aliasName(pkg, "DEFAULT")) && aliases.size > 1
+     }
+   }
+ 
+   private val context: Context
+     get() = requireNotNull(appContext.reactContext) { "React Application Context is null" }
+-  
+-  private val currentActivity
+-    get() = requireNotNull(appContext.activityProvider?.currentActivity)
+ 
+-  private val pm
+-    get() = requireNotNull(currentActivity.packageManager)
++  private val packageManager: PackageManager
++    get() = context.packageManager
++
++  private fun aliasName(pkg: String, name: String): String =
++    if (name == "DEFAULT") "$pkg.MainActivity$DEFAULT_ALIAS_SUFFIX" else "$pkg.MainActivity$name"
+ 
++  /** Every launcher alias of MainActivity in the manifest, enabled or not. */
++  private fun launcherAliases(pm: PackageManager, pkg: String): List<String> {
++    val info = try {
++      @Suppress("DEPRECATION")
++      pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS)
++    } catch (e: PackageManager.NameNotFoundException) {
++      return emptyList()
++    }
++    val prefix = "$pkg.MainActivity"
++    return info.activities
++      ?.filter { it.targetActivity != null && it.name.startsWith(prefix) }
++      ?.map { it.name }
++      ?: emptyList()
++  }
++
++  companion object {
++    const val DEFAULT_ALIAS_SUFFIX = "Default"
++  }
+ }
+diff --git a/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconReactActivityLifecycleListener.kt b/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconReactActivityLifecycleListener.kt
+index 390c85b1c8a62b44eed526264c99a51e2c5ad8c2..63dba0d5104d2c7d2f8e3da1bdffc75517620d9a 100644
+--- a/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconReactActivityLifecycleListener.kt
++++ b/android/src/main/java/expo/modules/dynamicappicon/ExpoDynamicAppIconReactActivityLifecycleListener.kt
+@@ -1,38 +1,10 @@
+ package expo.modules.dynamicappicon
+ 
+-import android.content.pm.PackageManager;
+-import android.content.ComponentName;
+-import android.app.Activity
+-import android.os.Bundle
+ import expo.modules.core.interfaces.ReactActivityLifecycleListener
+ 
+-import java.util.ArrayList;
+-
+-
+-object SharedObject {
+-  var packageName = ""
+-  var classesToKill = ArrayList<String>()
+-  var icon = ""
+-  var pm:PackageManager? = null
+-}
+-
+-
+-class ExpoDynamicAppIconReactActivityLifecycleListener : ReactActivityLifecycleListener {
+-
+-  override fun onPause(activity: Activity) {
+-    SharedObject.classesToKill.forEach{ cls ->
+-      if(SharedObject.pm != null){
+-        
+-        if(cls != SharedObject.icon){
+-          SharedObject.pm?.setComponentEnabledSetting(
+-            ComponentName(SharedObject.packageName, cls),
+-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+-            PackageManager.DONT_KILL_APP
+-          )
+-        }
+-      }
+-    }
+-
+-    SharedObject.classesToKill.clear()
+-  }
+-}
+\ No newline at end of file
++/**
++ * Patched: the upstream listener here had disabled the previous launcher component on pause, including MainActivity
++ * itself. Switching is done at once in ExpoDynamicAppIconModule and never touches MainActivity, so nothing is left
++ * for the listener to do.
++ */
++class ExpoDynamicAppIconReactActivityLifecycleListener : ReactActivityLifecycleListener
+diff --git a/build/index.d.ts b/build/index.d.ts
+index 2f77bc55d6403489b4eecf507d12f121ac70aa77..c9e5ee43534fe59126c8db0fe43125f72b1d4b06 100644
+--- a/build/index.d.ts
++++ b/build/index.d.ts
+@@ -1,3 +1,6 @@
+-export declare function setAppIcon(name: string): string | false;
++/** Sets the app icon by its name in the app's alternate icons ("DEFAULT" for the primary one). iOS: resolves once set, rejects on failure. */
++export declare function setAppIcon(name: string): Promise<string | false> | string | false;
+ export declare function getAppIcon(): string;
++/** iOS: whether this device can change the app icon. */
++export declare function supportsAlternateIcons(): boolean;
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/build/index.js b/build/index.js
+index 2e29dfc73a161196a0779a76a325bada8c9dcf25..afff29a4cbe450130237c7a5d225779356451700 100644
+--- a/build/index.js
++++ b/build/index.js
+@@ -5,4 +5,9 @@ export function setAppIcon(name) {
+ export function getAppIcon() {
+     return ExpoDynamicAppIconModule.getAppIcon();
+ }
++export function supportsAlternateIcons() {
++    return typeof ExpoDynamicAppIconModule.supportsAlternateIcons === "function"
++        ? ExpoDynamicAppIconModule.supportsAlternateIcons()
++        : false;
++}
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file
+diff --git a/ios/ExpoDynamicAppIconModule.swift b/ios/ExpoDynamicAppIconModule.swift
+index 429bfe2ce3ecf986315ecdf6c19b6e89c3426e6e..5ee024939ea8f09d3c0e1ce5062576b46df29a3b 100644
+--- a/ios/ExpoDynamicAppIconModule.swift
++++ b/ios/ExpoDynamicAppIconModule.swift
+@@ -1,32 +1,39 @@
+ import ExpoModulesCore
++import UIKit
+ 
++/// Alternate app icons through UIKit's public API (setAlternateIconName). The original module called the private
++/// `_setAlternateIconName:completionHandler:` to skip the system alert, which App Review rejects (guideline 2.5.1).
++/// "DEFAULT" (or nil) goes back to the primary icon. Resolves with the icon now set, rejects with UIKit's error.
+ public class ExpoDynamicAppIconModule: Module {
+   public func definition() -> ModuleDefinition {
+-    
+     Name("ExpoDynamicAppIcon")
+ 
+-    Function("setAppIcon") { (name:String) -> String in
+-      self.setAppIconWithoutAlert(name)
+-
+-      return name
+-    }
++    AsyncFunction("setAppIcon") { (name: String?, promise: Promise) in
++      let iconName: String? = (name == nil || name == "DEFAULT") ? nil : name
++      let app = UIApplication.shared
++      guard app.supportsAlternateIcons else {
++        promise.reject("ERR_ALTERNATE_ICONS_UNSUPPORTED", "This device doesn't support changing the app icon.")
++        return
++      }
++      if app.alternateIconName == iconName {
++        promise.resolve(iconName ?? "DEFAULT")
++        return
++      }
++      app.setAlternateIconName(iconName) { error in
++        if let error = error {
++          promise.reject("ERR_SET_APP_ICON", error.localizedDescription)
++        } else {
++          promise.resolve(iconName ?? "DEFAULT")
++        }
++      }
++    }.runOnQueue(.main)
+ 
+     Function("getAppIcon") { () -> String in
+       return UIApplication.shared.alternateIconName ?? "DEFAULT"
+     }
+-  }
+ 
+-  private func setAppIconWithoutAlert(_ iconName: String?) {
+-    if UIApplication.shared.responds(to: #selector(getter: UIApplication.supportsAlternateIcons)) && UIApplication.shared.supportsAlternateIcons {
+-      typealias setAlternateIconName = @convention(c) (NSObject, Selector, NSString?, @escaping (NSError) -> ()) -> ()
+-      
+-      let selectorString = "_setAlternateIconName:completionHandler:"
+-      
+-      let selector = NSSelectorFromString(selectorString)
+-      let imp = UIApplication.shared.method(for: selector)
+-      let method = unsafeBitCast(imp, to: setAlternateIconName.self)
+-      method(UIApplication.shared, selector, iconName as NSString?, { _ in })
++    Function("supportsAlternateIcons") { () -> Bool in
++      return UIApplication.shared.supportsAlternateIcons
+     }
+   }
+-
+ }
+diff --git a/src/index.ts b/src/index.ts
+index 6f8d90d1ee86fba635f3b44f467a66991008510b..31e80b836ccb08dfc2b284e777296f759b412f34 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -1,9 +1,17 @@
+ import ExpoDynamicAppIconModule from "./ExpoDynamicAppIconModule";
+ 
+-export function setAppIcon(name: string): string | false {
++/** Sets the app icon by its name in the app's alternate icons ("DEFAULT" for the primary one). iOS: resolves once set, rejects on failure. */
++export function setAppIcon(name: string): Promise<string | false> | string | false {
+   return ExpoDynamicAppIconModule.setAppIcon(name);
+ }
+ 
+ export function getAppIcon(): string {
+   return ExpoDynamicAppIconModule.getAppIcon();
+ }
++
++/** iOS: whether this device can change the app icon. */
++export function supportsAlternateIcons(): boolean {
++  return typeof ExpoDynamicAppIconModule.supportsAlternateIcons === "function"
++    ? ExpoDynamicAppIconModule.supportsAlternateIcons()
++    : false;
++}
