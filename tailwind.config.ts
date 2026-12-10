@@ -91,6 +91,11 @@ const config: Config = {
   				solid: 'var(--fill-solid)'
   			},
   			live: 'hsl(var(--live))',
+  			// The Insights chart's two series (see globals.css)
+  			chart: {
+  				views: 'hsl(var(--chart-views))',
+  				visitors: 'hsl(var(--chart-visitors))'
+  			},
   			highlight: {
   				DEFAULT: 'hsl(var(--highlight))',
   				foreground: 'hsl(var(--highlight-foreground))'

@@ -20,18 +20,18 @@ export interface WindowTotals {
 }
 
 /** The windows the panel can show. */
-export const insightsRanges = ["24h", "7d", "30d"] as const;
+export const insightsRanges = ["24h", "7d", "30d", "90d", "all"] as const;
 export type InsightsRange = (typeof insightsRanges)[number];
 
 export interface InsightsSummary {
   range: InsightsRange;
   /** What one point of the chart covers. */
-  unit: "hour" | "day";
-  /** One entry per hour or day of the window, oldest first, zero-filled. `at` is the start of it, ISO, UTC. */
+  unit: "hour" | "day" | "month";
+  /** One entry per hour, day or month of the window, oldest first, zero-filled. `at` is the start of it, ISO, UTC. */
   points: { at: string; visitors: number; views: number }[];
   totals: WindowTotals;
-  /** The window of the same length immediately before, for the change figures. */
-  previous: WindowTotals;
+  /** The window of the same length immediately before, for the change figures. `null` for all time: nothing came before. */
+  previous: WindowTotals | null;
   /** Distinct visitors per device in the window. */
   devices: Record<Device, number>;
 }
@@ -53,6 +53,13 @@ function ensureTable() {
         )`,
         "CREATE INDEX IF NOT EXISTS page_views_day ON page_views (day)",
         "CREATE INDEX IF NOT EXISTS page_views_visitor ON page_views (visitor)",
+        // One row: what to add to the counts above for visits from before this table existed
+        `CREATE TABLE IF NOT EXISTS insights_baseline (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          visitors INTEGER NOT NULL DEFAULT 0,
+          views INTEGER NOT NULL DEFAULT 0
+        )`,
+        "INSERT OR IGNORE INTO insights_baseline (id, visitors, views) VALUES (1, 0, 0)",
       ],
       "write"
     )
@@ -80,7 +87,9 @@ export async function recordView(view: { visitor: string; path: string; device: 
 }
 
 const HOUR_MS = 3600_000;
-const DAYS: Record<Exclude<InsightsRange, "24h">, number> = { "7d": 7, "30d": 30 };
+const DAYS: Record<Exclude<InsightsRange, "24h" | "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
+/** All time is charted by the day up to this many days, and by the month beyond it. */
+const MAX_DAILY_POINTS = 90;
 
 /** `created_at` is stored as "YYYY-MM-DD HH:MM:SS" in UTC; this writes a moment the same way. */
 const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
@@ -91,7 +100,37 @@ const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace("T
  * Days are whole UTC days, matched on the `day` column. The last 24 hours
  * are the current hour and the 23 before it, matched on `created_at`.
  */
-function plan(range: InsightsRange) {
+async function plan(range: InsightsRange) {
+  if (range === "all") {
+    const first = await turso.execute("SELECT MIN(day) AS first FROM page_views");
+    const today = utcDay();
+    const from = String(first.rows[0]?.first ?? today);
+    const span = Math.round((Date.parse(today) - Date.parse(from)) / (24 * HOUR_MS)) + 1;
+    if (span <= MAX_DAILY_POINTS) {
+      return {
+        unit: "day" as const,
+        where: "day BETWEEN ? AND ?",
+        current: [from, today],
+        previous: null,
+        bucket: "day || 'T00:00:00Z'",
+        points: Array.from({ length: span }, (_, index) => `${utcDay(index - (span - 1))}T00:00:00Z`),
+      };
+    }
+    const months: string[] = [];
+    const cursor = new Date(`${from.slice(0, 7)}-01T00:00:00Z`);
+    while (cursor.toISOString().slice(0, 7) <= today.slice(0, 7)) {
+      months.push(`${cursor.toISOString().slice(0, 7)}-01T00:00:00Z`);
+      cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    }
+    return {
+      unit: "month" as const,
+      where: "day BETWEEN ? AND ?",
+      current: [from, today],
+      previous: null,
+      bucket: "substr(day, 1, 7) || '-01T00:00:00Z'",
+      points: months,
+    };
+  }
   if (range === "24h") {
     const thisHour = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;
     const start = thisHour - 23 * HOUR_MS;
@@ -118,7 +157,7 @@ function plan(range: InsightsRange) {
 export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsSummary> {
   await ensureTable();
 
-  const window = plan(range);
+  const window = await plan(range);
   const totalsSql = `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(is_new), 0) AS fresh
                      FROM page_views WHERE ${window.where}`;
 
@@ -130,7 +169,8 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
         args: window.current,
       },
       { sql: totalsSql, args: window.current },
-      { sql: totalsSql, args: window.previous },
+      // All time has no window before it; the same query is run again so the batch keeps its shape
+      { sql: totalsSql, args: window.previous ?? window.current },
       {
         sql: `SELECT device, COUNT(DISTINCT visitor) AS visitors
               FROM page_views WHERE ${window.where} GROUP BY device`,
@@ -163,7 +203,44 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
     unit: window.unit,
     points,
     totals: totals(current.rows[0]),
-    previous: totals(previous.rows[0]),
+    previous: window.previous ? totals(previous.rows[0]) : null,
     devices: deviceCounts,
   };
+}
+
+/**
+ * Every visit counted so far, for the footer: what this table holds plus the
+ * baseline. Pass the totals another counter reports (Vercel Web Analytics,
+ * while it still has them) and the baseline is raised whenever that counter
+ * is ahead, so the figure shown is the larger of the two and never falls
+ * back when the other counter forgets its history.
+ */
+export async function getLifetimeTotals(other?: { visitors: number; views: number }) {
+  await ensureTable();
+  const [counted, baseline] = await turso.batch(
+    [
+      "SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views",
+      "SELECT visitors, views FROM insights_baseline WHERE id = 1",
+    ],
+    "read"
+  );
+  const own = { visitors: Number(counted.rows[0]?.visitors ?? 0), views: Number(counted.rows[0]?.views ?? 0) };
+  const extra = { visitors: Number(baseline.rows[0]?.visitors ?? 0), views: Number(baseline.rows[0]?.views ?? 0) };
+
+  if (other) {
+    const raised = {
+      visitors: Math.max(extra.visitors, other.visitors - own.visitors),
+      views: Math.max(extra.views, other.views - own.views),
+    };
+    if (raised.visitors !== extra.visitors || raised.views !== extra.views) {
+      await turso.execute({
+        sql: "UPDATE insights_baseline SET visitors = ?, views = ? WHERE id = 1",
+        args: [raised.visitors, raised.views],
+      });
+      extra.visitors = raised.visitors;
+      extra.views = raised.views;
+    }
+  }
+
+  return { visitors: own.visitors + extra.visitors, pageviews: own.views + extra.views };
 }
