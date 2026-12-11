@@ -35,6 +35,11 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'img.logo.dev',
       },
+      {
+        // Profile pictures in the Testimonials panel
+        protocol: 'https',
+        hostname: 'pbs.twimg.com',
+      },
     ],
     deviceSizes: [640, 768, 1024, 1280, 1600], // Configure breakpoints for responsive images
     imageSizes: [16, 32, 48, 64, 96, 128, 144, 196], // Additional sizes for images

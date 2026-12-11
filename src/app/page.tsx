@@ -8,6 +8,7 @@ import { NowPlaying } from "@/components/home/now-playing";
 import { Profile } from "@/components/home/profile";
 import { Projects } from "@/components/home/projects";
 import { Quote } from "@/components/home/quote";
+import { Testimonials } from "@/components/home/testimonials";
 import { TechStack } from "@/components/home/tech-stack";
 import { SiteFooter } from "@/components/home/site-footer";
 import { getPosts } from "@/lib/blog";
@@ -23,6 +24,7 @@ export default function Home() {
     NowPlaying,
     Crafts,
     Projects,
+    Testimonials,
     ...(getPosts().length > 0 ? [BlogPosts] : []),
     TechStack,
     Experience,

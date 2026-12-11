@@ -517,6 +517,44 @@ html.projects-morph::view-transition-new(.project-thumb) {
 }
 
 /*
+ * Marquee (the Testimonials panel): a row of cards passing slowly from right
+ * to left, fading at both edges. The track holds the cards twice and moves by
+ * half its width, so the loop has no seam. It stops under the pointer and
+ * while a card has focus, so a card can be read and opened. Under reduced
+ * motion nothing moves: the copy is hidden and the row scrolls by hand.
+ */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 3rem, black calc(100% - 3rem), transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-copy {
+    display: none;
+  }
+}
+
+/*
  * Skeleton reveal (`SkeletonReveal`): a placeholder and its content share one
  * grid cell. Loading, the placeholder pulses; loaded, it fades and blurs out
  * while the content fades and sharpens in, over the same time and curve so

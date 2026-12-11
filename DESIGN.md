@@ -21,6 +21,7 @@ pnpm lint:ds    # design-system lint only
 | `src/components/blog/` | How Markdown in a post maps onto the components (`mdx.tsx`) |
 | `content/blog/` | The posts, one `.mdx` file each. Copy `_template.mdx` to start one; see `src/lib/blog.ts` |
 | `src/lib/quotes.ts` | The quotes the closing panel on the home page draws from |
+| `src/lib/testimonials.ts` | The posts on X shown in the Testimonials panel. Add one by its address; the words, name and picture are read from X when the page is built (`react-tweet/api`), and a post X does not return becomes a plain link |
 | `src/lib/insights.ts` | In-house page-view counts (Turso). Written by `InsightsBeacon`, read by the Insights panel through `/api/insights` |
 | `src/components/split-tool/` | The `/split` image tool. Runs entirely in the browser |
 | `src/components/craft-page/` | The `/craft` page: index, demo stage, install steps, specs. Content lives in `catalog.tsx` |
