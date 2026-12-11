@@ -54,3 +54,12 @@ export const motionTokens = {
   /** Small popovers and tooltips */
   popover: { duration: 0.15, ease: [0.23, 1, 0.32, 1] },
 } as const;
+
+/**
+ * The colour a one-colour brand mark fills with when its name is selected in
+ * the profile's introduction (`Layer`). A mark with no entry fills with the
+ * text colour.
+ */
+export const brandTints = {
+  claude: "#D97757",
+} as const;

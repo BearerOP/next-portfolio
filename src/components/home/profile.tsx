@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { BadgeCheck, FileText, Mail } from "lucide-react";
-import { Annotation, Button, DrawIn, Focus, Label, StatusDot, Tooltip } from "@/components/ds";
+import { Annotation, Button, DrawIn, Focus, Label, StatusDot, Tooltip, brandTints } from "@/components/ds";
 import { LinkedinIcon, XIcon } from "@/components/brand-icons";
 import { GithubMark } from "@/components/github-mark";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
 import { CopyCommand } from "./copy-command";
 import { HireMe, MAILTO } from "./hire-me";
+import { Layer, LayerSelect } from "./layer-select";
 
 const links = [
   { name: "Twitter", href: contactInfo.twitter, icon: XIcon },
@@ -96,29 +97,29 @@ export function Profile() {
       </div>
 
       <div className="border-t border-line p-4">
-        <p className="text-sm leading-loose">
+        {/* Each name selects like a layer in a design tool: see LayerSelect */}
+        <LayerSelect>
           I design and build products end to end, from the database to the last hover state.
           {employer && (
             <>
               {" "}
-              Currently at{" "}
-              <Focus href={employer.websiteUrl}>
-                <span className="inline-flex items-center gap-2 align-middle font-sans font-semibold">
-                  {/* A sticker, so it keeps its colour and sits a little crooked; it straightens on hover */}
-                  <Image
-                    src="/images/logos/elara-sticker.png"
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="size-6 -rotate-6 rounded transition-transform duration-ui ease-out group-hover/focus:rotate-0"
-                  />
-                  Elara AI
-                </span>
-              </Focus>{" "}
+              Currently at
+              <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png">
+                Elara AI
+              </Layer>
               building an AI fashion stylist.
             </>
-          )}
-        </p>
+          )}{" "}
+          I pair with
+          <Layer href="https://claude.ai" logo="/images/brands/claude.png" tint={brandTints.claude}>
+            Claude
+          </Layer>
+          and
+          <Layer href="https://cursor.com" logo="/images/brands/cursor.png" tint="currentColor">
+            Cursor
+          </Layer>
+          to get from an idea to something you can click.
+        </LayerSelect>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <CopyCommand />
           <Button href="/craft" variant="ghost">
