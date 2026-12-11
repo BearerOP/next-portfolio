@@ -6,6 +6,7 @@ import { CraftVideo } from "@/components/home/craft-video";
 import * as snippets from "@/components/craft/snippets";
 import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
+import { DitherFooterDemo } from "./dither-footer-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
 import { ToastDemo } from "./toast-demo";
@@ -42,6 +43,65 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "dither-footer",
+    name: "Dither Footer",
+    category: "Footer",
+    sourceFile: "dither-footer.tsx",
+    isNew: true,
+    description:
+      "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, with a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
+    demo: <DitherFooterDemo />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Download the picture and the butterfly.",
+        body: "Two files into public/. Skip this for a picture of your own: pass it as image and set landscape to false.",
+        code: snippets.ditherFooterInstall,
+      },
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "Two files: the React component, which carries its own styles, and the canvas engine it drives. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.ditherFooterUsage, source: snippets.ditherFooterSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Real ordered dithering", description: "Every frame is quantised on an 8 by 8 Bayer matrix, so the pixels are computed, not baked into the picture" },
+      { title: "A landscape that moves", description: "Clouds drift, treetops sway further than their trunks, and the river runs with glints, each from a map of which pixels belong to it" },
+      { title: "Light under the pointer", description: "A soft patch of the same picture one stop brighter follows the cursor, and lingers after a tap" },
+      { title: "Butterflies with somewhere to be", description: "Each wanders near its own spot, then circles the pointer when there is one, turning to face where it is going" },
+      { title: "Day, dusk and night", description: "Three grades of one picture, cross-faded in half a second" },
+      { title: "Colour or one ink", description: "Print in the picture's colours, or in any two colours you pass" },
+      { title: "Scales with its box", description: "Sizes are in container units, so it fits a sidebar or a full page without a breakpoint of yours" },
+      { title: "Idle when unseen", description: "Drawing stops while the footer is off screen or the tab is hidden, and runs at about 35 frames a second otherwise" },
+      { title: "Respects reduced motion", description: "One still frame, no pointer light and no butterflies in flight" },
+      { title: "The picture alone", description: "DitherScene is the canvas without the footer, for a layout of your own" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["title", "string", "-", "The wordmark across the sky"],
+        ["image", "string", "-", "The picture to dither"],
+        ["butterfly", "string", "-", "A sprite of one butterfly; leave out for none"],
+        ["palette", '"day" | "dusk" | "night"', "-", "Controlled palette; pair with onPaletteChange"],
+        ["defaultPalette", '"day" | "dusk" | "night"', "day", "Where an uncontrolled footer starts"],
+        ["paletteSwitch", "boolean", "true", "Show the Day / Dusk / Night switch"],
+        ["pixelSize", "number", "2", "Screen pixels per dither cell, 1 to 6"],
+        ["tones", "number", "palette's own", "Levels per colour channel"],
+        ["ink", "{ dark, light }", "-", "Print in two colours instead of full colour"],
+        ["butterflies", "number", "5", "How many, 0 to 5"],
+        ["clouds, trees, river", "boolean", "true", "Each moving part of the landscape"],
+        ["light", "boolean", "true", "The patch of daylight under the pointer"],
+        ["landscape", "boolean", "true", "Set false for a picture of your own"],
+        ["focusY", "number", "0.56", "Which part of a taller picture stays in view, 0 to 1"],
+        ["figure, place", "string", "-", "The two small captions at the top"],
+        ["label, cta", "string, { label, href }", "-", "The call to action and the line above it"],
+        ["copyright, links", "string, { label, href }[]", "-", "The closing row"],
+      ],
+      note: "DitherScene takes the picture props only (image to focusY), plus pointerTarget.",
+    },
+  },
   {
     id: "app-icon-switcher",
     name: "App Icon Switcher",

@@ -13,6 +13,12 @@ const TactileButtonPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+// The canvas engine and its picture load apart from the page, like the Stageshow kit above
+const DitherFooterPreview = dynamic(
+  () => import("@/components/craft-page/dither-footer-preview").then((module) => module.DitherFooterPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 interface Demo {
   title: string;
   description: string;
@@ -32,6 +38,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Dither Footer",
+    description: "a footer painted in dither pixels, with a moving landscape and butterflies that follow the pointer.",
+    preview: <DitherFooterPreview />,
+    componentId: "dither-footer",
+    date: "2026-12-11",
+    isNew: true,
+  },
   {
     title: "App Icon Switcher",
     description: "pick an app's Home Screen icon on iOS and Android, with the Expo code to copy.",
