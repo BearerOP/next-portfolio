@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DitherFooter } from "@/components/craft/dither-footer";
-import { DITHER_BUTTERFLY, DITHER_IMAGE, ditherContent } from "./dither-footer-demo";
+import { DITHER_BUTTERFLY, DITHER_IMAGE, DITHER_TITLE, sheetStyle } from "./dither-footer-demo";
 
 /**
  * The Dither Footer's figure on the home page: the real component, live.
@@ -31,13 +31,7 @@ export function DitherFooterPreview() {
   return (
     <div ref={box} className="min-h-96 bg-hatch font-sans">
       {near && (
-        <DitherFooter
-          {...ditherContent}
-          image={DITHER_IMAGE}
-          butterfly={DITHER_BUTTERFLY}
-          // Square, like everything else drawn on the sheet
-          style={{ "--df-radius": "0px" }}
-        />
+        <DitherFooter title={DITHER_TITLE} image={DITHER_IMAGE} butterfly={DITHER_BUTTERFLY} style={sheetStyle} />
       )}
     </div>
   );

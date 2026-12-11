@@ -30,10 +30,23 @@ export type {
 /** Two inks that suit the bundled picture: night-blue on warm paper. */
 export const INK_PAPER = { dark: "#1c2b3a", light: "#f2f1eb" }
 
-const PALETTES: readonly { value: DitherPalette; label: string }[] = [
-  { value: "day", label: "Day" },
-  { value: "dusk", label: "Dusk" },
-  { value: "night", label: "Night" },
+// Each icon is one stroked path on a 16px grid: a sun, a sun on the horizon, a moon
+const PALETTES: readonly { value: DitherPalette; label: string; icon: string }[] = [
+  {
+    value: "day",
+    label: "Day",
+    icon: "M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1",
+  },
+  {
+    value: "dusk",
+    label: "Dusk",
+    icon: "M4.6 10.5a3.4 3.4 0 0 1 6.8 0M1.5 10.5h13M4 13h8M8 3v1.8M3.2 5.4l1.2 1.2M12.8 5.4l-1.2 1.2",
+  },
+  {
+    value: "night",
+    label: "Night",
+    icon: "M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8",
+  },
 ]
 
 export type DitherSceneProps = DitherSceneOptions & {
@@ -165,10 +178,10 @@ export type DitherFooterProps = Omit<DitherSceneOptions, "palette"> & {
   palette?: DitherPalette
   defaultPalette?: DitherPalette
   onPaletteChange?: (palette: DitherPalette) => void
-  /** Show the Day / Dusk / Night switch. */
+  /** Show the button that steps through day, dusk and night. */
   paletteSwitch?: boolean
   className?: string
-  /** For the --df-* variables: radius, ink, accent, edge. */
+  /** For the --df-* variables: radius, switch-radius, ink, accent, edge. */
   style?: CSSProperties & Record<`--df-${string}`, string>
 }
 
@@ -195,10 +208,12 @@ export function DitherFooter({
 }: DitherFooterProps) {
   const [own, setOwn] = useState(defaultPalette)
   const active = palette ?? own
-  const choose = (next: DitherPalette) => {
-    setOwn(next)
-    onPaletteChange?.(next)
+  const choose = (value: DitherPalette) => {
+    setOwn(value)
+    onPaletteChange?.(value)
   }
+  const at = PALETTES.findIndex((option) => option.value === active)
+  const next = PALETTES[(at + 1) % PALETTES.length]
 
   return (
     <footer
@@ -232,23 +247,20 @@ export function DitherFooter({
                 )}
               </div>
               {paletteSwitch && (
-                <div
-                  className="dither-footer__themes"
-                  role="group"
-                  aria-label="Landscape palette"
+                // One button that steps through the palettes; its icon is the one in use
+                <button
+                  type="button"
+                  className="dither-footer__switch"
+                  aria-label={`Palette: ${PALETTES[at].label}. Switch to ${next.label}`}
+                  title={`Switch to ${next.label.toLowerCase()}`}
+                  onClick={() => choose(next.value)}
                 >
                   {PALETTES.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className="dither-footer__mode"
-                      aria-pressed={option.value === active}
-                      onClick={() => choose(option.value)}
-                    >
-                      {option.label}
-                    </button>
+                    <svg key={option.value} viewBox="0 0 16 16" aria-hidden data-on={option.value === active ? "" : undefined}>
+                      <path d={option.icon} />
+                    </svg>
                   ))}
-                </div>
+                </button>
               )}
             </div>
           )}
@@ -302,13 +314,13 @@ const css = `
   background:linear-gradient(180deg,rgba(12,20,30,.72),rgba(12,20,30,.3) 34%,rgba(12,20,30,.12) 53%,rgba(10,19,27,.4) 69%,rgba(9,17,26,.9) 100%);
 }
 .dither-footer__sky{padding:clamp(22px,3.6cqw,52px) clamp(22px,4cqw,60px) 0;text-align:center}
-.dither-footer__index,.dither-footer__label,.dither-footer__copy,.dither-footer__mode{
+.dither-footer__index,.dither-footer__label,.dither-footer__copy{
   font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;
 }
 .dither-footer__index{display:flex;justify-content:space-between;gap:12px;text-align:left;text-shadow:0 1px 8px #1b3450}
 .dither-footer__title{
   margin:clamp(20px,4.3cqw,74px) 0 0;font-size:clamp(48px,14cqw,202px);font-weight:650;line-height:.86;
-  letter-spacing:-.095em;color:#fffdf1;white-space:nowrap;text-shadow:0 3px 28px #15203436;
+  letter-spacing:-.045em;color:#fffdf1;white-space:nowrap;text-shadow:0 3px 28px #15203436;
 }
 @supports (background-clip:text) or (-webkit-background-clip:text){
   .dither-footer__title{
@@ -329,16 +341,24 @@ const css = `
   .dither-footer__cta:hover span{transform:translate(.16em,-.13em)}
   .dither-footer__links a:hover{text-decoration-color:currentColor}
 }
-.dither-footer__themes{
-  display:inline-flex;gap:3px;padding:4px;border:1px solid var(--df-edge);border-radius:99px;
-  background:#10182899;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);flex-shrink:0;
+.dither-footer__switch{
+  position:relative;flex-shrink:0;width:44px;height:44px;padding:0;cursor:pointer;color:var(--df-ink);
+  border:1px solid var(--df-edge);border-radius:var(--df-switch-radius,99px);
+  background:#10182899;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease-out;
 }
-.dither-footer__mode{
-  border:0;border-radius:99px;color:#fff;background:transparent;cursor:pointer;padding:9px 11px;letter-spacing:.06em;
-  transition:transform .16s cubic-bezier(.23,1,.32,1);
+.dither-footer__switch:active{transform:scale(.97)}
+/* The three icons share the spot; the one in use turns in as the last turns out */
+.dither-footer__switch svg{
+  position:absolute;inset:0;margin:auto;width:18px;height:18px;
+  fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;filter:blur(2px);transform:scale(.6) rotate(-60deg);
+  transition:opacity .25s ease-in-out,filter .25s ease-in-out,transform .25s cubic-bezier(.23,1,.32,1);
 }
-.dither-footer__mode:active{transform:scale(.97)}
-.dither-footer__mode[aria-pressed=true]{color:#1e272b;background:#f6f0dc}
+.dither-footer__switch svg[data-on]{opacity:1;filter:none;transform:none}
+@media (hover:hover) and (pointer:fine){
+  .dither-footer__switch:hover{background:#101828cc;color:var(--df-accent)}
+}
 .dither-footer__tail{
   border-top:1px solid var(--df-edge);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:14px;
 }
@@ -353,9 +373,8 @@ const css = `
   .dither-footer__bar,.dither-footer__tail{align-items:flex-start;flex-direction:column}
   .dither-footer__bar{margin-bottom:18px}
   .dither-footer__links{line-height:1.8}
-  .dither-footer__mode{padding:9px 10px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dither-footer__frame,.dither-footer__cta span,.dither-footer__mode,.dither-footer__links a{transition:none}
+  .dither-footer__frame,.dither-footer__cta span,.dither-footer__switch,.dither-footer__switch svg,.dither-footer__links a{transition:none}
 }
 `

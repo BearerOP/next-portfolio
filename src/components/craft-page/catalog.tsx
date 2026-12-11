@@ -33,8 +33,8 @@ export interface CraftEntry {
   xPost?: string;
   description: string;
   demo: ReactNode;
-  /** `centered` puts the demo in the middle of a hatched stage; `fill` lets it draw edge to edge. */
-  stage: "centered" | "fill";
+  /** `centered` puts the demo in the middle of a hatched stage; `fill` gives it the whole stage inside the panel's padding; `bleed` runs it to the panel's edges. */
+  stage: "centered" | "fill" | "bleed";
   steps: readonly CraftStep[];
   featuresLabel: string;
   features: readonly { title: string; description?: string }[];
@@ -52,7 +52,7 @@ export const catalog: readonly CraftEntry[] = [
     description:
       "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, with a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
     demo: <DitherFooterDemo />,
-    stage: "fill",
+    stage: "bleed",
     steps: [
       {
         title: "Download the picture and the butterfly.",
@@ -86,7 +86,7 @@ export const catalog: readonly CraftEntry[] = [
         ["butterfly", "string", "-", "A sprite of one butterfly; leave out for none"],
         ["palette", '"day" | "dusk" | "night"', "-", "Controlled palette; pair with onPaletteChange"],
         ["defaultPalette", '"day" | "dusk" | "night"', "day", "Where an uncontrolled footer starts"],
-        ["paletteSwitch", "boolean", "true", "Show the Day / Dusk / Night switch"],
+        ["paletteSwitch", "boolean", "true", "Show the button that steps through the palettes"],
         ["pixelSize", "number", "2", "Screen pixels per dither cell, 1 to 6"],
         ["tones", "number", "palette's own", "Levels per colour channel"],
         ["ink", "{ dark, light }", "-", "Print in two colours instead of full colour"],

@@ -8,29 +8,25 @@ import { Button, Label, Segmented, Slider } from "@/components/ds";
 export const DITHER_IMAGE = "/crafts/dither-footer/blue-hour.webp";
 export const DITHER_BUTTERFLY = "/crafts/dither-footer/butterfly.webp";
 
-/** What the footer says on this site: the name, two captions and one action. Shared by the demo and the home figure. */
-export const ditherContent = {
-  title: "bearerop",
-  figure: "Figure 01 / The Blue Hour",
-  place: "Alwar, India · 27° N",
-  cta: { label: "Let’s make it.", href: "mailto:work.ankit189@gmail.com" },
-} as const;
+/** The name on this site's footer: where the studio starts, and what the home figure shows. */
+export const DITHER_TITLE = "bearerop";
 
-const palettes = [
-  { value: "day", label: "Day" },
-  { value: "dusk", label: "Dusk" },
-  { value: "night", label: "Night" },
-] as const;
+/** Square, like everything else drawn on the sheet. */
+export const sheetStyle = { "--df-radius": "0px", "--df-switch-radius": "0px" } as const;
 
 const prints = [
   { value: "colour", label: "Colour" },
   { value: "ink", label: "One ink" },
 ] as const;
 
+/** The wordmark is one line; past this it outgrows the sky. */
+const TITLE_MAX = 14;
+
 const layers = ["clouds", "trees", "river", "light"] as const;
 type Layer = (typeof layers)[number];
 
 interface Settings extends Record<Layer, boolean> {
+  title: string;
   palette: DitherPalette;
   print: (typeof prints)[number]["value"];
   pixelSize: number;
@@ -40,6 +36,7 @@ interface Settings extends Record<Layer, boolean> {
 }
 
 const DEFAULTS: Settings = {
+  title: DITHER_TITLE,
   palette: "day",
   print: "colour",
   pixelSize: 2,
@@ -57,7 +54,7 @@ const ownTones = (palette: DitherPalette) => (palette === "day" ? 10 : 9);
 /** The props that differ from the defaults, as the JSX a visitor would write. */
 function usage(settings: Settings, ownPicture: boolean) {
   const lines = [
-    `  title="${ditherContent.title}"`,
+    `  title=${JSON.stringify(settings.title)}`,
     `  image="${ownPicture ? "/your-picture.jpg" : DITHER_IMAGE}"`,
     ownPicture ? "  landscape={false}" : `  butterfly="${DITHER_BUTTERFLY}"`,
   ];
@@ -83,8 +80,8 @@ function Field({ label, value, children }: { label: string; value?: string; chil
 }
 
 /**
- * The footer with a studio under it: every setting of the picture is a
- * control, a picture of your own can be dropped in, and the props that
+ * The footer with a studio under it: the name and every setting of the
+ * picture is a control, a picture of your own can be dropped in, and the props that
  * produce what is on screen can be copied.
  */
 export function DitherFooterDemo() {
@@ -108,36 +105,38 @@ export function DitherFooterDemo() {
   };
 
   return (
-    <div className="flex w-full flex-col border border-line">
-      <div className="bg-hatch p-2 sm:p-4">
-        <DitherFooter
-          {...ditherContent}
-          image={picture ?? DITHER_IMAGE}
-          butterfly={DITHER_BUTTERFLY}
-          landscape={picture === null}
-          palette={settings.palette}
-          onPaletteChange={(palette) => set("palette", palette)}
-          ink={settings.print === "ink" ? INK_PAPER : undefined}
-          pixelSize={settings.pixelSize}
-          tones={settings.tones ?? undefined}
-          butterflies={settings.butterflies}
-          clouds={settings.clouds}
-          trees={settings.trees}
-          river={settings.river}
-          light={settings.light}
-        />
-      </div>
+    <div className="flex w-full flex-col">
+      <DitherFooter
+        title={settings.title}
+        style={sheetStyle}
+        image={picture ?? DITHER_IMAGE}
+        butterfly={DITHER_BUTTERFLY}
+        landscape={picture === null}
+        palette={settings.palette}
+        onPaletteChange={(palette) => set("palette", palette)}
+        ink={settings.print === "ink" ? INK_PAPER : undefined}
+        pixelSize={settings.pixelSize}
+        tones={settings.tones ?? undefined}
+        butterflies={settings.butterflies}
+        clouds={settings.clouds}
+        trees={settings.trees}
+        river={settings.river}
+        light={settings.light}
+      />
 
       <div className="grid border-t border-line font-mono sm:grid-cols-2">
-        <Field label="Palette">
-          <div>
-            <Segmented
-              aria-label="Palette"
-              options={palettes}
-              value={settings.palette}
-              onChange={(palette) => set("palette", palette)}
-            />
-          </div>
+        <Field label="Title" value={`${settings.title.length} / ${TITLE_MAX}`}>
+          <input
+            type="text"
+            aria-label="Title"
+            value={settings.title}
+            maxLength={TITLE_MAX}
+            spellCheck={false}
+            autoComplete="off"
+            onChange={(event) => set("title", event.target.value)}
+            className="h-8 w-full border border-line-strong bg-background px-3 font-mono text-sm text-foreground transition-colors duration-ui ease-out placeholder:text-muted-foreground hover:bg-fill focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+            placeholder="Your name"
+          />
         </Field>
         <Field label="Print">
           <div>

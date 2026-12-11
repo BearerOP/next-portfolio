@@ -24,9 +24,5 @@ export default {
     // Visitors copy these, so they deliberately carry their own colours and raw
     // markup. The /craft page itself (src/components/craft-page) IS linted.
     "src/components/craft",
-    // The /variants workbench: explorations of a craft component, each with its
-    // own colours, behind the prototype picker, whose look is a fixed spec that
-    // must not follow the site's tokens. Not linked from the site or indexed.
-    "src/app/variants",
   ],
 };

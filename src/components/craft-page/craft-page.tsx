@@ -15,6 +15,7 @@ import { useCraft } from "@/contexts/craft-context";
 import { cn } from "@/lib/utils";
 import { catalog, type CraftStep } from "./catalog";
 import { CraftActions } from "./craft-actions";
+import { CraftOutline } from "./craft-outline";
 import { CraftSidebar } from "./craft-sidebar";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -62,6 +63,7 @@ export function CraftPage() {
   return (
     <main className="flex flex-col gap-6">
       <CraftSidebar items={catalog} selected={entry.id} onSelect={setSelectedComponent} />
+      <CraftOutline />
       {/* From `xl` up the sidebar is the index; below that there is no gutter for it */}
       <div className="xl:hidden">
         <Panel label="Index" meta={`Total: ${pad(catalog.length)}`}>
@@ -136,9 +138,8 @@ export function CraftPage() {
             data-craft-stage=""
             className={cn(
               "font-sans",
-              entry.stage === "centered"
-                ? "flex min-h-96 items-center justify-center bg-hatch p-8"
-                : "p-4"
+              entry.stage === "centered" && "flex min-h-96 items-center justify-center bg-hatch p-8",
+              entry.stage === "fill" && "p-4"
             )}
           >
             {entry.demo}
