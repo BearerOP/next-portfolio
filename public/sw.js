@@ -7,11 +7,12 @@
 // Images, fonts served from the cache at once and refreshed in the background.
 // Read-only API network first, the last answer when the network fails.
 // Video        the whole clip is saved the first time it plays, then served from the cache,
-//               in the byte ranges the player asks for.
+//               in the byte ranges the player asks for. Each saved clip is checked against
+//               the server once per visit, and saved again if the file was replaced.
 // Everything else (audio, POST, other origins) is left to the browser.
 //
 // Bump VERSION to throw away every cache on the next visit.
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
@@ -145,10 +146,36 @@ const saving = new Set();
 function saveClip(url) {
   if (saving.has(url)) return Promise.resolve();
   saving.add(url);
-  return fetch(url)
+  // Past the browser's own cache, which may still hold the file this one replaced
+  return fetch(url, { cache: "no-cache" })
     .then((response) => (response.status === 200 ? save(MEDIA, url, response) : undefined))
     .catch(() => {})
     .finally(() => saving.delete(url));
+}
+
+/** Clips already compared with the server since this worker started. */
+const checked = new Set();
+
+/** What tells one version of a file from the next: its tag, or failing that its length. */
+const stamp = (headers) => headers.get("etag") ?? headers.get("content-length");
+
+/**
+ * A clip can be replaced at the same address (a new recording under the old
+ * name). Without this the saved copy would be served for good, and a player
+ * holding parts of both files shows nothing.
+ */
+async function checkClip(url, saved) {
+  if (checked.has(url)) return;
+  checked.add(url);
+  try {
+    const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+    if (!head.ok || stamp(head.headers) === stamp(saved.headers)) return;
+    const cache = await caches.open(MEDIA);
+    await cache.delete(url);
+    await saveClip(url);
+  } catch {
+    // Offline: the saved copy is all there is
+  }
 }
 
 /** The part of a saved clip that a `Range: bytes=…` header asks for, as a 206 answer. */
@@ -176,7 +203,10 @@ async function clip(event) {
   const { request } = event;
   const range = request.headers.get("range");
   const saved = await caches.match(request.url, { ignoreVary: true });
-  if (saved) return range ? slice(saved, range) : saved;
+  if (saved) {
+    event.waitUntil(checkClip(request.url, saved));
+    return range ? slice(saved, range) : saved;
+  }
 
   // Not saved yet: let the player's own request through, and fetch the whole clip beside it
   event.waitUntil(saveClip(request.url));
