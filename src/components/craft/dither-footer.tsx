@@ -11,7 +11,7 @@ import {
 
 import {
   createDitherScene,
-  type DitherPalette,
+  TIMES,
   type DitherSceneInstance,
   type DitherSceneOptions,
 } from "./dither-footer-engine"
@@ -20,34 +20,57 @@ export {
   DEFAULT_BUTTERFLIES,
   DEFAULT_FOCUS_Y,
   DEFAULT_PIXEL_SIZE,
+  TIMES,
 } from "./dither-footer-engine"
 export type {
   DitherInk,
-  DitherPalette,
   DitherSceneOptions,
 } from "./dither-footer-engine"
 
 /** Two inks that suit the bundled picture: night-blue on warm paper. */
 export const INK_PAPER = { dark: "#1c2b3a", light: "#f2f1eb" }
 
-// Each icon is one stroked path on a 16px grid: a sun, a sun on the horizon, a moon
-const PALETTES: readonly { value: DitherPalette; label: string; icon: string }[] = [
-  {
-    value: "day",
-    label: "Day",
-    icon: "M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1",
-  },
-  {
-    value: "dusk",
-    label: "Dusk",
-    icon: "M4.6 10.5a3.4 3.4 0 0 1 6.8 0M1.5 10.5h13M4 13h8M8 3v1.8M3.2 5.4l1.2 1.2M12.8 5.4l-1.2 1.2",
-  },
-  {
-    value: "night",
-    label: "Night",
-    icon: "M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8",
-  },
+// The sky's colour through the day, midnight to noon; the afternoon mirrors it.
+// It colours the slider's hour marks and its thumb.
+const SKY: readonly (readonly [number, number, number, number])[] = [
+  [0, 20, 26, 74],
+  [0.17, 43, 36, 112],
+  [0.23, 122, 58, 140],
+  [0.27, 224, 85, 122],
+  [0.31, 245, 138, 74],
+  [0.35, 247, 194, 94],
+  [0.42, 169, 194, 182],
+  [0.5, 111, 176, 220],
 ]
+const DAY_SKY = [...SKY, ...SKY.slice(0, -1).reverse().map(([at, ...rgb]) => [1 - at, ...rgb] as const)]
+const RAIL = `linear-gradient(to right,${DAY_SKY.map(
+  ([at, r, g, b]) => `rgb(${r} ${g} ${b}) ${at * 100}%`
+).join(",")})`
+
+function skyAt(time: number): [number, number, number] {
+  const at = time > 0.5 ? 1 - time : time
+  for (let i = 1; i < SKY.length; i++)
+    if (at <= SKY[i][0]) {
+      const from = SKY[i - 1]
+      const to = SKY[i]
+      const t = (at - from[0]) / (to[0] - from[0])
+      return [1, 2, 3].map((k) => Math.round(from[k] + (to[k] - from[k]) * t)) as [number, number, number]
+    }
+  return [SKY[0][1], SKY[0][2], SKY[0][3]]
+}
+
+const ramp = (from: number, to: number, value: number) =>
+  Math.min(1, Math.max(0, (value - from) / (to - from)))
+
+/** "6:40 pm", for screen readers. */
+function clockTime(time: number) {
+  const minutes = Math.round(time * 1440) % 1440
+  const hour = Math.floor(minutes / 60)
+  return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`
+}
+
+const SUN = "M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"
+const MOON = "M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8"
 
 export type DitherSceneProps = DitherSceneOptions & {
   className?: string
@@ -69,7 +92,7 @@ export function DitherScene({
   pointerTarget,
   image,
   butterfly,
-  palette,
+  time,
   pixelSize,
   tones,
   ink,
@@ -77,6 +100,7 @@ export function DitherScene({
   clouds,
   trees,
   river,
+  sky,
   light,
   landscape,
   focusY,
@@ -88,7 +112,7 @@ export function DitherScene({
   const options: DitherSceneOptions = {
     image,
     butterfly,
-    palette,
+    time,
     pixelSize,
     tones,
     ink: inkDark && inkLight ? { dark: inkDark, light: inkLight } : undefined,
@@ -96,6 +120,7 @@ export function DitherScene({
     clouds,
     trees,
     river,
+    sky,
     light,
     landscape,
     focusY,
@@ -129,7 +154,7 @@ export function DitherScene({
   }, [
     image,
     butterfly,
-    palette,
+    time,
     pixelSize,
     tones,
     inkDark,
@@ -138,6 +163,7 @@ export function DitherScene({
     clouds,
     trees,
     river,
+    sky,
     light,
     landscape,
     focusY,
@@ -162,7 +188,7 @@ export function DitherScene({
   )
 }
 
-export type DitherFooterProps = Omit<DitherSceneOptions, "palette"> & {
+export type DitherFooterProps = Omit<DitherSceneOptions, "time"> & {
   /** The wordmark across the sky. */
   title: string
   /** Small caption, top left. */
@@ -174,21 +200,25 @@ export type DitherFooterProps = Omit<DitherSceneOptions, "palette"> & {
   cta?: { label: string; href: string }
   copyright?: string
   links?: readonly { label: string; href: string }[]
-  /** Controlled palette. Leave out to let the footer keep its own. */
-  palette?: DitherPalette
-  defaultPalette?: DitherPalette
-  onPaletteChange?: (palette: DitherPalette) => void
-  /** Show the button that steps through day, dusk and night. */
-  paletteSwitch?: boolean
+  /**
+   * Controlled time of day, 0 to 1: midnight, through noon at 0.5, to midnight.
+   * Leave out to let the footer keep its own. `TIMES` names four of them.
+   */
+  time?: number
+  defaultTime?: number
+  onTimeChange?: (time: number) => void
+  /** Show the slider that turns the day, midnight to midnight. */
+  timeSlider?: boolean
   className?: string
-  /** For the --df-* variables: radius, switch-radius, ink, accent, edge. */
+  /** For the --df-* variables: radius, switch-radius, thumb-radius, paper, ink, accent, edge. */
   style?: CSSProperties & Record<`--df-${string}`, string>
 }
 
 /**
  * A footer painted in ordered-dither pixels: a landscape whose clouds drift,
- * trees sway and river runs, with a patch of light under the pointer and
- * butterflies that gather around it. Honors `prefers-reduced-motion`.
+ * trees sway and river runs, a sun and moon that rise and set as the
+ * time slider turns, a patch of light under the pointer and butterflies that
+ * gather around it. Honors `prefers-reduced-motion`.
  */
 export function DitherFooter({
   title,
@@ -198,33 +228,35 @@ export function DitherFooter({
   cta,
   copyright,
   links,
-  palette,
-  defaultPalette = "day",
-  onPaletteChange,
-  paletteSwitch = true,
+  time,
+  defaultTime = TIMES.day,
+  onTimeChange,
+  timeSlider = true,
   className,
   style,
   ...scene
 }: DitherFooterProps) {
-  const [own, setOwn] = useState(defaultPalette)
-  const active = palette ?? own
-  const choose = (value: DitherPalette) => {
+  const [own, setOwn] = useState(defaultTime)
+  const at = Math.min(1, Math.max(0, time ?? own))
+  const choose = (value: number) => {
     setOwn(value)
-    onPaletteChange?.(value)
+    onTimeChange?.(value)
   }
-  const at = PALETTES.findIndex((option) => option.value === active)
-  const next = PALETTES[(at + 1) % PALETTES.length]
+  const [r, g, b] = skyAt(at)
+  // How far the thumb's sun has given way to its moon
+  const moon = 1 - ramp(0.2, 0.29, at) + ramp(0.73, 0.82, at)
+  const phase = moon > 0.6 ? "night" : moon > 0 || Math.abs(at - 0.5) > 0.19 ? "dusk" : "day"
 
   return (
     <footer
       className={className ? `dither-footer ${className}` : "dither-footer"}
       style={style}
-      data-palette={active}
+      data-sky={phase}
       data-ink={scene.ink ? "" : undefined}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="dither-footer__frame">
-        <DitherScene {...scene} palette={active} />
+        <DitherScene {...scene} time={at} />
         <div className="dither-footer__wash" aria-hidden />
         <div className="dither-footer__sky">
           {(figure || place) && (
@@ -236,7 +268,7 @@ export function DitherFooter({
           <p className="dither-footer__title">{title}</p>
         </div>
         <div className="dither-footer__bottom">
-          {(cta || paletteSwitch) && (
+          {(cta || timeSlider) && (
             <div className="dither-footer__bar">
               <div>
                 {label && <p className="dither-footer__label">{label}</p>}
@@ -246,21 +278,47 @@ export function DitherFooter({
                   </a>
                 )}
               </div>
-              {paletteSwitch && (
-                // One button that steps through the palettes; its icon is the one in use
-                <button
-                  type="button"
-                  className="dither-footer__switch"
-                  aria-label={`Palette: ${PALETTES[at].label}. Switch to ${next.label}`}
-                  title={`Switch to ${next.label.toLowerCase()}`}
-                  onClick={() => choose(next.value)}
+              {timeSlider && (
+                // A real range input does the work; the rail and thumb over it are drawn
+                <label
+                  className="dither-footer__time"
+                  style={
+                    {
+                      "--df-at": at,
+                      "--df-moon": moon,
+                      "--df-field": `rgb(${r} ${g} ${b})`,
+                      "--df-glyph": r * 0.3 + g * 0.59 + b * 0.11 > 150 ? "#1b2340" : "#fff6dc",
+                    } as CSSProperties
+                  }
                 >
-                  {PALETTES.map((option) => (
-                    <svg key={option.value} viewBox="0 0 16 16" aria-hidden data-on={option.value === active ? "" : undefined}>
-                      <path d={option.icon} />
-                    </svg>
-                  ))}
-                </button>
+                  <svg className="dither-footer__end" viewBox="0 0 16 16" aria-hidden>
+                    <path d={MOON} />
+                  </svg>
+                  <span className="dither-footer__track">
+                    <span className="dither-footer__rail" style={{ background: RAIL }} aria-hidden />
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={1 / 288}
+                      value={at}
+                      aria-label="Time of day"
+                      aria-valuetext={clockTime(at)}
+                      onChange={(event) => choose(Number(event.target.value))}
+                    />
+                    <span className="dither-footer__thumb" aria-hidden>
+                      <svg viewBox="0 0 16 16">
+                        <path d={SUN} />
+                      </svg>
+                      <svg viewBox="0 0 16 16">
+                        <path d={MOON} />
+                      </svg>
+                    </span>
+                  </span>
+                  <svg className="dither-footer__end" viewBox="0 0 16 16" aria-hidden>
+                    <path d={MOON} />
+                  </svg>
+                </label>
               )}
             </div>
           )}
@@ -297,8 +355,8 @@ const css = `
   container-type:inline-size;width:100%;color:var(--df-ink);
   font-size:16px;line-height:1.4;font-weight:400;text-align:left;
 }
-.dither-footer[data-palette=dusk]{--df-night:#442a4d}
-.dither-footer[data-palette=night]{--df-night:#15253e}
+.dither-footer[data-sky=dusk]{--df-night:#442a4d}
+.dither-footer[data-sky=night]{--df-night:#15253e}
 .dither-footer__frame{
   position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
   min-height:clamp(450px,53cqw,710px);border-radius:var(--df-radius);background:var(--df-night);
@@ -341,23 +399,45 @@ const css = `
   .dither-footer__cta:hover span{transform:translate(.16em,-.13em)}
   .dither-footer__links a:hover{text-decoration-color:currentColor}
 }
-.dither-footer__switch{
-  position:relative;flex-shrink:0;width:44px;height:44px;padding:0;cursor:pointer;color:var(--df-ink);
-  border:1px solid var(--df-edge);border-radius:var(--df-switch-radius,99px);
-  background:#10182899;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease-out;
+.dither-footer__time{
+  --df-thumb:30px;
+  flex:0 1 340px;min-width:0;height:44px;margin-left:auto;padding:0 14px;display:flex;align-items:center;gap:10px;
+  border-radius:var(--df-switch-radius,99px);background:var(--df-paper,#f6f3e6);
+  box-shadow:0 0 0 1px #0f172a1f,0 6px 20px -8px #0f172a80;
 }
-.dither-footer__switch:active{transform:scale(.97)}
-/* The three icons share the spot; the one in use turns in as the last turns out */
-.dither-footer__switch svg{
-  position:absolute;inset:0;margin:auto;width:18px;height:18px;
-  fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;
-  opacity:0;filter:blur(2px);transform:scale(.6) rotate(-60deg);
-  transition:opacity .25s ease-in-out,filter .25s ease-in-out,transform .25s cubic-bezier(.23,1,.32,1);
+.dither-footer__end{flex-shrink:0;width:13px;height:13px;fill:#4b5477;stroke:none}
+.dither-footer__track{position:relative;flex:1;min-width:0;height:100%}
+/* One mark an hour, each the colour of the sky at that hour */
+.dither-footer__rail{
+  position:absolute;top:50%;height:14px;margin-top:-7px;left:calc(var(--df-thumb)/2 - 1px);right:calc(var(--df-thumb)/2 - 1px);
+  -webkit-mask-image:repeating-linear-gradient(to right,#000 0 2px,transparent 2px calc((100% - 2px)/24));
+  mask-image:repeating-linear-gradient(to right,#000 0 2px,transparent 2px calc((100% - 2px)/24));
 }
-.dither-footer__switch svg[data-on]{opacity:1;filter:none;transform:none}
-@media (hover:hover) and (pointer:fine){
-  .dither-footer__switch:hover{background:#101828cc;color:var(--df-accent)}
+.dither-footer__track input{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;
+  -webkit-appearance:none;appearance:none;touch-action:pan-y;
+}
+.dither-footer__track input:active{cursor:grabbing}
+.dither-footer__track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--df-thumb);height:44px}
+.dither-footer__track input::-moz-range-thumb{width:var(--df-thumb);height:44px;border:0}
+.dither-footer__thumb{
+  position:absolute;top:50%;left:calc(var(--df-at)*(100% - var(--df-thumb)));width:var(--df-thumb);height:38px;margin-top:-19px;
+  pointer-events:none;color:var(--df-glyph);background:var(--df-field);
+  border-radius:var(--df-thumb-radius,15px 15px 6px 6px);
+  box-shadow:0 0 0 3px var(--df-paper,#f6f3e6),0 0 0 4px #0f172a24,0 5px 10px -3px #0f172a73;
+  transition:transform .16s cubic-bezier(.23,1,.32,1);
+}
+.dither-footer__track input:active~.dither-footer__thumb{transform:scale(1.06)}
+.dither-footer__track input:focus-visible~.dither-footer__thumb{outline:2px solid #ffe89f;outline-offset:5px}
+/* The sun turns out as the moon turns in */
+.dither-footer__thumb svg{
+  position:absolute;inset:0;margin:auto;width:17px;height:17px;
+  fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;
+  opacity:calc(1 - var(--df-moon));transform:rotate(calc(var(--df-moon)*90deg)) scale(calc(1 - var(--df-moon)*.4));
+}
+.dither-footer__thumb svg+svg{
+  fill:currentColor;stroke:none;
+  opacity:var(--df-moon);transform:rotate(calc((1 - var(--df-moon))*-90deg)) scale(calc(.6 + var(--df-moon)*.4));
 }
 .dither-footer__tail{
   border-top:1px solid var(--df-edge);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -372,9 +452,10 @@ const css = `
   .dither-footer__title{margin-top:47px;font-size:clamp(40px,16cqw,94px)}
   .dither-footer__bar,.dither-footer__tail{align-items:flex-start;flex-direction:column}
   .dither-footer__bar{margin-bottom:18px}
+  .dither-footer__time{flex:none;width:100%;margin-left:0}
   .dither-footer__links{line-height:1.8}
 }
 @media (prefers-reduced-motion:reduce){
-  .dither-footer__frame,.dither-footer__cta span,.dither-footer__switch,.dither-footer__switch svg,.dither-footer__links a{transition:none}
+  .dither-footer__frame,.dither-footer__cta span,.dither-footer__thumb,.dither-footer__links a{transition:none}
 }
 `

@@ -7,9 +7,12 @@ import * as snippets from "@/components/craft/snippets";
 import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
 import { DitherFooterDemo } from "./dither-footer-demo";
+import { PeekCardDemo } from "./peek-card-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
+import { BlossomFooterDemo } from "./blossom-footer-demo";
 import { ToastDemo } from "./toast-demo";
+import { UsageMeterDemo } from "./usage-meter-demo";
 
 export interface CraftStep {
   title: string;
@@ -44,13 +47,163 @@ export interface CraftEntry {
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
   {
+    id: "blossom-footer",
+    name: "Blossom Footer",
+    category: "Footer",
+    sourceFile: "blossom-footer.tsx",
+    isNew: true,
+    description:
+      "A footer under cherry trees in pixel art. The wind comes in gusts: the canopies sway, petals come loose and ride it across, and settle on the grass. Move the pointer through it to push the air. Nothing is a picture: the trees are grown from a seed, so the studio below can grow new ones",
+    demo: <BlossomFooterDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "Two files: the React component, which carries its own styles, and the canvas engine it drives. No image files, no dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.blossomFooterUsage, source: snippets.blossomFooterSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Trees grown, not drawn", description: "Each trunk branches from a seed and every branch end carries a clump of blossom, shaded from the upper left; a new seed is a new grove" },
+      { title: "Wind in gusts", description: "A steady wind with slow gusts through it: canopies lean further at the top, grass bends, and short streaks outrun the petals" },
+      { title: "Petals with a life", description: "They come loose faster in a gust, flutter and tumble as they fall, settle on the grass, fade, and are lifted again by a hard gust" },
+      { title: "The pointer moves the air", description: "Sweep across the scene and the petals near the pointer are carried along with it" },
+      { title: "Three layouts", description: "A grove on a meadow, one tree on a hill, or a bough with no ground at all: off a sliver of trunk, alone from the edge, or weeping from the top corner" },
+      { title: "A spreading tree", description: "A dark trunk forks low into long limbs under a wide crown of flat, ragged patches in four pinks; the limbs show through, loose chips break the edge, and fallen petals already lie at its foot" },
+      { title: "A bough worth a close look", description: "Bark lit from above with grain, knots and a broken stub; shoots that thin and fork; single five-petal flowers and buds along them, with small clusters at the tips" },
+      { title: "From bud to heavy bloom", description: "One number sets how much is in flower: buds on bare shoots, single flowers, a cluster on every tip, or clusters all along" },
+      { title: "Trees where you want them", description: "Each tree can be slid to its own place across the footer; the hill moves with its tree" },
+      { title: "Still air", description: "With no wind the canopies hold still and the petals drop straight down" },
+      { title: "Four lights", description: "Day, dusk, night, and ink: everything in the text colour of wherever it sits, told apart by dither alone, following your theme" },
+      { title: "Idle when unseen", description: "Drawing stops off screen and in a hidden tab, and runs at about 30 frames a second otherwise" },
+      { title: "Respects reduced motion", description: "One still frame, with petals already in the air" },
+      { title: "The scene alone", description: "BlossomScene is the canvas without the footer, for a layout of your own" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["title, note", "string", "-", "The line the footer leaves you with, and a smaller one under it"],
+        ["links", "{ label, href }[]", "-", "A row of links"],
+        ["children", "ReactNode", "-", "Anything else, laid over the sky"],
+        ["layout", '"grove" | "hill" | "bough"', "grove", "Where the trees stand"],
+        ["crown", '"spreading" | "round"', "spreading", "The tree in a grove or on the hill: a wide crown of flat patches on dark limbs, or a ball of shaded clumps"],
+        ["bough", '"trunk" | "limb" | "weeping"', "trunk", "How the bough comes in, when the layout is one"],
+        ["bloom", "number", "1", "How much is in flower: 0.25 in bud, 1 full, 2 heavy"],
+        ["palette", '"day" | "dusk" | "night" | "ink"', "day", "The light; ink uses the text colour"],
+        ["wind", '"still" | "calm" | "breezy" | "gusty"', "breezy", "How hard it blows; still drops the petals straight down"],
+        ["direction", '"left" | "right"', "right", "Which way it blows; the bough's trunk stands on the side it comes from"],
+        ["trees", "number", "3", "How many, 1 to 5"],
+        ["positions", "number[]", "own places", "Where each tree stands, 0 (left) to 1 (right), in order"],
+        ["petals", "number", "1", "How freely they fall, 0 to 3"],
+        ["pixelSize", "number", "3", "Screen pixels per drawn pixel, 2 to 6"],
+        ["seed", "number", "7", "A different number grows different trees"],
+        ["style", "CSSProperties", "-", "For the --bf-* variables: height, radius, sky, ink, muted"],
+      ],
+      note: "BlossomScene takes the scene props only (layout to seed), plus pointerTarget.",
+    },
+  },
+  {
+    id: "usage-meter",
+    name: "Usage Meter",
+    category: "Data",
+    sourceFile: "usage-meter.tsx",
+    isNew: true,
+    description:
+      "How a fixed space is used, as a bar of live dither: every item is a segment of pixels in its own colour, dense at the foot and thinning upwards. Rescan drains the bar, sweeps it and fills it again; clearing an item dissolves its pixels and the rest close up. Try Rescan, then select Caches and clear them",
+    demo: <UsageMeterDemo />,
+    stage: "centered",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file: the component, its canvas drawing and its styles. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.usageMeterUsage, source: snippets.usageMeterSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Dither that is computed", description: "Each segment is thresholded on an 8 by 8 Bayer matrix every frame, with a slow swell passing through it and the odd pixel sparking" },
+      { title: "Rescan", description: "The bar drains, a bright column sweeps the empty track while your function fetches fresh figures, and the segments fill again one after another" },
+      { title: "Actions that show their work", description: "An item with an action gets a button; running it sets the segment's pixels loose, and its neighbours slide over the space it gave up" },
+      { title: "Figures that count", description: "The total, the free space and every legend figure follow the bar as it moves, in tabular numerals" },
+      { title: "Bar and legend are one selection", description: "Point at a segment or its legend row and the others dim; click to keep it, and the foot describes it" },
+      { title: "A status line that reads along", description: "While it scans or clears, the paths it is working through flicker past" },
+      { title: "Scales with its box", description: "The legend goes from three columns to two to one by container width, not the window's" },
+      { title: "Idle when unseen", description: "Drawing stops off screen and in a hidden tab, and runs at about 30 frames a second otherwise" },
+      { title: "Respects reduced motion", description: "A still bar, figures that change at once, and no sweep or flying pixels" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["items", "UsageItem[]", "-", "Where the meter starts; it keeps its own copy, which Rescan replaces"],
+        ["capacity", "number", "-", "The whole bar, in the same unit as the items"],
+        ["unit", "string", "GB", "Written after every figure"],
+        ["onRescan", "() => UsageItem[] | Promise", "-", "Fresh items for Rescan; it may take its time"],
+        ["onAction", "(item) => void", "-", "Called when an item's action runs"],
+        ["scanPaths", "string[]", "sample paths", "What flickers past in the status line"],
+        ["pixelSize", "number", "4", "Screen pixels per dither cell"],
+        ["style", "CSSProperties", "-", "For the --um-* variables: surface, ink, muted, edge, radius, dot"],
+      ],
+      note: "A UsageItem is { id, label, value, color } plus an optional note, an action (the button's label) and keep (the share left after the action, 0 to 1).",
+    },
+  },
+  {
+    id: "peek-card",
+    name: "Peek Card",
+    category: "Hover card",
+    sourceFile: "peek-card.tsx",
+    isNew: true,
+    description:
+      "Links that preview where they lead. Every link in a group shares one card: it grows out of the first one you point at, then slides to the next and changes height to fit, instead of closing and opening again. The social links at the top of the home page use it",
+    demo: <PeekCardDemo />,
+    stage: "centered",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file with its own styles. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.peekCardUsage, source: snippets.peekCardSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "One card, shared", description: "Moving from one link to the next slides the same card across and morphs its height, while the new content fades in" },
+      { title: "Origin-aware", description: "The first opening grows from the link itself, not from the card's centre" },
+      { title: "Follows the pointer, with a swing", description: "It grows out of the link, over the pointer, and trails it along the row. Hung from its link, it swings behind the pointer as it goes, and rings a little before it settles" },
+      { title: "Stays in the window", description: "It opens above or below, flips when there is no room, and never runs past an edge" },
+      { title: "Forgiving timing", description: "A short rest before the first opening, none between neighbours, and time to cross onto the card itself" },
+      { title: "Keyboard and touch", description: "Keyboard focus opens it and Escape closes it; a tap just follows the link" },
+      { title: "Any content", description: "ProfilePeek lays out a picture, name, handle, line and figures; or pass anything else as the card" },
+      { title: "Respects reduced motion", description: "The card appears and moves without animation" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["PeekGroup side", '"top" | "bottom" | "auto" | "away"', "top", "Which side of the link the card opens on: fixed, the one with more room, or the one the pointer did not come from"],
+        ["PeekGroup align", '"center" | "start" | "end" | "pointer"', "pointer", "Under the pointer and following it, over the middle of the link, or flush with an end"],
+        ["PeekGroup entrance", '"direction" | "grow" | "flip" | "fade"', "grow", "How the card comes in"],
+        ["PeekGroup surface", '"raised" | "accent"', "raised", "Lit like a key cap in its own colour, or filled with the accent"],
+        ["PeekGroup accent", "string", "-", "The button on a raised card, the fill of an accent one; PEEK_ACCENTS has black, white and five colours"],
+        ["ActionPeek title, detail", "string", "-", "One thing to do: its name and a line under it, beside an icon tile"],
+        ["ActionPeek label", "string", "-", "What the button says"],
+        ["ActionPeek copy, href", "string", "-", "Text the button copies, or where it leads"],
+        ["PeekGroup wobble", '"none" | "soft" | "swing" | "loose" | "jelly"', "swing", "How the card moves on its link when pushed"],
+        ["PeekGroup cardClassName, cardStyle", "string, CSSProperties", "-", "For the --peek-* variables: surface, ink, muted, edge, accent, shadow, radius, width, padding"],
+        ["Peek card", "ReactNode", "-", "What the card shows for this link"],
+        ["ProfilePeek avatar, name", "string", "-", "The picture and the name"],
+        ["ProfilePeek handle, bio", "string", "-", "The handle beside the name and the line under it"],
+        ["ProfilePeek verified", "boolean", "false", "Show the badge beside the name"],
+        ["ProfilePeek stats", "{ value, label }[]", "-", "A few figures; numbers get thousands separators"],
+      ],
+    },
+  },
+  {
     id: "dither-footer",
     name: "Dither Footer",
     category: "Footer",
     sourceFile: "dither-footer.tsx",
     isNew: true,
     description:
-      "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, with a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
+      "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, a sun and moon that rise and set as you drag the day along a slider, a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
     demo: <DitherFooterDemo />,
     stage: "bleed",
     steps: [
@@ -71,7 +224,8 @@ export const catalog: readonly CraftEntry[] = [
       { title: "A landscape that moves", description: "Clouds drift, treetops sway further than their trunks, and the river runs with glints, each from a map of which pixels belong to it" },
       { title: "Light under the pointer", description: "A soft patch of the same picture one stop brighter follows the cursor, and lingers after a tap" },
       { title: "Butterflies with somewhere to be", description: "Each wanders near its own spot, then circles the pointer when there is one, turning to face where it is going" },
-      { title: "Day, dusk and night", description: "Three grades of one picture, cross-faded in half a second" },
+      { title: "A day on a slider", description: "Drag from midnight to midnight: the picture is regraded through night, dawn, day and dusk, and the thumb's sun turns into a moon" },
+      { title: "Sun, moon and stars", description: "They ride one circle half a turn apart, dithered into the open sky, so they pass behind the clouds and set behind the peaks; the stars twinkle at night" },
       { title: "Colour or one ink", description: "Print in the picture's colours, or in any two colours you pass" },
       { title: "Scales with its box", description: "Sizes are in container units, so it fits a sidebar or a full page without a breakpoint of yours" },
       { title: "Idle when unseen", description: "Drawing stops while the footer is off screen or the tab is hidden, and runs at about 35 frames a second otherwise" },
@@ -84,14 +238,15 @@ export const catalog: readonly CraftEntry[] = [
         ["title", "string", "-", "The wordmark across the sky"],
         ["image", "string", "-", "The picture to dither"],
         ["butterfly", "string", "-", "A sprite of one butterfly; leave out for none"],
-        ["palette", '"day" | "dusk" | "night"', "-", "Controlled palette; pair with onPaletteChange"],
-        ["defaultPalette", '"day" | "dusk" | "night"', "day", "Where an uncontrolled footer starts"],
-        ["paletteSwitch", "boolean", "true", "Show the button that steps through the palettes"],
+        ["time", "number", "-", "Controlled time of day, 0 (midnight) through 0.5 (noon) to 1; pair with onTimeChange"],
+        ["defaultTime", "number", "0.5", "Where an uncontrolled footer starts; TIMES names night, dawn, day and dusk"],
+        ["timeSlider", "boolean", "true", "Show the slider that turns the day"],
         ["pixelSize", "number", "2", "Screen pixels per dither cell, 1 to 6"],
-        ["tones", "number", "palette's own", "Levels per colour channel"],
+        ["tones", "number", "the time's own", "Levels per colour channel"],
         ["ink", "{ dark, light }", "-", "Print in two colours instead of full colour"],
         ["butterflies", "number", "5", "How many, 0 to 5"],
         ["clouds, trees, river", "boolean", "true", "Each moving part of the landscape"],
+        ["sky", "boolean", "true", "The sun, moon and stars"],
         ["light", "boolean", "true", "The patch of daylight under the pointer"],
         ["landscape", "boolean", "true", "Set false for a picture of your own"],
         ["focusY", "number", "0.56", "Which part of a taller picture stays in view, 0 to 1"],

@@ -2,20 +2,25 @@ import Image from "next/image";
 import { BadgeCheck, FileText, Mail } from "lucide-react";
 import { Annotation, Button, DrawIn, Focus, Label, StatusDot, Tooltip, brandTints } from "@/components/ds";
 import { LinkedinIcon, XIcon } from "@/components/brand-icons";
+import { ActionPeek, Peek, PeekGroup, ProfilePeek } from "@/components/craft/peek-card";
 import { GithubMark } from "@/components/github-mark";
+import { getGithubProfile } from "@/lib/github-profile";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
 import { CopyCommand } from "./copy-command";
 import { HireMe, MAILTO } from "./hire-me";
 import { Layer, LayerSelect } from "./layer-select";
 
-const links = [
+/** Hovering a link previews it in the shared card (`PeekGroup`): a profile, or the one thing to do there. */
+const socials = [
   { name: "Twitter", href: contactInfo.twitter, icon: XIcon },
   { name: "LinkedIn", href: contactInfo.linkedin, icon: LinkedinIcon },
   { name: "GitHub", href: contactInfo.github, icon: GithubMark },
   { name: "Email", href: `mailto:${contactInfo.email}`, icon: Mail },
   { name: "Resume", href: "/resume", icon: FileText },
 ] as const;
+
+const ROLE = "Full stack developer & design engineer";
 
 const employer = workExperience.find((job) => job.current);
 
@@ -24,7 +29,50 @@ const employer = workExperience.find((job) => job.current);
  * into the sheet; role, links and introduction follow on ruled strips.
  * Not a `Panel`, because the banner replaces the header strip.
  */
-export function Profile() {
+export async function Profile() {
+  const github = await getGithubProfile();
+  const cards: Record<(typeof socials)[number]["name"], React.ReactNode> = {
+    Twitter: (
+      <ProfilePeek avatar={personalInfo.avatar} name={personalInfo.fullName} handle={contactInfo.twitterHandle} bio={ROLE} />
+    ),
+    LinkedIn: (
+      <ProfilePeek
+        avatar="/images/avatar-photo.jpg"
+        name={personalInfo.fullName}
+        bio={employer ? `${employer.position} at ${employer.company}` : personalInfo.title}
+      />
+    ),
+    GitHub: (
+      <ProfilePeek
+        avatar={personalInfo.avatar}
+        name={personalInfo.fullName}
+        handle="@BearerOP"
+        bio={ROLE}
+        stats={
+          github
+            ? [
+                { value: github.following, label: "Following" },
+                { value: github.followers, label: "Followers" },
+                { value: github.repositories, label: "Repos" },
+              ]
+            : undefined
+        }
+      />
+    ),
+    Email: (
+      <ActionPeek icon={<Mail />} title="Email" detail={contactInfo.email} label="Copy mail" copy={contactInfo.email} />
+    ),
+    Resume: (
+      <ActionPeek
+        icon={<FileText />}
+        title="Resume"
+        detail="Read it here, or download the PDF"
+        label="View resume"
+        href="/resume"
+      />
+    ),
+  };
+
   return (
     <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background">
       {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
@@ -88,11 +136,14 @@ export function Profile() {
           <span className="font-semibold">Design Engineer</span>
         </p>
         <div className="flex items-center gap-2">
-          {links.map(({ name, href, icon: Icon }) => (
-            <Tooltip key={name} content={name}>
-              <Button href={href} aria-label={name} icon={<Icon className="size-4" />} />
-            </Tooltip>
-          ))}
+          {/* One card for all five links: it opens on the first and slides to the next */}
+          <PeekGroup cardClassName="peek-sheet">
+            {socials.map(({ name, href, icon: Icon }) => (
+              <Peek key={name} card={cards[name]}>
+                <Button href={href} aria-label={name} icon={<Icon className="size-4" />} />
+              </Peek>
+            ))}
+          </PeekGroup>
         </div>
       </div>
 
@@ -104,7 +155,7 @@ export function Profile() {
             <>
               {" "}
               Currently at
-              <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png">
+              <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png" resting>
                 Elara AI
               </Layer>
               building an AI fashion stylist.

@@ -19,6 +19,16 @@ const DitherFooterPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+const UsageMeterPreview = dynamic(
+  () => import("@/components/craft-page/usage-meter-preview").then((module) => module.UsageMeterPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
+const BlossomFooterPreview = dynamic(
+  () => import("@/components/craft-page/blossom-footer-preview").then((module) => module.BlossomFooterPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 interface Demo {
   title: string;
   description: string;
@@ -38,6 +48,30 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Peek Card",
+    description: "links that preview where they lead: one raised card that follows the pointer along the row and changes to fit each.",
+    video: "/videos/demo/peek-card-8s.mp4",
+    componentId: "peek-card",
+    date: "2026-12-14",
+    isNew: true,
+  },
+  {
+    title: "Blossom Footer",
+    description: "a footer under pixel-art cherry trees, with wind that comes in gusts and petals that ride it.",
+    preview: <BlossomFooterPreview />,
+    componentId: "blossom-footer",
+    date: "2026-12-14",
+    isNew: true,
+  },
+  {
+    title: "Usage Meter",
+    description: "a storage bar drawn in live dither, with a rescan that sweeps it and actions that dissolve a segment.",
+    preview: <UsageMeterPreview />,
+    componentId: "usage-meter",
+    date: "2026-12-13",
+    isNew: true,
+  },
   {
     title: "Dither Footer",
     description: "a footer painted in dither pixels, with a moving landscape and butterflies that follow the pointer.",

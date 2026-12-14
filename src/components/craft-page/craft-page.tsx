@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   CodeBlock,
@@ -57,6 +57,13 @@ export function CraftPage() {
     0
   );
   const entry = catalog[index];
+  // Another craft is another page: it opens at its top, not where the last one was left
+  const opened = useRef(entry.id);
+  useEffect(() => {
+    if (opened.current === entry.id) return;
+    opened.current = entry.id;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [entry.id]);
   const previous = catalog[index - 1];
   const next = catalog[index + 1];
 

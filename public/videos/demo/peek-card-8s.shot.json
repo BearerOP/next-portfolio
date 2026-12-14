@@ -1,0 +1,89 @@
+{
+  "url": "http://localhost:3111/craft/peek-card",
+  "output": "out/peek-card-8s.mp4",
+  "pointer": "mouse",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "frame": "[data-craft-stage] .flex-col-reverse",
+  "padding": 60,
+  "outputWidth": 1920,
+  "theme": "dark",
+  "cursorStart": {
+    "x": 513,
+    "y": 548
+  },
+  "setup": [
+    {
+      "do": "wait",
+      "ms": 3000
+    },
+    {
+      "do": "eval",
+      "js": "document.documentElement.dataset.splash = 'seen'; document.head.insertAdjacentHTML('beforeend', '<style>body > header, header.sticky, .grid-cols-frame > div[aria-hidden=true], nav[aria-label=Crafts] { visibility: hidden !important } [data-craft-stage] .flex-col-reverse > div:first-child { display: none !important } [data-craft-stage] .flex-col-reverse { padding-top: 190px }</style>'); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); const stage = document.querySelector('[data-craft-stage]'); stage.style.height = Math.round(stage.clientWidth * 9 / 16) + 'px'; stage.scrollIntoView({ block: 'center', behavior: 'instant' })"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    }
+  ],
+  "steps": [
+    {
+      "do": "wait",
+      "ms": 500
+    },
+    {
+      "do": "move",
+      "to": "[data-craft-stage] .gap-2 > span:nth-child(2) a"
+    },
+    {
+      "do": "wait",
+      "ms": 900
+    },
+    {
+      "do": "move",
+      "to": "[data-craft-stage] .gap-2 > span:nth-child(3) a"
+    },
+    {
+      "do": "wait",
+      "ms": 1000
+    },
+    {
+      "do": "move",
+      "to": "[data-craft-stage] .gap-2 > span:nth-child(4) a"
+    },
+    {
+      "do": "wait",
+      "ms": 800
+    },
+    {
+      "do": "click",
+      "to": ".peek-action",
+      "ms": 320
+    },
+    {
+      "do": "wait",
+      "ms": 1100
+    },
+    {
+      "do": "move",
+      "to": {
+        "x": 731,
+        "y": 548
+      },
+      "ms": 350
+    },
+    {
+      "do": "move",
+      "to": {
+        "x": 513,
+        "y": 548
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 600
+    }
+  ]
+}

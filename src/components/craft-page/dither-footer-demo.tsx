@@ -2,7 +2,7 @@
 
 import { Check, Copy, ImageUp, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DitherFooter, INK_PAPER, type DitherPalette } from "@/components/craft/dither-footer";
+import { DitherFooter, INK_PAPER, TIMES } from "@/components/craft/dither-footer";
 import { Button, Label, Segmented, Slider } from "@/components/ds";
 
 export const DITHER_IMAGE = "/crafts/dither-footer/blue-hour.webp";
@@ -12,7 +12,7 @@ export const DITHER_BUTTERFLY = "/crafts/dither-footer/butterfly.webp";
 export const DITHER_TITLE = "bearerop";
 
 /** Square, like everything else drawn on the sheet. */
-export const sheetStyle = { "--df-radius": "0px", "--df-switch-radius": "0px" } as const;
+export const sheetStyle = { "--df-radius": "0px", "--df-switch-radius": "0px", "--df-thumb-radius": "0px" } as const;
 
 const prints = [
   { value: "colour", label: "Colour" },
@@ -22,22 +22,23 @@ const prints = [
 /** The wordmark is one line; past this it outgrows the sky. */
 const TITLE_MAX = 14;
 
-const layers = ["clouds", "trees", "river", "light"] as const;
+const layers = ["clouds", "trees", "river", "sky", "light"] as const;
 type Layer = (typeof layers)[number];
 
 interface Settings extends Record<Layer, boolean> {
   title: string;
-  palette: DitherPalette;
+  /** Time of day, 0 to 1. */
+  time: number;
   print: (typeof prints)[number]["value"];
   pixelSize: number;
-  /** Levels per channel; null leaves it to the palette. */
+  /** Levels per channel; null leaves it to the time of day. */
   tones: number | null;
   butterflies: number;
 }
 
 const DEFAULTS: Settings = {
   title: DITHER_TITLE,
-  palette: "day",
+  time: TIMES.day,
   print: "colour",
   pixelSize: 2,
   tones: null,
@@ -45,11 +46,12 @@ const DEFAULTS: Settings = {
   clouds: true,
   trees: true,
   river: true,
+  sky: true,
   light: true,
 };
 
-/** The palette's own number of levels, shown while the slider is untouched. */
-const ownTones = (palette: DitherPalette) => (palette === "day" ? 10 : 9);
+/** The time of day's own number of levels, shown while the slider is untouched. */
+const ownTones = (time: number) => (Math.abs(time - 0.5) < 0.18 ? 10 : 9);
 
 /** The props that differ from the defaults, as the JSX a visitor would write. */
 function usage(settings: Settings, ownPicture: boolean) {
@@ -58,7 +60,7 @@ function usage(settings: Settings, ownPicture: boolean) {
     `  image="${ownPicture ? "/your-picture.jpg" : DITHER_IMAGE}"`,
     ownPicture ? "  landscape={false}" : `  butterfly="${DITHER_BUTTERFLY}"`,
   ];
-  if (settings.palette !== DEFAULTS.palette) lines.push(`  defaultPalette="${settings.palette}"`);
+  if (settings.time !== DEFAULTS.time) lines.push(`  defaultTime={${Number(settings.time.toFixed(2))}}`);
   if (settings.print === "ink") lines.push(`  ink={{ dark: "${INK_PAPER.dark}", light: "${INK_PAPER.light}" }}`);
   if (settings.pixelSize !== DEFAULTS.pixelSize) lines.push(`  pixelSize={${settings.pixelSize}}`);
   if (settings.tones !== null) lines.push(`  tones={${settings.tones}}`);
@@ -112,8 +114,8 @@ export function DitherFooterDemo() {
         image={picture ?? DITHER_IMAGE}
         butterfly={DITHER_BUTTERFLY}
         landscape={picture === null}
-        palette={settings.palette}
-        onPaletteChange={(palette) => set("palette", palette)}
+        time={settings.time}
+        onTimeChange={(time) => set("time", time)}
         ink={settings.print === "ink" ? INK_PAPER : undefined}
         pixelSize={settings.pixelSize}
         tones={settings.tones ?? undefined}
@@ -121,6 +123,7 @@ export function DitherFooterDemo() {
         clouds={settings.clouds}
         trees={settings.trees}
         river={settings.river}
+        sky={settings.sky}
         light={settings.light}
       />
 
@@ -158,13 +161,13 @@ export function DitherFooterDemo() {
             onChange={(pixelSize) => set("pixelSize", pixelSize)}
           />
         </Field>
-        <Field label="Tones" value={settings.tones === null ? `${ownTones(settings.palette)} (auto)` : String(settings.tones)}>
+        <Field label="Tones" value={settings.tones === null ? `${ownTones(settings.time)} (auto)` : String(settings.tones)}>
           <Slider
             aria-label="Tones"
             min={1}
             max={16}
             step={1}
-            value={settings.tones ?? ownTones(settings.palette)}
+            value={settings.tones ?? ownTones(settings.time)}
             onChange={(tones) => set("tones", tones)}
           />
         </Field>
@@ -186,7 +189,7 @@ export function DitherFooterDemo() {
                 size="sm"
                 variant={settings[layer] ? "secondary" : "ghost"}
                 aria-pressed={settings[layer]}
-                // The clouds, trees and river are mapped to the bundled picture
+                // The clouds, trees, river and sky are mapped to the bundled picture
                 disabled={picture !== null && layer !== "light"}
                 onClick={() => set(layer, !settings[layer])}
               >

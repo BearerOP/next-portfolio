@@ -723,3 +723,31 @@ html.projects-morph::view-transition-new(.project-thumb) {
   .t-success-check { animation: none !important; opacity: 1; }
   .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }
 }
+
+/* The profile's hover card (PeekGroup): the craft's own card, drawn as one of
+   this site's floating surfaces, like Menu and the command menu */
+.peek-sheet {
+  --peek-surface: var(--fill-solid);
+  --peek-ink: hsl(var(--foreground));
+  --peek-muted: hsl(var(--muted-foreground));
+  --peek-edge: var(--line-strong);
+  --peek-accent: hsl(var(--highlight));
+  --peek-on-accent: hsl(var(--highlight-foreground));
+  --peek-radius: 1.375rem;
+  /* The card is lit like the Tactile Button: a light top edge and a dark bottom one
+     inside, a faint ring and a short drop outside. Its button is the foreground colour */
+  --peek-action: hsl(var(--foreground));
+  --peek-action-ink: hsl(var(--background));
+  --peek-shine: rgb(255 255 255 / 0.95);
+  --peek-shade: rgb(0 0 0 / 0.08);
+  --peek-sheen: rgb(255 255 255 / 0.8);
+  --peek-ring: rgb(0 0 0 / 0.05);
+  --peek-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.3);
+}
+.dark .peek-sheet {
+  --peek-shine: rgb(255 255 255 / 0.14);
+  --peek-shade: rgb(0 0 0 / 0.45);
+  --peek-sheen: rgb(255 255 255 / 0.06);
+  --peek-ring: rgb(255 255 255 / 0.05);
+  --peek-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.8);
+}

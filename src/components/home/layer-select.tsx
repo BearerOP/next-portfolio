@@ -50,6 +50,10 @@ const mask = (logo: string) => ({
 interface Selection {
   select: (element: HTMLElement) => void;
   clear: () => void;
+  /** Name the layer the frame rests on while nothing is pointed at. */
+  rest: (element: HTMLElement | null) => void;
+  /** The layer the frame is on now. */
+  on: HTMLElement | null;
 }
 
 const SelectionContext = createContext<Selection | null>(null);
@@ -60,8 +64,10 @@ const LINGER_MS = 90;
 /**
  * A paragraph whose names select like layers in a design tool. One frame,
  * with resize handles and a size tag, belongs to the whole paragraph: it
- * appears on the first name you point at and slides to the next, and the tag
- * counts the frame's size as it changes. Wrap the names in `Layer`.
+ * slides to the name you point at, and the tag counts the frame's size as it
+ * changes. Wrap the names in `Layer`. A `resting` layer holds the frame while
+ * nothing is pointed at, so the frame is one shared element that leaves it and
+ * comes home; without one the frame appears on the first name pointed at.
  *
  * Used once, for the introduction in the profile. The frame is the one place
  * a selection is drawn in `highlight`, the colour design tools use for it.
@@ -71,6 +77,10 @@ export function LayerSelect({ children }: { children: ReactNode }) {
   const frame = useRef<HTMLSpanElement>(null);
   const tag = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(false);
+  /** A pointer or the keyboard is on a layer: the size tag shows only then. */
+  const [engaged, setEngaged] = useState(false);
+  const [on, setOn] = useState<HTMLElement | null>(null);
+  const home = useRef<HTMLElement | null>(null);
   const shownNow = useRef(false);
   const leaving = useRef(0);
   const counting = useRef(0);
@@ -86,9 +96,8 @@ export function LayerSelect({ children }: { children: ReactNode }) {
     tick();
   }, []);
 
-  const select = useCallback(
+  const place = useCallback(
     (element: HTMLElement) => {
-      window.clearTimeout(leaving.current);
       if (!box.current || !frame.current) return;
       const outer = box.current.getBoundingClientRect();
       const inner = element.getBoundingClientRect();
@@ -104,18 +113,56 @@ export function LayerSelect({ children }: { children: ReactNode }) {
       }
       shownNow.current = true;
       setShown(true);
+      setOn(element);
       count();
     },
     [count]
   );
 
+  const select = useCallback(
+    (element: HTMLElement) => {
+      window.clearTimeout(leaving.current);
+      setEngaged(true);
+      place(element);
+    },
+    [place]
+  );
+
   const clear = useCallback(() => {
     window.clearTimeout(leaving.current);
     leaving.current = window.setTimeout(() => {
+      setEngaged(false);
+      if (home.current) return place(home.current);
       shownNow.current = false;
       setShown(false);
+      setOn(null);
     }, LINGER_MS);
-  }, []);
+  }, [place]);
+
+  const rest = useCallback(
+    (element: HTMLElement | null) => {
+      home.current = element;
+      if (element && !shownNow.current) place(element);
+    },
+    [place]
+  );
+
+  // The paragraph rewraps with the sheet's width, and the frame follows its layer
+  const onNow = useRef(on);
+  onNow.current = on;
+  useEffect(() => {
+    if (!box.current) return;
+    const observer = new ResizeObserver(() => {
+      if (!onNow.current || !frame.current) return;
+      const style = frame.current.style;
+      style.transitionProperty = "none";
+      place(onNow.current);
+      void frame.current.offsetWidth;
+      style.transitionProperty = "";
+    });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [place]);
 
   useEffect(
     () => () => {
@@ -126,7 +173,7 @@ export function LayerSelect({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SelectionContext.Provider value={{ select, clear }}>
+    <SelectionContext.Provider value={{ select, clear, rest, on }}>
       <p ref={box} className="relative text-sm leading-loose">
         {children}
         {/* Width and height are animated, against the usual rule: the frame is absolutely placed
@@ -145,7 +192,10 @@ export function LayerSelect({ children }: { children: ReactNode }) {
           <span className="absolute -bottom-1 -right-1 size-1.5 border border-highlight bg-background" />
           <span
             ref={tag}
-            className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap bg-highlight px-1 py-0.5 font-mono text-label leading-none text-highlight-foreground"
+            className={cn(
+              "absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap bg-highlight px-1 py-0.5 font-mono text-label leading-none text-highlight-foreground transition-opacity duration-ui ease-out motion-reduce:transition-none",
+              engaged ? "opacity-100" : "opacity-0"
+            )}
           />
         </span>
       </p>
@@ -165,16 +215,37 @@ export interface LayerProps {
    * is then drawn as a mask, so it shows on the light and the dark sheet.
    */
   tint?: string;
+  /**
+   * Holds the selection while nothing is pointed at: the frame starts here and
+   * comes back here. One per paragraph.
+   */
+  resting?: boolean;
 }
 
 /**
  * One selectable name inside `LayerSelect`. Its logo rests in grey and fills
  * with its colour from the edge the pointer came in by, then empties towards
- * the edge it leaves by.
+ * the edge it leaves by. A `resting` layer is selected, in colour, until
+ * another is.
  */
-export function Layer({ children, href, logo, tint }: LayerProps) {
+export function Layer({ children, href, logo, tint, resting = false }: LayerProps) {
   const selection = useContext(SelectionContext);
+  const link = useRef<HTMLAnchorElement>(null);
   const colour = useRef<HTMLSpanElement>(null);
+  const rest = selection?.rest;
+  const selected = selection?.on === link.current && link.current !== null;
+
+  useEffect(() => {
+    if (!resting || !rest) return;
+    rest(link.current);
+    return () => rest(null);
+  }, [resting, rest]);
+
+  // The resting layer's colour follows the frame: in when it comes home, out when it leaves
+  useEffect(() => {
+    if (!resting || !colour.current) return;
+    colour.current.style.clipPath = selected ? "inset(0)" : hidden.right;
+  }, [resting, selected]);
 
   const fill = (from: Edge) => {
     const element = colour.current;
@@ -193,6 +264,7 @@ export function Layer({ children, href, logo, tint }: LayerProps) {
   return (
     // ds-lint-disable-next-line raw-html -- a layer draws its own selection frame; TextLink would underline inside it
     <a
+      ref={link}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -203,7 +275,8 @@ export function Layer({ children, href, logo, tint }: LayerProps) {
       }}
       onPointerLeave={(event) => {
         selection?.clear();
-        empty(nearestEdge(event));
+        // The frame comes straight back to the resting layer, so it keeps its colour
+        if (!resting) empty(nearestEdge(event));
       }}
       onFocus={(event) => {
         // A pointer has already selected it; this is for the keyboard
@@ -213,7 +286,7 @@ export function Layer({ children, href, logo, tint }: LayerProps) {
       }}
       onBlur={() => {
         selection?.clear();
-        empty("left");
+        if (!resting) empty("left");
       }}
       className="mx-0.5 inline-flex items-center gap-1.5 whitespace-nowrap px-1.5 align-middle font-sans font-semibold focus-visible:outline-none"
     >
