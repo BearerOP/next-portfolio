@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { Annotation } from "@/components/ds";
-import useSound from "@/hooks/use-sound";
 import { contactInfo } from "@/lib/resume";
 
 export const MAILTO = `mailto:${contactInfo.email}?subject=${encodeURIComponent("Let's work together")}`;
@@ -11,18 +10,16 @@ export const MAILTO = `mailto:${contactInfo.email}?subject=${encodeURIComponent(
 const WIGGLE_MS = 450;
 
 /**
- * The "hire me" note beside the avatar. Clicking it chimes, shakes the note,
+ * The "hire me" note beside the avatar. Clicking it shakes the note,
  * then opens a new email. The same address is the Email button in the frame,
  * so nothing is lost below `lg`, where the gutter (and this note) is hidden.
  */
 export function HireMe() {
   const [wiggling, setWiggling] = useState(false);
   const busy = useRef(false);
-  const alert = useSound("/audio/switch.wav");
 
   const hire = () => {
     if (busy.current) return;
-    alert();
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.location.href = MAILTO;

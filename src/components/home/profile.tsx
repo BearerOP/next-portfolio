@@ -1,15 +1,20 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import Image from "next/image";
+import { WaterfallSound } from "@/components/ambient-sound";
 import { BadgeCheck, FileText, Mail } from "lucide-react";
-import { Annotation, Button, DrawIn, Focus, Label, StatusDot, Tooltip, brandTints } from "@/components/ds";
+import { Annotation, Button, DrawIn, Focus, Label, layerRings, StatusDot, Tooltip } from "@/components/ds";
 import { LinkedinIcon, XIcon } from "@/components/brand-icons";
-import { ActionPeek, Peek, PeekGroup, ProfilePeek } from "@/components/craft/peek-card";
+import { ActionPeek, FanPeek, ImagePeek, Peek, PeekGroup, ProfilePeek } from "@/components/craft/peek-card";
 import { GithubMark } from "@/components/github-mark";
 import { getGithubProfile } from "@/lib/github-profile";
+import photographs from "@/data/photography.json";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
 import { CopyCommand } from "./copy-command";
 import { HireMe, MAILTO } from "./hire-me";
 import { Layer, LayerSelect } from "./layer-select";
+import { RoleTicker } from "./role-ticker";
 
 /** Hovering a link previews it in the shared card (`PeekGroup`): a profile, or the one thing to do there. */
 const socials = [
@@ -22,7 +27,45 @@ const socials = [
 
 const ROLE = "Full stack developer & design engineer";
 
+/** What the role line turns through, the two that are the job first. */
+const ROLES = [
+  "Full Stack Developer",
+  "Design Engineer",
+  "Moody Photographer",
+  "Casual Traveller",
+  "Sports Enthusiast",
+  "Tech Nerd",
+  "Marvel Fan",
+] as const;
+
 const employer = workExperience.find((job) => job.current);
+
+/**
+ * The pictures a name in the introduction deals out on hover (`FanPeek`). Each is a folder
+ * in `public/images/fans`: drop pictures in and they show, in name order. An
+ * empty or missing folder means the name selects and shows no card.
+ */
+function fanOf(folder: string) {
+  try {
+    return readdirSync(join(process.cwd(), "public/images/fans", folder))
+      .filter((file) => /\.(png|jpe?g|webp|avif)$/i.test(file))
+      .sort()
+      .slice(0, 5)
+      .map((file) => ({ src: `/images/fans/${folder}/${file}` }));
+  } catch {
+    return [];
+  }
+}
+
+/** The five photographs dealt out on hover; the rest are on /photography. */
+const PREVIEW = ["img-0205", "img-0900", "img-4929", "img-5550", "img-3681"];
+const picked = PREVIEW.flatMap((name) => photographs.filter((photo) => photo.src.endsWith(`/${name}.jpg`)));
+
+const fans = {
+  sports: fanOf("sports"),
+  // If the picked ones are gone, the first five stand in
+  photography: (picked.length === PREVIEW.length ? picked : photographs.slice(0, 5)).map(({ src }) => ({ src })),
+};
 
 /**
  * The top of the sheet. The name and avatar sit on the banner, which fades
@@ -80,7 +123,8 @@ export async function Profile() {
       <div className="relative">
         <HireMe />
         {/* Clipping happens one level in, so the gutter note and the sheet rules are not cut off */}
-        <div className="relative h-72 overflow-hidden md:h-80">
+        {/* The waterfall is heard while the mouse is on its picture */}
+        <WaterfallSound className="relative h-72 overflow-hidden md:h-80">
           <Image
             src="/images/hero-banner.gif"
             alt="Pixel-art waterfalls in a forest"
@@ -95,7 +139,7 @@ export async function Profile() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent"
           />
-        </div>
+        </WaterfallSound>
         <div className="absolute right-4 top-4">
           <Button href={MAILTO} size="sm" icon={<StatusDot state="live" />}>
             Available for hire
@@ -126,14 +170,16 @@ export async function Profile() {
         </div>
       </div>
 
+      {/* One selection frame for the role line and the introduction: it stays on the last name pointed at */}
+      <LayerSelect>
       {/* Positioned, so the gutter note lines up with the links */}
       <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-line p-4">
         <Annotation side="right" align="bottom">follow me</Annotation>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-lg">
           <span className="text-muted-foreground">I&apos;m a</span>
-          <Focus pinned>Full Stack Developer</Focus>
-          <span className="text-muted-foreground">&amp;</span>
-          <span className="font-semibold">Design Engineer</span>
+          <Layer className="mx-0 px-1" ring={layerRings.role}>
+            <RoleTicker roles={ROLES} />
+          </Layer>
         </p>
         <div className="flex items-center gap-2">
           {/* One card for all five links: it opens on the first and slides to the next */}
@@ -149,28 +195,43 @@ export async function Profile() {
 
       <div className="border-t border-line p-4">
         {/* Each name selects like a layer in a design tool: see LayerSelect */}
-        <LayerSelect>
-          I design and build products end to end, from the database to the last hover state.
-          {employer && (
-            <>
-              {" "}
-              Currently at
-              <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png" resting>
-                Elara AI
+        <p className="text-sm leading-loose">
+          {/* One card for the three names: it opens on the first and swings over to the next */}
+          <PeekGroup cardClassName="peek-sheet">
+            I design and build products end to end, from the database to the last hover state.
+            {employer && (
+              <>
+                {" "}
+                Currently at
+                <Peek
+                  card={
+                    <ImagePeek
+                      src="/images/elara-og.png"
+                      title={employer.company}
+                      detail={new URL(employer.websiteUrl).hostname}
+                    />
+                  }
+                >
+                  <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png" resting ring={layerRings.employer}>
+                    Elara AI
+                  </Layer>
+                </Peek>
+                building an AI fashion stylist.
+              </>
+            )}{" "}
+            Away from the screen,
+            <Peek card={fans.sports.length > 0 && <FanPeek images={fans.sports} shape="sticker" size={108} />}>
+              <Layer ring={layerRings.sports}>sports</Layer>
+            </Peek>
+            and
+            <Peek card={fans.photography.length > 0 && <FanPeek images={fans.photography} caption={`Click to view all ${photographs.length}`} />}>
+              <Layer href="/photography" ring={layerRings.photography}>
+                photography
               </Layer>
-              building an AI fashion stylist.
-            </>
-          )}{" "}
-          I pair with
-          <Layer href="https://claude.ai" logo="/images/brands/claude.png" tint={brandTints.claude}>
-            Claude
-          </Layer>
-          and
-          <Layer href="https://cursor.com" logo="/images/brands/cursor.png" tint="currentColor">
-            Cursor
-          </Layer>
-          to get from an idea to something you can click.
-        </LayerSelect>
+            </Peek>
+            keep me busy.
+          </PeekGroup>
+        </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <CopyCommand />
           <Button href="/craft" variant="ghost">
@@ -178,6 +239,7 @@ export async function Profile() {
           </Button>
         </div>
       </div>
+      </LayerSelect>
 
       </DrawIn>
 

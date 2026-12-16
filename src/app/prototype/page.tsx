@@ -19,7 +19,7 @@ const prototypes = [
   {
     href: "/prototype/tree",
     label: "Blossom tree",
-    note: "The spreading tree, in four settings",
+    note: "The dithered tree: in the footer, and as a scene of its own",
   },
 ];
 

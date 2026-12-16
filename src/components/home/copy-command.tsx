@@ -5,18 +5,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, motionTokens } from "@/components/ds";
-import useSound from "@/hooks/use-sound";
 
 const COMMAND = "npm i -g ankit-cli && ankit";
 
 export function CopyCommand() {
   const [copied, setCopied] = useState(false);
-  const clickSound = useSound("/audio/click.mp3");
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(COMMAND);
-      clickSound();
       setCopied(true);
       toast.success("Command copied", { description: "Run it in your terminal." });
       setTimeout(() => setCopied(false), 2000);
@@ -29,6 +26,7 @@ export function CopyCommand() {
     <Button
       onClick={copy}
       aria-label="Copy install command"
+      dataAttributes={{ "data-sound": "copy" }}
       icon={
         // The icon swap is the confirmation: blur masks the crossfade
         <AnimatePresence mode="wait" initial={false}>

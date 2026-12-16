@@ -23,10 +23,6 @@ export function ThemeToggle() {
   const next = isDark ? "light" : "dark";
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    const audio = new Audio("/audio/nakime_biwa.mp3");
-    audio.volume = 0.5;
-    audio.play().catch(() => {});
-
     const doc = document as ViewTransitionDocument;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || typeof doc.startViewTransition !== "function") {
@@ -67,6 +63,8 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       onClick={handleClick}
+      // Light switches on, dark switches off
+      dataAttributes={{ "data-sound": isDark ? "toggleOn" : "toggleOff" }}
       aria-label={`Switch to ${next} theme`}
       icon={isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
     />

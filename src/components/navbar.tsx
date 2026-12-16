@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ds";
 import { getPosts } from "@/lib/blog";
 import { contactInfo, personalInfo } from "@/lib/resume";
-import { AmbientSound } from "./ambient-sound";
+import { SoundSwitch } from "./ambient-sound";
 import { BookCallButton } from "./book-call-button";
 import { CommandMenu } from "./command-menu";
 import { GithubMark } from "./github-mark";
@@ -38,7 +38,7 @@ export function Navbar() {
           <CommandMenu posts={posts} />
           {rule}
           {/* Left out on a phone, where the bar has room for three things: GitHub is in the menu
-              and in the profile below, and the waterfall is for a desk */}
+              and in the profile below, and sound is for a desk */}
           <div className="hidden items-center gap-2 sm:flex">
             <Button
               href={contactInfo.github}
@@ -47,7 +47,7 @@ export function Navbar() {
               icon={<GithubMark className="size-4" />}
             />
             {rule}
-            <AmbientSound />
+            <SoundSwitch />
             {rule}
           </div>
           <ThemeToggle />

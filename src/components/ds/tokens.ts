@@ -60,6 +60,17 @@ export const motionTokens = {
  * the profile's introduction (`Layer`). A mark with no entry fills with the
  * text colour.
  */
+/**
+ * The selection frame's colour on each name in the profile (`Layer`): one per
+ * name, so the frame changes colour as it moves. All dark enough for white text.
+ */
+export const layerRings = {
+  role: "#2f7df6",
+  employer: "#7c5cf6",
+  sports: "#16a34a",
+  photography: "#e0590b",
+} as const;
+
 export const brandTints = {
   claude: "#D97757",
 } as const;

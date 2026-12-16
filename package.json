@@ -12,13 +12,15 @@
     "lint": "next lint",
     "lint:ds": "node scripts/ds-lint.mjs --self-test && node scripts/ds-lint.mjs",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm lint && pnpm lint:ds && pnpm typecheck"
+    "check": "pnpm lint && pnpm lint:ds && pnpm typecheck",
+    "photos": "node scripts/photos.mjs"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
     "@libsql/client": "^0.15.15",
     "@next/env": "^14.2.7",
     "@vercel/analytics": "^1.5.0",
+    "@web-kits/audio": "^0.2.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",

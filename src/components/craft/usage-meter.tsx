@@ -82,6 +82,8 @@ const BAYER = [
 const BAR_HEIGHT = 108
 /** Room around the bar inside the canvas, for the glow and the flying pixels. */
 const PAD = 16
+/** How round the two ends of the bar are. */
+const END = 8
 /** How far apart the segments start to fill. */
 const STAGGER_MS = 70
 /** The least a rescan takes, so the sweep can be seen. */
@@ -257,20 +259,50 @@ export function UsageMeter({
       const size = cell - 1
       context.clearRect(0, 0, width, BAR_HEIGHT + PAD * 2)
 
-      // The empty track: a faint dot in every cell
+      /** A box with its left and right ends rounded by different amounts. */
+      const rounded = (x: number, y: number, w: number, h: number, l: number, r: number) => {
+        const a = Math.min(l, w / 2, h / 2)
+        const b = Math.min(r, w / 2, h / 2)
+        context.beginPath()
+        context.moveTo(x + a, y)
+        context.lineTo(x + w - b, y)
+        context.arcTo(x + w, y, x + w, y + b, b)
+        context.lineTo(x + w, y + h - b)
+        context.arcTo(x + w, y + h, x + w - b, y + h, b)
+        context.lineTo(x + a, y + h)
+        context.arcTo(x, y + h, x, y + h - a, a)
+        context.lineTo(x, y + a)
+        context.arcTo(x, y, x + a, y, a)
+        context.closePath()
+      }
+
+      // The empty track: a faint dot in every cell, the ends rounded off
+      context.save()
+      rounded(left, top, columns * cell, rows * cell, END, END)
+      context.clip()
       context.fillStyle = dot
       for (let row = 0; row < rows; row++)
         for (let column = 0; column < columns; column++)
           if ((row + column) % 2 === 0)
             context.fillRect(left + column * cell + 1, top + row * cell + 1, size - 2, size - 2)
+      context.restore()
 
       const segments = layout(cell, columns)
       const focus = live.current.focus
+      const filled = segments.filter((segment) => segment.end > segment.start)
+      const first = filled[0]?.item.id
+      const last = filled[filled.length - 1]?.item.id
       segments.forEach(({ item, start, end }, index) => {
         if (end <= start) return
         const strength = focus && focus !== item.id ? 0.32 : 1
         const x = left + start * cell
         const w = (end - start) * cell
+        // Only the two ends of the whole bar are rounded
+        const l = item.id === first ? END : 0
+        const r = item.id === last ? END : 0
+        context.save()
+        rounded(x, top, w, rows * cell, l, r)
+        context.clip()
         context.fillStyle = item.color
         context.globalAlpha = 0.13 * strength
         context.fillRect(x, top, w, rows * cell)
@@ -290,13 +322,15 @@ export function UsageMeter({
             context.fillRect(left + column * cell, top + row * cell, size, size)
           }
         }
+        context.restore()
         // Its outline, glowing in its own colour
         context.globalAlpha = (live.current.selected === item.id ? 1 : 0.8) * strength
         context.strokeStyle = item.color
         context.lineWidth = live.current.selected === item.id ? 2 : 1.25
         context.shadowColor = item.color
         context.shadowBlur = 12 * strength
-        context.strokeRect(x + 0.5, top + 0.5, w - 1, rows * cell - 1)
+        rounded(x + 0.5, top + 0.5, w - 1, rows * cell - 1, l, r)
+        context.stroke()
         context.shadowBlur = 0
       })
       context.globalAlpha = 1
@@ -304,6 +338,9 @@ export function UsageMeter({
       // The scan: a bright column passing over the track, trailing loose pixels
       if (state.sweeping && !still) {
         const at = (0.5 - 0.5 * Math.cos(t * 2.6)) * (columns - 1)
+        context.save()
+        rounded(left, top, columns * cell, rows * cell, END, END)
+        context.clip()
         context.fillStyle = ink
         for (let column = 0; column < columns; column++) {
           const near = 1 - Math.abs(column - at) / 9
@@ -315,7 +352,7 @@ export function UsageMeter({
             context.fillRect(left + column * cell, top + row * cell, size, size)
           }
         }
-        context.globalAlpha = 1
+        context.restore()
       }
 
       // Pixels set loose by an action drift up and go out

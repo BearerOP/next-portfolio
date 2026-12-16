@@ -50,6 +50,7 @@ export function Tabs<Id extends string>({
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(item.id)}
+            data-sound="select"
             className={cn(
               "text-left transition-colors duration-ui ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
               variant === "cells"

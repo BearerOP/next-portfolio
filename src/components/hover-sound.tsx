@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { isSoundMuted } from "@/hooks/use-sound";
 import { isSoundHeld } from "./ambient-sound";
 
 const SRC = "/audio/click_min.mp3";
-const VOLUME = 0.3;
+const VOLUME = 0.18;
 
 /**
  * Plays a soft tick when the mouse enters a Button or TextLink.
@@ -26,7 +27,7 @@ export function HoverSound() {
       if (target === current) return;
       current = target;
       // Stay quiet while the Spotify preview has the floor
-      if (!target || target.matches(":disabled") || isSoundHeld()) return;
+      if (!target || target.matches(":disabled") || isSoundHeld() || isSoundMuted()) return;
 
       audio ??= new Audio(SRC);
       audio.volume = VOLUME;

@@ -34,6 +34,8 @@ export function Disclosure({ summary, actions, children, defaultOpen = false }: 
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
+          // Opens and closes with a rising or a falling cue
+          data-slot="disclosure-trigger"
           className="media-mono-group group flex min-w-0 flex-1 items-center gap-4 p-4 text-left transition-colors duration-ui ease-out hover:bg-fill focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <span className="min-w-0 flex-1">{summary}</span>

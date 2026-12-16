@@ -7,7 +7,6 @@ import { InstagramIcon } from "@/components/brand-icons";
 import { DiaText } from "@/components/craft/dia-text";
 import { Button, Label, Menu, Panel, PanelSection } from "@/components/ds";
 import { shareItems } from "@/components/share-items";
-import useSound from "@/hooks/use-sound";
 import { QUOTE_MARK, quotes } from "@/lib/quotes";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -25,11 +24,7 @@ export function Quote() {
 
   useEffect(() => setIndex(Math.floor(Math.random() * quotes.length)), []);
 
-  // The same chime as the "hire me" note
-  const chime = useSound("/audio/switch.wav");
-
   const another = () => {
-    chime();
     setIndex((current) => {
       if (quotes.length < 2) return current;
       let next = current;
@@ -97,7 +92,7 @@ export function Quote() {
                 </Menu>
               </>
             )}
-            <Button size="sm" variant="ghost" onClick={another} icon={<Shuffle className="size-4" />}>
+            <Button size="sm" variant="ghost" onClick={another} dataAttributes={{ "data-sound": "swoosh" }} icon={<Shuffle className="size-4" />}>
               Another
             </Button>
           </div>

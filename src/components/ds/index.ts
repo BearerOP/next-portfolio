@@ -20,4 +20,4 @@ export { Tabs, type TabItem, type TabsProps } from "./tabs";
 export { Tag, type TagProps } from "./tag";
 export { TextLink, type TextLinkProps } from "./text-link";
 export { Tooltip, type TooltipProps } from "./tooltip";
-export { backdrops, brandTints, exportMatte, graphRamp, motionTokens } from "./tokens";
+export { backdrops, brandTints, exportMatte, graphRamp, layerRings, motionTokens } from "./tokens";

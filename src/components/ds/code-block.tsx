@@ -45,6 +45,7 @@ export function CodeBlock({ code, collapsible = false }: CodeBlockProps) {
             variant="ghost"
             size="sm"
             onClick={copy}
+            dataAttributes={{ "data-sound": "copy" }}
             aria-label={copied ? "Copied" : "Copy code"}
             icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           />

@@ -51,6 +51,8 @@ export function AvatarToggle() {
     <button
       type="button"
       onClick={toggle}
+      // It plays its own switch
+      data-sound="none"
       aria-label={`${personalInfo.fullName}. Switch avatar to ${next.name}`}
       className="media-mono-group relative block size-20 shrink-0 rounded-full border border-line-strong bg-background p-1 transition-transform duration-press ease-out active:scale-press focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:size-24"
     >

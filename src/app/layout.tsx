@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ConditionalSplashLayout } from "@/components/conditional-splash-layout";
 import { MotionProvider } from "@/components/motion-provider";
 import { HoverSound } from "@/components/hover-sound";
+import { SoundEffects } from "@/components/ui/sound";
 import { InsightsBeacon } from "@/components/insights-beacon";
 import { OfflineSupport } from "@/components/offline-support";
 import { Analytics } from "@vercel/analytics/next"
@@ -95,7 +96,8 @@ export default function RootLayout({
               enableSystem={false}
               disableTransitionOnChange
             >
-              {children}
+              {/* A short synthesised cue for every press, read from the control's role and data-sound */}
+              <SoundEffects>{children}</SoundEffects>
               <Analytics />
               <Toaster richColors closeButton />
               {/* <TextSVG text="bearerop" /> */}

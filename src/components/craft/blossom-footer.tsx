@@ -13,7 +13,6 @@ import {
 
 export type {
   BlossomBough,
-  BlossomCrown,
   BlossomLayout,
   BlossomPalette,
   BlossomSceneOptions,
@@ -39,7 +38,6 @@ export function BlossomScene({
   style,
   pointerTarget,
   layout,
-  crown,
   bough,
   bloom,
   palette,
@@ -53,7 +51,7 @@ export function BlossomScene({
 }: BlossomSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const instanceRef = useRef<BlossomSceneInstance | null>(null)
-  const options = { layout, crown, bough, bloom, palette, wind, direction, trees, positions, petals, pixelSize, seed }
+  const options = { layout, bough, bloom, palette, wind, direction, trees, positions, petals, pixelSize, seed }
   const placed = positions?.join()
   // Undefined props fall back to the engine's defaults
   const defined = Object.fromEntries(
@@ -76,7 +74,7 @@ export function BlossomScene({
   useEffect(() => {
     // Spread over an explicit undefined, so positions that are removed reset
     instanceRef.current?.setOptions({ positions: undefined, ...latest.current })
-  }, [layout, crown, bough, bloom, palette, wind, direction, trees, placed, petals, pixelSize, seed])
+  }, [layout, bough, bloom, palette, wind, direction, trees, placed, petals, pixelSize, seed])
 
   return (
     <canvas

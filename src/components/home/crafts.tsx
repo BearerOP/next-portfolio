@@ -29,6 +29,11 @@ const BlossomFooterPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+const SoftIconsPreview = dynamic(
+  () => import("@/components/craft-page/soft-icons-preview").then((module) => module.SoftIconsPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 interface Demo {
   title: string;
   description: string;
@@ -48,6 +53,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Soft Icons",
+    description: "twelve solid, round-edged icons that morph into their alternates: sound into mute, sun into moon, fire into water.",
+    preview: <SoftIconsPreview />,
+    componentId: "soft-icons",
+    date: "2026-12-15",
+    isNew: true,
+  },
   {
     title: "Peek Card",
     description: "links that preview where they lead: one raised card that follows the pointer along the row and changes to fit each.",

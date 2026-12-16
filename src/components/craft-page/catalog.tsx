@@ -8,6 +8,7 @@ import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
 import { DitherFooterDemo } from "./dither-footer-demo";
 import { PeekCardDemo } from "./peek-card-demo";
+import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
 import { BlossomFooterDemo } from "./blossom-footer-demo";
@@ -47,13 +48,53 @@ export interface CraftEntry {
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
   {
+    id: "soft-icons",
+    name: "Soft Icons",
+    category: "Icons",
+    sourceFile: "soft-icons.tsx",
+    isNew: true,
+    description:
+      "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them",
+    demo: <SoftIconsDemo />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file: the twelve icons, the morph and the toggle button. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.softIconsUsage, source: snippets.softIconsSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Twelve pairs", description: "Sound and mute, sidebar open and closed, expand and collapse, sun and moon, fire and water, play and pause, menu and close, locked and unlocked, shown and hidden, add and added, mic on and off, like and liked" },
+      { title: "A morph, not a swap", description: "Both states of an icon are the same path commands with different numbers, so every point travels: sound waves straighten into a cross, the sun's disc grows and a bite turns it into a moon, a flame's notch fills out into a drop" },
+      { title: "Soft edges", description: "Shapes are filled solid and drawn with a heavy round outline, so no corner comes to a point; lines end round. A stroke through a solid shape clears a gap for itself" },
+      { title: "On a spring", description: "The change overshoots a little and settles, and it can be turned back mid-way from wherever it has got to" },
+      { title: "One colour", description: "Everything is drawn in currentColor, so it takes the text colour of wherever it sits, in any theme" },
+      { title: "Icon or button", description: "SoftIcon is the drawing, driven by one boolean; SoftIconToggle is a button around it that keeps the state, names itself for each state, and gives when pressed" },
+      { title: "Any size, any weight", description: "It is 1em unless given a size, and the line weight is a prop" },
+      { title: "Respects reduced motion", description: "The icon changes at once, with no movement" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["name", "SoftIconName", "-", "sound, sidebar, expand, theme, element, play, menu, lock, eye, add, mic or heart"],
+        ["alt", "boolean", "false", "Show the alternate; changing it morphs"],
+        ["size", "number", "1em", "Its side in pixels"],
+        ["weight", "number", "2.2", "Line weight on the 24 grid; filled shapes are rounded by a little more"],
+        ["label", "string", "the state's name", 'Read out for the icon; pass "" inside a labelled button'],
+      ],
+      note: "SoftIconToggle takes name, alt or defaultAlt, onChange, size (24), weight, labels (a pair, one for each state), disabled, and style for --si-pad, --si-radius and --si-hover. SOFT_ICONS lists the twelve with the names of both states.",
+    },
+  },
+  {
     id: "blossom-footer",
     name: "Blossom Footer",
     category: "Footer",
     sourceFile: "blossom-footer.tsx",
     isNew: true,
     description:
-      "A footer under cherry trees in pixel art. The wind comes in gusts: the canopies sway, petals come loose and ride it across, and settle on the grass. Move the pointer through it to push the air. Nothing is a picture: the trees are grown from a seed, so the studio below can grow new ones",
+      "A footer under cherry trees in pixel art. The wind comes in gusts: the canopies sway, petals come loose and ride it across, and settle on the grass. Move the pointer through it to push the air. Nothing is a picture: every tree is shaded pixel by pixel from a seed, so the studio below can make new ones",
     demo: <BlossomFooterDemo />,
     stage: "bleed",
     steps: [
@@ -65,12 +106,13 @@ export const catalog: readonly CraftEntry[] = [
     ],
     featuresLabel: "Features",
     features: [
-      { title: "Trees grown, not drawn", description: "Each trunk branches from a seed and every branch end carries a clump of blossom, shaded from the upper left; a new seed is a new grove" },
+      { title: "Trees shaded, pixel by pixel", description: "A crown is thirty-five swept boughs, tested pixel by pixel and shaded through nine pinks by noise and a Bayer matrix, lit from above; half hang behind the dark wood and half in front, so the limbs show through" },
       { title: "Wind in gusts", description: "A steady wind with slow gusts through it: canopies lean further at the top, grass bends, and short streaks outrun the petals" },
       { title: "Petals with a life", description: "They come loose faster in a gust, flutter and tumble as they fall, settle on the grass, fade, and are lifted again by a hard gust" },
       { title: "The pointer moves the air", description: "Sweep across the scene and the petals near the pointer are carried along with it" },
       { title: "Three layouts", description: "A grove on a meadow, one tree on a hill, or a bough with no ground at all: off a sliver of trunk, alone from the edge, or weeping from the top corner" },
-      { title: "A spreading tree", description: "A dark trunk forks low into long limbs under a wide crown of flat, ragged patches in four pinks; the limbs show through, loose chips break the edge, and fallen petals already lie at its foot" },
+      { title: "No two the same", description: "One tree is large and the rest are their own sizes; a larger tree has larger boughs, not larger pixels. Each is shaded from its own seed, some are mirrored, and their boughs are moved about, so every outline is its own. Fallen petals already lie at each foot" },
+      { title: "A moon at night", description: "The night sky has a moon, stars small and large, and flowers that still show in the dark grass" },
       { title: "A bough worth a close look", description: "Bark lit from above with grain, knots and a broken stub; shoots that thin and fork; single five-petal flowers and buds along them, with small clusters at the tips" },
       { title: "From bud to heavy bloom", description: "One number sets how much is in flower: buds on bare shoots, single flowers, a cluster on every tip, or clusters all along" },
       { title: "Trees where you want them", description: "Each tree can be slid to its own place across the footer; the hill moves with its tree" },
@@ -87,9 +129,8 @@ export const catalog: readonly CraftEntry[] = [
         ["links", "{ label, href }[]", "-", "A row of links"],
         ["children", "ReactNode", "-", "Anything else, laid over the sky"],
         ["layout", '"grove" | "hill" | "bough"', "grove", "Where the trees stand"],
-        ["crown", '"spreading" | "round"', "spreading", "The tree in a grove or on the hill: a wide crown of flat patches on dark limbs, or a ball of shaded clumps"],
         ["bough", '"trunk" | "limb" | "weeping"', "trunk", "How the bough comes in, when the layout is one"],
-        ["bloom", "number", "1", "How much is in flower: 0.25 in bud, 1 full, 2 heavy"],
+        ["bloom", "number", "1", "How much is in flower: 0.25 in bud with bare boughs, 1 full, 2 heavy"],
         ["palette", '"day" | "dusk" | "night" | "ink"', "day", "The light; ink uses the text colour"],
         ["wind", '"still" | "calm" | "breezy" | "gusty"', "breezy", "How hard it blows; still drops the petals straight down"],
         ["direction", '"left" | "right"', "right", "Which way it blows; the bough's trunk stands on the side it comes from"],
@@ -97,7 +138,7 @@ export const catalog: readonly CraftEntry[] = [
         ["positions", "number[]", "own places", "Where each tree stands, 0 (left) to 1 (right), in order"],
         ["petals", "number", "1", "How freely they fall, 0 to 3"],
         ["pixelSize", "number", "3", "Screen pixels per drawn pixel, 2 to 6"],
-        ["seed", "number", "7", "A different number grows different trees"],
+        ["seed", "number", "7", "A different number shades, sizes and places the trees differently"],
         ["style", "CSSProperties", "-", "For the --bf-* variables: height, radius, sky, ink, muted"],
       ],
       note: "BlossomScene takes the scene props only (layout to seed), plus pointerTarget.",
@@ -172,7 +213,7 @@ export const catalog: readonly CraftEntry[] = [
       { title: "Stays in the window", description: "It opens above or below, flips when there is no room, and never runs past an edge" },
       { title: "Forgiving timing", description: "A short rest before the first opening, none between neighbours, and time to cross onto the card itself" },
       { title: "Keyboard and touch", description: "Keyboard focus opens it and Escape closes it; a tap just follows the link" },
-      { title: "Any content", description: "ProfilePeek lays out a picture, name, handle, line and figures; or pass anything else as the card" },
+      { title: "Any content", description: "ProfilePeek lays out a profile, ImagePeek a link preview, FanPeek a hand of pictures; or pass anything else as the card" },
       { title: "Respects reduced motion", description: "The card appears and moves without animation" },
     ],
     props: {
@@ -193,6 +234,11 @@ export const catalog: readonly CraftEntry[] = [
         ["ProfilePeek handle, bio", "string", "-", "The handle beside the name and the line under it"],
         ["ProfilePeek verified", "boolean", "false", "Show the badge beside the name"],
         ["ProfilePeek stats", "{ value, label }[]", "-", "A few figures; numbers get thousands separators"],
+        ["ImagePeek src, ratio", "string, number", "-, 1200 / 630", "A link's preview picture, to the card's edges"],
+        ["ImagePeek title, detail", "string", "-", "A caption under the picture: a name and a quieter line"],
+        ["FanPeek images", "{ src, alt }[]", "-", "A hand of tilted pictures in place of the card, dealt in one after another"],
+        ["FanPeek caption", "string", "-", "A short line on a pill under the hand, e.g. what a click does"],
+        ["FanPeek shape, size", '"tile" | "sticker", number', '"tile", 104 or 148', "Rounded photo tiles, or cut-outs drawn as they are; the side of a tile or the height of a sticker"],
       ],
     },
   },

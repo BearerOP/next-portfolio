@@ -39,6 +39,7 @@ export function Segmented<Value extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             data-hover-sound=""
+            data-sound="select"
             className={cn(
               "h-8 select-none border-r border-line-strong px-3 font-mono text-label uppercase last:border-r-0",
               "transition-[background-color,color] duration-press ease-out",

@@ -39,3 +39,6 @@ next-env.d.ts
 
 # Output of side-by-side verification builds (see next.config)
 /.next-verify/
+
+# Original photographs: `pnpm photos` makes the web copies in public/images/photography
+/photos/

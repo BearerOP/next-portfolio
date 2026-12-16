@@ -104,6 +104,7 @@ export function Menu({
           aria-expanded={open}
           aria-label={label}
           icon={icon}
+          dataAttributes={{ "data-slot": "menu-trigger" }}
         />
       ) : (
         <Button
@@ -113,6 +114,7 @@ export function Menu({
           aria-expanded={open}
           aria-label={label}
           icon={icon}
+          dataAttributes={{ "data-slot": "menu-trigger" }}
         >
           {children}
         </Button>
@@ -145,6 +147,7 @@ export function Menu({
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
                   data-hover-sound=""
+                  data-slot="menu-item"
                   className={itemClass}
                 >
                   <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
@@ -163,6 +166,7 @@ export function Menu({
                     item.onSelect?.();
                   }}
                   data-hover-sound=""
+                  data-slot="menu-item"
                   className={itemClass}
                 >
                   <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">

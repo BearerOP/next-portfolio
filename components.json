@@ -13,5 +13,8 @@
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils"
+  },
+  "registries": {
+    "@kobra": "https://kobra.systems/r/{name}.json"
   }
 }

@@ -1,7 +1,10 @@
 "use client";
 
+import { playSound } from "@/components/ui/sound";
+
 import {
   Briefcase,
+  Camera,
   ChartLine,
   Copy,
   CornerDownLeft,
@@ -49,6 +52,7 @@ export interface CommandMenuProps {
 
 /** Names and ids mirror `src/components/craft-page/catalog.tsx`; importing it would pull every demo into every page. */
 const crafts = [
+  { id: "soft-icons", name: "Soft Icons" },
   { id: "blossom-footer", name: "Blossom Footer" },
   { id: "usage-meter", name: "Usage Meter" },
   { id: "peek-card", name: "Peek Card" },
@@ -72,6 +76,7 @@ const pages = [
   { label: "Split", href: "/split", icon: Scissors, go: "s", keywords: "image tool cut" },
   { label: "Blog", href: "/blog", icon: Newspaper, go: "b", keywords: "posts writing" },
   { label: "Resume", href: "/resume", icon: FileText, go: "r", keywords: "cv" },
+  { label: "Photography", href: "/photography", icon: Camera, go: "f", keywords: "photos pictures gallery frames" },
   { label: "Insights", href: "/#insights", icon: ChartLine, go: "i", keywords: "stats analytics views" },
 ] as const;
 
@@ -219,7 +224,11 @@ export function CommandMenu({ posts }: CommandMenuProps) {
 
   const close = useCallback(() => dialog.current?.close(), []);
 
+  // A command plays its own cue, so the menu closing behind it stays quiet
+  const ran = useRef(false);
+
   const show = useCallback(() => {
+    playSound("open");
     setQuery("");
     setActive(0);
     setOpen(true);
@@ -302,6 +311,8 @@ export function CommandMenu({ posts }: CommandMenuProps) {
 
   const run = (command: Command | undefined) => {
     if (!command) return;
+    ran.current = true;
+    playSound("command");
     close();
     command.run();
   };
@@ -332,6 +343,8 @@ export function CommandMenu({ posts }: CommandMenuProps) {
           variant="ghost"
           size="sm"
           onClick={show}
+          // show() plays the open cue, for the button and the shortcut alike
+          dataAttributes={{ "data-sound": "none" }}
           aria-label="Open menu"
           // Below `md` the page links are not in the bar, so this is how they are reached: it says so
           icon={
@@ -352,7 +365,11 @@ export function CommandMenu({ posts }: CommandMenuProps) {
       <dialog
         ref={dialog}
         aria-label="Command menu"
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          if (!ran.current) playSound("close");
+          ran.current = false;
+          setOpen(false);
+        }}
         // A click on the dialog itself is a click on the area around the panel
         onClick={(event) => event.target === event.currentTarget && close()}
         className="mb-auto mt-24 w-full max-w-xl bg-transparent p-4 text-foreground backdrop:bg-background/80 backdrop:backdrop-blur-sm"
@@ -411,6 +428,7 @@ export function CommandMenu({ posts }: CommandMenuProps) {
                         id={`${listId}-${command.id}`}
                         role="option"
                         aria-selected={selected}
+                        data-sound="none"
                         onClick={() => run(command)}
                         onPointerMove={() => setActive(index)}
                         className={cn(

@@ -6,7 +6,6 @@ import {
   BlossomFooter,
   blossomPositions,
   type BlossomBough,
-  type BlossomCrown,
   type BlossomLayout,
   type BlossomPalette,
   type BlossomWind,
@@ -17,10 +16,6 @@ const layouts = [
   { value: "grove", label: "Grove" },
   { value: "hill", label: "Hill" },
   { value: "bough", label: "Bough" },
-] as const;
-const crowns = [
-  { value: "spreading", label: "Spreading" },
-  { value: "round", label: "Round" },
 ] as const;
 const boughs = [
   { value: "trunk", label: "Off a trunk" },
@@ -46,7 +41,6 @@ const directions = [
 
 export interface BlossomSettings {
   layout: BlossomLayout;
-  crown: BlossomCrown;
   bough: BlossomBough;
   /** How much is in flower, 0.25 to 2. */
   bloom: number;
@@ -63,7 +57,6 @@ export interface BlossomSettings {
 /** What the component does when a prop is left out: "Copy props" writes only what differs from these. */
 const OWN: BlossomSettings = {
   layout: "grove",
-  crown: "spreading",
   bough: "trunk",
   bloom: 1,
   palette: "day",
@@ -87,7 +80,7 @@ export const BLOSSOM_DEFAULTS: BlossomSettings = {
 /** The props that differ from the defaults, as the JSX a visitor would write. */
 function usage(settings: BlossomSettings) {
   const lines: string[] = [];
-  for (const key of ["layout", "crown", "bough", "palette", "wind", "direction"] as const)
+  for (const key of ["layout", "bough", "palette", "wind", "direction"] as const)
     if (settings[key] !== OWN[key]) lines.push(`  ${key}="${settings[key]}"`);
   for (const key of ["bloom", "trees", "petals", "seed"] as const)
     if (settings[key] !== OWN[key]) lines.push(`  ${key}={${settings[key]}}`);
@@ -173,11 +166,6 @@ export function BlossomFooterDemo() {
               value={settings.trees}
               onChange={(trees) => setSettings((current) => ({ ...current, trees, positions: null }))}
             />
-          </Field>
-        )}
-        {settings.layout !== "bough" && (
-          <Field label="Crown">
-            <Segmented aria-label="Crown" options={crowns} value={settings.crown} onChange={(crown) => set("crown", crown)} />
           </Field>
         )}
         <Field label="In flower" value={settings.bloom < 0.5 ? "In bud" : settings.bloom > 1.4 ? "Heavy" : `${settings.bloom}×`}>

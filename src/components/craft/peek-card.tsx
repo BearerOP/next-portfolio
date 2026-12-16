@@ -355,7 +355,7 @@ export function PeekGroup({
 }
 
 export type PeekProps = {
-  /** What the card shows for this link: a `ProfilePeek`, or anything else. */
+  /** What the card shows for this link: a `ProfilePeek`, `ActionPeek`, `ImagePeek` or `FanPeek`, or anything else. */
   card: ReactNode
   /** The link. */
   children: ReactNode
@@ -367,7 +367,8 @@ export function Peek({ card, children }: PeekProps) {
   const id = useId()
   const content = useRef(card)
   content.current = card
-  if (!group) return <>{children}</>
+  // Nothing to show: the link is left as it is
+  if (!group || !card) return <>{children}</>
   const show = (anchor: HTMLElement, from: Way, at?: number) =>
     group.show({ id, anchor, content: content.current, from, at })
 
@@ -438,6 +439,88 @@ export function ProfilePeek({ avatar, name, handle, verified, bio, stats }: Prof
           ))}
         </dl>
       )}
+    </div>
+  )
+}
+
+export type ImagePeekProps = {
+  /** The picture: a page's social preview, a screenshot, a photo. */
+  src: string
+  alt?: string
+  /** Width over height. A social preview is 1200 by 630. */
+  ratio?: number
+  /** A line under the picture, e.g. the page's name. Leave out for the picture alone. */
+  title?: string
+  /** A quieter line beside it, e.g. the address. */
+  detail?: string
+}
+
+/** A link's preview picture laid out for the card: the picture to the card's edges, a caption under it. */
+export function ImagePeek({ src, alt = "", ratio = 1200 / 630, title, detail }: ImagePeekProps) {
+  return (
+    <div className="peek-image">
+      {/* eslint-disable-next-line @next/next/no-img-element -- the card works outside Next.js too */}
+      <img src={src} alt={alt} style={{ aspectRatio: String(ratio) }} />
+      {(title || detail) && (
+        <p className="peek-image__caption">
+          {title && <span className="peek-image__title">{title}</span>}
+          {detail && <span className="peek-image__detail">{detail}</span>}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export type FanPeekProps = {
+  /** Two to five read best. */
+  images: readonly { src: string; alt?: string }[]
+  /** `tile`: photos cropped to rounded squares. `sticker`: cut-outs, drawn as they are, each as wide as it comes. */
+  shape?: "tile" | "sticker"
+  /** The side of a tile, or the height of a sticker, in pixels. 104 for tiles and 148 for stickers unless set. */
+  size?: number
+  /** A short line on a pill under the hand, e.g. what a click on the link does. */
+  caption?: string
+}
+
+/** The card's width, which the hand has to fit in. */
+const FAN_WIDTH = 288
+
+/**
+ * A hand of pictures in place of a card: no surface, each picture tilted away
+ * from the middle and dealt in one after another. It hangs from the link like
+ * any card, so the group's wobble swings the whole hand.
+ */
+export function FanPeek({ images, shape = "tile", size = shape === "sticker" ? 148 : 104, caption }: FanPeekProps) {
+  const count = images.length
+  // Tiles overlap a little for looks, and by as much as it takes to fit the card; stickers only touch
+  const overlap =
+    shape === "sticker" ? size * 0.06 : count > 1 ? Math.max(size * 0.2, (count * size - FAN_WIDTH) / (count - 1)) : 0
+  return (
+    <div className="peek-fan-wrap">
+    <div className="peek-fan" data-shape={shape}>
+      {images.map((image, index) => {
+        const from = index - (count - 1) / 2
+        return (
+          <span
+            key={image.src}
+            style={
+              {
+                width: shape === "sticker" ? undefined : size,
+                height: size,
+                marginLeft: index ? -overlap : 0,
+                animationDelay: `${index * 45}ms`,
+                "--peek-fan-turn": `${count === 1 ? -3 : from * 7}deg`,
+                "--peek-fan-drop": `${Math.abs(from) * 6}px`,
+              } as CSSProperties
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- the card works outside Next.js too */}
+            <img src={image.src} alt={image.alt ?? ""} />
+          </span>
+        )
+      })}
+    </div>
+    {caption && <p className="peek-fan__caption" style={{ animationDelay: `${count * 45}ms` }}>{caption}</p>}
     </div>
   )
 }
@@ -568,6 +651,31 @@ const css = `
 /* A card that is one thing to do is tighter, and its button's corners follow the card's */
 .peek-card__body:has(>.peek-act){padding:var(--peek-action-padding,10px)}
 @keyframes peek-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
+/* A picture goes to the card's edges, inside a thin margin of the surface */
+.peek-card__body:has(>.peek-image){padding:var(--peek-image-padding,6px)}
+.peek-image img{display:block;width:100%;height:auto;object-fit:cover;border-radius:calc(var(--peek-radius,22px) - 6px);background:var(--_edge)}
+.peek-image__caption{margin:0;padding:8px 8px 4px;display:flex;align-items:baseline;gap:6px;min-width:0}
+.peek-image__title{font-weight:600;white-space:nowrap}
+.peek-image__detail{color:var(--peek-muted,#5b6470);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A hand of pictures has no card behind it */
+.peek-card__shell:has(.peek-fan){overflow:visible;border-color:transparent;background:none;box-shadow:none}
+.peek-card__body:has(>.peek-fan-wrap){padding:10px 0 6px;animation:none}
+.peek-fan{display:flex;justify-content:center;align-items:flex-start}
+.peek-fan span{
+  position:relative;flex-shrink:0;display:block;
+  transform:translateY(var(--peek-fan-drop,0)) rotate(var(--peek-fan-turn,0deg));
+  animation:peek-fan-in .34s cubic-bezier(.34,1.36,.64,1) both;
+}
+.peek-fan img{display:block;width:100%;height:100%;object-fit:cover}
+.peek-fan[data-shape="tile"] span{overflow:hidden;border-radius:16px;border:1px solid var(--_edge);background:var(--_surface);box-shadow:var(--_drop)}
+.peek-fan[data-shape="sticker"] img{width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+/* The caption is a pill of the card's own surface, dealt in after the last picture */
+.peek-fan__caption{
+  position:relative;z-index:1;width:fit-content;margin:10px auto 0;padding:5px 11px;border-radius:999px;border:1px solid var(--_edge);
+  background:var(--_surface);box-shadow:inset 0 1px 0 var(--_shine),var(--_drop);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;
+  animation:peek-fan-in .34s cubic-bezier(.34,1.36,.64,1) both;
+}
+@keyframes peek-fan-in{from{opacity:0;transform:translateY(18px) scale(.8)}}
 .peek-profile__avatar{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--_edge)}
 .peek-profile__name{margin:12px 0 0;display:flex;align-items:center;gap:5px;font-weight:600;min-width:0}
 .peek-profile__name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -620,6 +728,6 @@ const css = `
 }
 @media (prefers-reduced-motion:reduce){
   .peek-card,.peek-card__shell,.peek-card__shell[data-open],.peek-action{transition:none}
-  .peek-card__body,.peek-action__face{animation:none}
+  .peek-card__body,.peek-action__face,.peek-fan span,.peek-fan__caption{animation:none}
 }
 `
