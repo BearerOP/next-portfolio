@@ -132,9 +132,11 @@ export interface SceneProps {
   tilt?: Tilt
   /** The design-tool overlay, on the scenes that have one. */
   inspect?: boolean
-  /** Width over height of the stage. */
+  /** Width over height of the stage. 4 / 3 unless set here or as aspect-ratio in CSS. */
   ratio?: string
-  /** Size of one design unit, in hundredths of the stage's width. */
+  /** Size of one design unit, in hundredths of the stage's width: 3.4 fills a
+      4 / 3 stage, less leaves room beside the close-up on a wide one. Can also
+      be set in CSS as --fs-u. */
   unit?: number
   className?: string
 }
@@ -182,8 +184,8 @@ export function Scene({
   label,
   sceneRef,
   tilt = "left",
-  ratio = "4 / 3",
-  unit = 3.4,
+  ratio,
+  unit,
   className,
 }: SceneProps & { children: ReactNode; label: string; sceneRef?: RefObject<HTMLDivElement> }) {
   return (
@@ -192,7 +194,7 @@ export function Scene({
       className={className ? `fs ${className}` : "fs"}
       role="group"
       aria-label={label}
-      style={{ aspectRatio: ratio, "--fs-u": unit } as CSSProperties}
+      style={{ aspectRatio: ratio, ...(unit ? { "--fs-u": unit } : null) } as CSSProperties}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="fs__view">
@@ -915,7 +917,7 @@ const css = `
   --fs-blue:#2f6fed;--fs-blue-ink:#1c55c7;--fs-red:#e5484d;--fs-green:#1a8a45;
   --fs-add:rgb(26 138 69/.12);--fs-del:rgb(229 72 77/.1);--fs-mark:#fff;
   --fs-shadow:0 .06em .12em rgb(0 0 0/.05),0 1em 2em -1.1em rgb(0 0 0/.2);
-  position:relative;width:100%;overflow:hidden;container-type:inline-size;
+  position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;container-type:inline-size;
   background:var(--fs-ground);color:var(--fs-ink);font-family:var(--fs-font,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif);font-variant-numeric:tabular-nums;
 }
 .dark .fs,.fs[data-theme="dark"]{
@@ -926,7 +928,7 @@ const css = `
   --fs-shadow:0 1.2em 2.4em -1.2em rgb(0 0 0/.7);
 }
 .fs__view{
-  position:absolute;inset:0;font-size:calc(var(--fs-u,3.4)*1cqw);line-height:1.3;
+  position:absolute;left:50%;top:50%;width:29.412em;height:22.059em;transform:translate(-50%,-50%);font-size:calc(var(--fs-u,3.4)*1cqw);line-height:1.3;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 78%,transparent);
   mask-image:linear-gradient(to right,transparent,#000 6%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 78%,transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect;

@@ -12,7 +12,7 @@ export const DITHER_BUTTERFLY = "/crafts/dither-footer/butterfly.webp";
 export const DITHER_TITLE = "bearerop";
 
 /** Square, like everything else drawn on the sheet. */
-export const sheetStyle = { "--df-radius": "0px", "--df-switch-radius": "0px", "--df-thumb-radius": "0px" } as const;
+export const sheetStyle = { "--df-radius": "0px" } as const;
 
 const prints = [
   { value: "colour", label: "Colour" },

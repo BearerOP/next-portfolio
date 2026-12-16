@@ -10,6 +10,7 @@ import { DitherFooterDemo } from "./dither-footer-demo";
 import { PeekCardDemo } from "./peek-card-demo";
 import { AgentTrailDemo } from "./agent-trail-demo";
 import { FeatureCardsDemo } from "./feature-cards-demo";
+import { MemoryBoardDemo } from "./memory-board-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
@@ -49,6 +50,49 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "memory-board",
+    name: "Memory Board",
+    category: "Cards",
+    sourceFile: "memory-board.tsx",
+    isNew: true,
+    description:
+      "Photographs scattered at a slight tilt round a box and tied to one another with elastic pink string. Press one, or drag it onto the box, and it shows there and starts to play a tune of its own",
+    demo: <MemoryBoardDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file with its own styles and no dependencies beyond React; no Tailwind needed. Give it your pictures with their sizes and a caption each.",
+        listings: { usage: snippets.memoryBoardUsage, source: snippets.memoryBoardSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "On elastic string", description: "Each card is tied to the next, some twice, and two are tied to the box. A strand lags behind a dragged card, pulls nearly straight when stretched, and swings past and back before it rests; pressing a card plucks the strands tied to it" },
+      { title: "Press or drag", description: "A press sends a memory to the box. Dragged onto the box it does the same and the card returns to its place; dropped anywhere else, it stays where you put it" },
+      { title: "A tune for each picture", description: "A memory's sound is a clip to loop, or a tune for the board's own synth: a melody, notes held under it, and a bed of water, fire, wind, rails or birds. One with neither gets four notes from its picture: the hue picks the key, the light the octave" },
+      { title: "Quiet when it should be", description: "muted keeps it silent and says so in the box; it also stops when the board scrolls out of view or the tab is hidden" },
+      { title: "A loose ring", description: "Cards are placed at even angles round the box, then nudged and tilted from a seed, so the same seed always gives the same board" },
+      { title: "Wide or tall", description: "Under 600 pixels the board turns tall, the cards grow, and the box takes nearly half the width" },
+      { title: "Keys work too", description: "Every card is a button: Tab to it, Enter or Space to play it" },
+      { title: "Light, dark, or yours", description: "It takes the dark palette inside a .dark ancestor or with data-theme, and the ground, card, string and inks are --mb-* variables" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["memories", "Memory[]", "-", "id, src, width, height, caption, and optionally alt and sound, for each picture"],
+        ["Memory sound", "string | Tune", "-", "A clip's address, or { notes, tempo?, wave?, ring?, drone?, texture?, swing? }: MIDI notes with null for a rest, milliseconds per note, seconds a note rings"],
+        ["title, subtitle", "string", '"the board", "memories, on a string"', "The two lines in the corner"],
+        ["prompt", "[string, string]", "-", "The two lines in the empty box"],
+        ["you", "string", '"YOU"', "The tag that follows the pointer; empty to leave it out"],
+        ["muted", "boolean | () => boolean", "false", "Keep quiet. A function is asked each time a memory starts"],
+        ["seed", "number", "7", "Changes how the cards are scattered"],
+        ["className, style", "string, CSSProperties", "-", "For the --mb-* variables: ground, card, edge, ink, dim, string, shadow, font"],
+      ],
+      note: "Notes can only be read from a picture on the same origin, or one served with CORS headers; any other picture plays a default chord.",
+    },
+  },
   {
     id: "agent-trail",
     name: "Agent Trail",
@@ -118,7 +162,7 @@ export const catalog: readonly CraftEntry[] = [
       { title: "One thing happens in each", description: "A status flips, a toggle switches on, a line of code arrives, a button is pressed, a waveform scrolls" },
       { title: "Buttons that press", description: "Allow or deny the command, switch an app on, send the prompt, change its mode, stop and restart the recording, flip an agent's status, run the plan or the diff again; point at a row to select it or at an agent to bring it up. The scene's own playing waits a few seconds after you act" },
       { title: "An inspector that measures", description: "On the agents and the prompt box a selection frame goes from row to row with a hand, hatching the padding and reading its size and the width it fills from the scene as drawn" },
-      { title: "Scales with its tile", description: "Every size is in units of the stage's width, so a scene looks the same in a narrow column and across a full row" },
+      { title: "Scales with its tile", description: "Every size is in units of the stage's width, and the close-up sits in the middle of it: a 4 / 3 stage is filled, a wide one keeps room on both sides. Set ratio and unit as props, or aspect-ratio and --fs-u in CSS to change them by breakpoint" },
       { title: "Only while seen", description: "A scene stops when it scrolls out of view or the tab is hidden, and picks up when it comes back" },
       { title: "Still when asked", description: "With reduced motion every scene holds one frame" },
       { title: "Light and dark", description: "It takes the dark palette inside a .dark ancestor or with data-theme, and every colour is a --fs-* variable" },
@@ -343,7 +387,7 @@ export const catalog: readonly CraftEntry[] = [
     sourceFile: "dither-footer.tsx",
     isNew: true,
     description:
-      "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, a sun and moon that rise and set as you drag the day along a slider, a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
+      "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, a sun and moon that rise and set as you drag the day along its path, a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
     demo: <DitherFooterDemo />,
     stage: "bleed",
     steps: [
@@ -364,7 +408,7 @@ export const catalog: readonly CraftEntry[] = [
       { title: "A landscape that moves", description: "Clouds drift, treetops sway further than their trunks, and the river runs with glints, each from a map of which pixels belong to it" },
       { title: "Light under the pointer", description: "A soft patch of the same picture one stop brighter follows the cursor, and lingers after a tap" },
       { title: "Butterflies with somewhere to be", description: "Each wanders near its own spot, then circles the pointer when there is one, turning to face where it is going" },
-      { title: "A day on a slider", description: "Drag from midnight to midnight: the picture is regraded through night, dawn, day and dusk, and the thumb's sun turns into a moon" },
+      { title: "A day on a sun path", description: "The day is one wave over a horizon line. Drag along it from midnight to midnight: the picture is regraded through night, dawn, day and dusk, and the sun sets behind the line and comes out under it as the moon" },
       { title: "Sun, moon and stars", description: "They ride one circle half a turn apart, dithered into the open sky, so they pass behind the clouds and set behind the peaks; the stars twinkle at night" },
       { title: "Colour or one ink", description: "Print in the picture's colours, or in any two colours you pass" },
       { title: "Scales with its box", description: "Sizes are in container units, so it fits a sidebar or a full page without a breakpoint of yours" },
@@ -380,7 +424,7 @@ export const catalog: readonly CraftEntry[] = [
         ["butterfly", "string", "-", "A sprite of one butterfly; leave out for none"],
         ["time", "number", "-", "Controlled time of day, 0 (midnight) through 0.5 (noon) to 1; pair with onTimeChange"],
         ["defaultTime", "number", "0.5", "Where an uncontrolled footer starts; TIMES names night, dawn, day and dusk"],
-        ["timeSlider", "boolean", "true", "Show the slider that turns the day"],
+        ["timeSlider", "boolean", "true", "Show the sun path that turns the day"],
         ["pixelSize", "number", "2", "Screen pixels per dither cell, 1 to 6"],
         ["tones", "number", "the time's own", "Levels per colour channel"],
         ["ink", "{ dark, light }", "-", "Print in two colours instead of full colour"],

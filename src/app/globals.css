@@ -729,11 +729,25 @@ html.projects-morph::view-transition-new(.project-thumb) {
   --fs-card-edge: var(--line-strong);
 }
 
+/* From the sm breakpoint a tile takes the whole row: a wide stage, the close-up in its middle */
+@media (min-width: 640px) {
+  .feature-sheet .fs {
+    aspect-ratio: 15 / 8;
+    --fs-u: 2.3;
+  }
+}
+
 /* Agent Trail on this site: the craft's card on the sheet's own surface and outline */
 .trail-sheet {
   --at-card: hsl(var(--background));
   --at-edge: var(--line-strong);
   --at-chip: var(--fill-solid);
+}
+
+/* Memory Board on this site: the craft's board on the sheet's own surface */
+.board-sheet {
+  --mb-ground: hsl(var(--background));
+  --mb-edge: var(--line-strong);
 }
 
 /* The profile's hover card (PeekGroup): the craft's own card, drawn as one of

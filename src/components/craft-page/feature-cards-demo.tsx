@@ -19,7 +19,7 @@ const inspectors = [
   { value: "off", label: "Off" },
 ] as const;
 
-/** The scenes as one features grid, as they would sit on a home page. */
+/** The scenes one to a row, each on a wide stage with the close-up in the middle. */
 export function FeatureCardGrid({ inspect = true, count }: { inspect?: boolean; count?: number }) {
   const tiles: { title: string; description: string; scene: ReactNode }[] = [
     {
@@ -65,7 +65,7 @@ export function FeatureCardGrid({ inspect = true, count }: { inspect?: boolean; 
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2">
       {tiles.slice(0, count).map((tile) => (
         <FeatureTile key={tile.title} className="feature-sheet" title={tile.title} description={tile.description}>
           {tile.scene}

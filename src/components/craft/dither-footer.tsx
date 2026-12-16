@@ -3,6 +3,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -30,46 +31,24 @@ export type {
 /** Two inks that suit the bundled picture: night-blue on warm paper. */
 export const INK_PAPER = { dark: "#1c2b3a", light: "#f2f1eb" }
 
-// The sky's colour through the day, midnight to noon; the afternoon mirrors it.
-// It colours the slider's hour marks and its thumb.
-const SKY: readonly (readonly [number, number, number, number])[] = [
-  [0, 20, 26, 74],
-  [0.17, 43, 36, 112],
-  [0.23, 122, 58, 140],
-  [0.27, 224, 85, 122],
-  [0.31, 245, 138, 74],
-  [0.35, 247, 194, 94],
-  [0.42, 169, 194, 182],
-  [0.5, 111, 176, 220],
-]
-const DAY_SKY = [...SKY, ...SKY.slice(0, -1).reverse().map(([at, ...rgb]) => [1 - at, ...rgb] as const)]
-const RAIL = `linear-gradient(to right,${DAY_SKY.map(
-  ([at, r, g, b]) => `rgb(${r} ${g} ${b}) ${at * 100}%`
-).join(",")})`
-
-function skyAt(time: number): [number, number, number] {
-  const at = time > 0.5 ? 1 - time : time
-  for (let i = 1; i < SKY.length; i++)
-    if (at <= SKY[i][0]) {
-      const from = SKY[i - 1]
-      const to = SKY[i]
-      const t = (at - from[0]) / (to[0] - from[0])
-      return [1, 2, 3].map((k) => Math.round(from[k] + (to[k] - from[k]) * t)) as [number, number, number]
-    }
-  return [SKY[0][1], SKY[0][2], SKY[0][3]]
-}
+// The slider: the day as one wave over a horizon, in a 240 by 70 drawing
+const PATH_X = (time: number) => 8 + time * 224
+const PATH_Y = (time: number) => 40 + 24 * Math.cos(time * Math.PI * 2)
+const WAVE = Array.from(
+  { length: 49 },
+  (_, i) => `${i ? "L" : "M"}${PATH_X(i / 48).toFixed(1)} ${PATH_Y(i / 48).toFixed(1)}`
+).join("")
 
 const ramp = (from: number, to: number, value: number) =>
   Math.min(1, Math.max(0, (value - from) / (to - from)))
 
-/** "6:40 pm", for screen readers. */
+/** "6:40 pm". */
 function clockTime(time: number) {
   const minutes = Math.round(time * 1440) % 1440
   const hour = Math.floor(minutes / 60)
   return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`
 }
 
-const SUN = "M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"
 const MOON = "M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8"
 
 export type DitherSceneProps = DitherSceneOptions & {
@@ -207,17 +186,17 @@ export type DitherFooterProps = Omit<DitherSceneOptions, "time"> & {
   time?: number
   defaultTime?: number
   onTimeChange?: (time: number) => void
-  /** Show the slider that turns the day, midnight to midnight. */
+  /** Show the sun path that turns the day, midnight to midnight. */
   timeSlider?: boolean
   className?: string
-  /** For the --df-* variables: radius, switch-radius, thumb-radius, paper, ink, accent, edge. */
+  /** For the --df-* variables: radius, ink, accent, edge. */
   style?: CSSProperties & Record<`--df-${string}`, string>
 }
 
 /**
  * A footer painted in ordered-dither pixels: a landscape whose clouds drift,
  * trees sway and river runs, a sun and moon that rise and set as the
- * time slider turns, a patch of light under the pointer and butterflies that
+ * day is dragged along its path, a patch of light under the pointer and butterflies that
  * gather around it. Honors `prefers-reduced-motion`.
  */
 export function DitherFooter({
@@ -242,8 +221,10 @@ export function DitherFooter({
     setOwn(value)
     onTimeChange?.(value)
   }
-  const [r, g, b] = skyAt(at)
-  // How far the thumb's sun has given way to its moon
+  const id = useId().replace(/:/g, "")
+  const x = PATH_X(at)
+  const y = PATH_Y(at)
+  // How far the sun has given way to the moon
   const moon = 1 - ramp(0.2, 0.29, at) + ramp(0.73, 0.82, at)
   const phase = moon > 0.6 ? "night" : moon > 0 || Math.abs(at - 0.5) > 0.19 ? "dusk" : "day"
 
@@ -279,23 +260,45 @@ export function DitherFooter({
                 )}
               </div>
               {timeSlider && (
-                // A real range input does the work; the rail and thumb over it are drawn
-                <label
-                  className="dither-footer__time"
-                  style={
-                    {
-                      "--df-at": at,
-                      "--df-moon": moon,
-                      "--df-field": `rgb(${r} ${g} ${b})`,
-                      "--df-glyph": r * 0.3 + g * 0.59 + b * 0.11 > 150 ? "#1b2340" : "#fff6dc",
-                    } as CSSProperties
-                  }
-                >
-                  <svg className="dither-footer__end" viewBox="0 0 16 16" aria-hidden>
-                    <path d={MOON} />
-                  </svg>
-                  <span className="dither-footer__track">
-                    <span className="dither-footer__rail" style={{ background: RAIL }} aria-hidden />
+                // A real range input does the work; the drawing under it shows where the day is
+                <label className="dither-footer__time">
+                  <span className="dither-footer__clock">
+                    <span>{at < 0.2 || at > 0.82 ? "Night" : at < 0.35 ? "Dawn" : at < 0.68 ? "Day" : "Dusk"}</span>
+                    <b>{clockTime(at)}</b>
+                  </span>
+                  <span className="dither-footer__path">
+                    <svg viewBox="0 0 240 70" aria-hidden>
+                      <defs>
+                        <clipPath id={`${id}u`}>
+                          <rect width="240" height="40" />
+                        </clipPath>
+                        <clipPath id={`${id}d`}>
+                          <rect y="40" width="240" height="30" />
+                        </clipPath>
+                        <pattern id={`${id}h`} width="3" height="3" patternUnits="userSpaceOnUse">
+                          <rect width="1.5" height="1.5" fill="#ffe9a3" />
+                        </pattern>
+                      </defs>
+                      <path d={WAVE} data-part="night" clipPath={`url(#${id}d)`} />
+                      <path d={WAVE} clipPath={`url(#${id}u)`} />
+                      <path d="M0 40.5H240" data-part="horizon" />
+                      {[0.25, 0.5, 0.75].map((hour) => (
+                        <path key={hour} d={`M${PATH_X(hour)} 38v5`} data-part="horizon" />
+                      ))}
+                      <text x={PATH_X(0.25)} y="67">6 AM</text>
+                      <text x={PATH_X(0.5)} y="67">NOON</text>
+                      <text x={PATH_X(0.75)} y="67">6 PM</text>
+                      <path d={`M${x} ${y}V40.5`} data-part="drop" />
+                      {/* The sun sets behind the horizon; what comes out under it is the moon */}
+                      <g clipPath={`url(#${id}u)`}>
+                        <circle cx={x} cy={y} r="11" fill={`url(#${id}h)`} />
+                        <circle cx={x} cy={y} r="5" fill="#fff3c4" />
+                      </g>
+                      <g clipPath={`url(#${id}d)`}>
+                        <circle cx={x} cy={y} r="5.5" fill="#0b1624" />
+                        <path d={MOON} data-part="moon" transform={`translate(${x - 6.4} ${y - 6.4}) scale(.8)`} />
+                      </g>
+                    </svg>
                     <input
                       type="range"
                       min={0}
@@ -306,18 +309,7 @@ export function DitherFooter({
                       aria-valuetext={clockTime(at)}
                       onChange={(event) => choose(Number(event.target.value))}
                     />
-                    <span className="dither-footer__thumb" aria-hidden>
-                      <svg viewBox="0 0 16 16">
-                        <path d={SUN} />
-                      </svg>
-                      <svg viewBox="0 0 16 16">
-                        <path d={MOON} />
-                      </svg>
-                    </span>
                   </span>
-                  <svg className="dither-footer__end" viewBox="0 0 16 16" aria-hidden>
-                    <path d={MOON} />
-                  </svg>
                 </label>
               )}
             </div>
@@ -399,46 +391,32 @@ const css = `
   .dither-footer__cta:hover span{transform:translate(.16em,-.13em)}
   .dither-footer__links a:hover{text-decoration-color:currentColor}
 }
-.dither-footer__time{
-  --df-thumb:30px;
-  flex:0 1 340px;min-width:0;height:44px;margin-left:auto;padding:0 14px;display:flex;align-items:center;gap:10px;
-  border-radius:var(--df-switch-radius,99px);background:var(--df-paper,#f6f3e6);
-  box-shadow:0 0 0 1px #0f172a1f,0 6px 20px -8px #0f172a80;
+.dither-footer__time{flex:0 1 264px;min-width:0;margin-left:auto;display:block}
+.dither-footer__clock{
+  display:flex;justify-content:space-between;gap:8px;
+  font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;
+  text-shadow:0 1px 0 #0b1624,0 0 10px #0b1624;
 }
-.dither-footer__end{flex-shrink:0;width:13px;height:13px;fill:#4b5477;stroke:none}
-.dither-footer__track{position:relative;flex:1;min-width:0;height:100%}
-/* One mark an hour, each the colour of the sky at that hour */
-.dither-footer__rail{
-  position:absolute;top:50%;height:14px;margin-top:-7px;left:calc(var(--df-thumb)/2 - 1px);right:calc(var(--df-thumb)/2 - 1px);
-  -webkit-mask-image:repeating-linear-gradient(to right,#000 0 2px,transparent 2px calc((100% - 2px)/24));
-  mask-image:repeating-linear-gradient(to right,#000 0 2px,transparent 2px calc((100% - 2px)/24));
+.dither-footer__clock span{opacity:.7}
+.dither-footer__clock b{font-weight:600;font-variant-numeric:tabular-nums}
+.dither-footer__path{position:relative;display:block;margin-top:4px}
+.dither-footer__path svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1px 0 #0b1624)}
+.dither-footer__path path{fill:none;stroke:var(--df-ink);stroke-width:1.25}
+.dither-footer__path path[data-part=night]{stroke-dasharray:1.5 3.5;opacity:.6}
+.dither-footer__path path[data-part=horizon]{stroke-width:1;opacity:.75}
+.dither-footer__path path[data-part=drop]{stroke-width:1;stroke-dasharray:1.5 2.5;opacity:.6}
+.dither-footer__path path[data-part=moon]{stroke:none;fill:#dfe6ff}
+.dither-footer__path text{
+  font:500 6.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.9px;text-anchor:middle;fill:var(--df-ink);opacity:.7;
 }
-.dither-footer__track input{
-  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;
+/* The input lies over the wave from its first point to its last, so the pointer and the sun agree */
+.dither-footer__path input{
+  position:absolute;top:0;left:3.333%;width:93.334%;height:100%;margin:0;opacity:0;cursor:ew-resize;
   -webkit-appearance:none;appearance:none;touch-action:pan-y;
 }
-.dither-footer__track input:active{cursor:grabbing}
-.dither-footer__track input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--df-thumb);height:44px}
-.dither-footer__track input::-moz-range-thumb{width:var(--df-thumb);height:44px;border:0}
-.dither-footer__thumb{
-  position:absolute;top:50%;left:calc(var(--df-at)*(100% - var(--df-thumb)));width:var(--df-thumb);height:38px;margin-top:-19px;
-  pointer-events:none;color:var(--df-glyph);background:var(--df-field);
-  border-radius:var(--df-thumb-radius,15px 15px 6px 6px);
-  box-shadow:0 0 0 3px var(--df-paper,#f6f3e6),0 0 0 4px #0f172a24,0 5px 10px -3px #0f172a73;
-  transition:transform .16s cubic-bezier(.23,1,.32,1);
-}
-.dither-footer__track input:active~.dither-footer__thumb{transform:scale(1.06)}
-.dither-footer__track input:focus-visible~.dither-footer__thumb{outline:2px solid #ffe89f;outline-offset:5px}
-/* The sun turns out as the moon turns in */
-.dither-footer__thumb svg{
-  position:absolute;inset:0;margin:auto;width:17px;height:17px;
-  fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;
-  opacity:calc(1 - var(--df-moon));transform:rotate(calc(var(--df-moon)*90deg)) scale(calc(1 - var(--df-moon)*.4));
-}
-.dither-footer__thumb svg+svg{
-  fill:currentColor;stroke:none;
-  opacity:var(--df-moon);transform:rotate(calc((1 - var(--df-moon))*-90deg)) scale(calc(.6 + var(--df-moon)*.4));
-}
+.dither-footer__path input::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:100%}
+.dither-footer__path input::-moz-range-thumb{width:1px;height:100%;border:0}
+.dither-footer__time:has(:focus-visible){outline:2px solid #ffe89f;outline-offset:8px}
 .dither-footer__tail{
   border-top:1px solid var(--df-edge);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:14px;
 }
@@ -452,10 +430,10 @@ const css = `
   .dither-footer__title{margin-top:47px;font-size:clamp(40px,16cqw,94px)}
   .dither-footer__bar,.dither-footer__tail{align-items:flex-start;flex-direction:column}
   .dither-footer__bar{margin-bottom:18px}
-  .dither-footer__time{flex:none;width:100%;margin-left:0}
+  .dither-footer__time{flex:none;width:100%;max-width:300px;margin-left:0}
   .dither-footer__links{line-height:1.8}
 }
 @media (prefers-reduced-motion:reduce){
-  .dither-footer__frame,.dither-footer__cta span,.dither-footer__thumb,.dither-footer__links a{transition:none}
+  .dither-footer__frame,.dither-footer__cta span,.dither-footer__links a{transition:none}
 }
 `

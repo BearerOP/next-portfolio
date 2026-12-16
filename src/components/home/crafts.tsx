@@ -29,6 +29,11 @@ const BlossomFooterPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+const MemoryBoardPreview = dynamic(
+  () => import("@/components/craft-page/memory-board-preview").then((module) => module.MemoryBoardPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 const AgentTrailPreview = dynamic(
   () => import("@/components/craft-page/agent-trail-preview").then((module) => module.AgentTrailPreview),
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
@@ -63,6 +68,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Memory Board",
+    description: "photographs scattered round a box and tied together with string: press one, or drag it onto the box, to see it there and hear it.",
+    preview: <MemoryBoardPreview />,
+    componentId: "memory-board",
+    date: "2026-12-16",
+    isNew: true,
+  },
   {
     title: "Agent Trail",
     description: "the steps an agent works through as one quiet trail: done steps with their time, the current one branching into live sub-steps, an approval waiting to be pressed.",
