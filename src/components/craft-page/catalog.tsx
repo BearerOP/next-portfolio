@@ -10,6 +10,7 @@ import { DitherFooterDemo } from "./dither-footer-demo";
 import { PeekCardDemo } from "./peek-card-demo";
 import { AgentTrailDemo } from "./agent-trail-demo";
 import { FeatureCardsDemo } from "./feature-cards-demo";
+import { FolderDemo } from "./folder-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
@@ -50,6 +51,51 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "folder",
+    name: "Folder",
+    category: "Cards",
+    sourceFile: "folder.tsx",
+    isNew: true,
+    description:
+      "A folder with its pictures tucked inside. Their tops show over the edge; point at it and the front tips forward as they lift; press it and it opens, spreading them into a hand",
+    demo: <FolderDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file with its own styles and no dependencies beyond React; no Tailwind needed. Give it a name and the pictures to tuck inside.",
+        listings: { usage: snippets.folderUsage, source: snippets.folderSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Three states", description: "Shut, the pictures' tops show over the edge. Pointed at or focused, the front tips forward and they lift. Pressed, it opens and they spread into a hand, each a beat after the last" },
+      { title: "A front that tips", description: "The front turns about its bottom edge in perspective, so it widens towards you and catches the light as it comes forward, and the darker inside shows behind it" },
+      { title: "One colour in", description: "Pass any colour: the back is mixed darker from it and the front lighter, so the folder keeps its depth in every tint" },
+      { title: "Pick one from the hand", description: "With the folder open, pointing at a picture lifts it clear of the others" },
+      { title: "Scales from one number", description: "size is the width in pixels; the tab, the corners, the pictures and the label all follow it" },
+      { title: "A real button", description: "It is one button with aria-expanded and a spoken name and count, opens with Enter or Space, and shows a ring on keyboard focus" },
+      { title: "Yours to drive", description: "It keeps its own state, or takes open and onOpenChange, which is how the demo keeps one open at a time" },
+      { title: "Reduced motion", description: "The same three states, without the travel between them" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["name", "string", "-", "Shown under the folder and spoken as its name"],
+        ["files", "{ src, alt? }[]", "[]", "The pictures inside; the first five are shown"],
+        ["count", "number", "files.length", "How many things it holds, when that is more than the pictures shown"],
+        ["note", "string", '"Empty", "1 item", "12 items"', "The line under the name"],
+        ["color", "string", "FOLDER_TINTS.blue", "The folder's colour, any CSS colour. FOLDER_TINTS has blue, sand, graphite, green and rose"],
+        ["size", "number", "160", "Width in pixels"],
+        ["open, defaultOpen", "boolean", "false", "Open or shut, kept by you or by the folder"],
+        ["onOpenChange", "(open: boolean) => void", "-", "Called when it is pressed"],
+        ["bare", "boolean", "false", "Leave out the name and note"],
+        ["className, style", "string, CSSProperties", "-", "For the --fd-* variables: color, paper, ink, spring"],
+      ],
+      note: "The pictures rise above the folder by about half its width when it opens, so leave that much room over it.",
+    },
+  },
   {
     id: "memory-board",
     name: "Memory Board",

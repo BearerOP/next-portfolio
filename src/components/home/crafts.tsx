@@ -29,6 +29,11 @@ const BlossomFooterPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+const FolderPreview = dynamic(
+  () => import("@/components/craft-page/folder-preview").then((module) => module.FolderPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 const MemoryBoardPreview = dynamic(
   () => import("@/components/craft-page/memory-board-preview").then((module) => module.MemoryBoardPreview),
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
@@ -68,6 +73,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Folder",
+    description: "a folder with its pictures tucked inside: point at it and the front tips forward, press it and they spread into a hand.",
+    preview: <FolderPreview />,
+    componentId: "folder",
+    date: "2026-12-16",
+    isNew: true,
+  },
   {
     title: "Memory Board",
     description: "photographs scattered round a box and tied together with string: press one, or drag it onto the box, to see it there and hear it.",
