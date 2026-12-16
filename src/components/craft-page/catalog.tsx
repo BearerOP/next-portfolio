@@ -8,6 +8,8 @@ import { CometTextDemo } from "./comet-text-demo";
 import { DiaTextDemo } from "./dia-text-demo";
 import { DitherFooterDemo } from "./dither-footer-demo";
 import { PeekCardDemo } from "./peek-card-demo";
+import { AgentTrailDemo } from "./agent-trail-demo";
+import { FeatureCardsDemo } from "./feature-cards-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
@@ -47,6 +49,98 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "agent-trail",
+    name: "Agent Trail",
+    category: "Cards",
+    sourceFile: "agent-trail.tsx",
+    isNew: true,
+    description:
+      "The steps an agent works through, as one quiet trail: done steps with their time, the current one branching into what it is doing right now, and an approval waiting with a dashed ring until it is pressed",
+    demo: <AgentTrailDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file with its own styles and no dependencies beyond React; no Tailwind needed. A step's mark is any picture you pass it.",
+        listings: { usage: snippets.agentTrailUsage, source: snippets.agentTrailSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "One rail, four states", description: "A done step is a filled tick, the running one a turning ring, one to come a small hollow ring, and one that needs you a dashed ring; the rail colours in as far as the work has got" },
+      { title: "The current step branches", description: "What the agent does inside a step arrives one line at a time on a curve off the rail, each with a quiet detail at its end, and the rail rejoins below" },
+      { title: "It waits for you", description: "A step marked approval stops the trail. Press its badge and the work carries on; press it early and the trail never stops" },
+      { title: "Open any step", description: "Press a finished step to see what happened inside it, or the running one to fold it away" },
+      { title: "Works by itself", description: "With live it runs to the end, rests, and starts over; start says how many steps are already done when it first shows" },
+      { title: "Only while seen", description: "It stops when it scrolls out of view or the tab is hidden" },
+      { title: "Still when asked", description: "With reduced motion it holds its first frame; steps still open and the approval still presses" },
+      { title: "Light, dark, or yours", description: "It takes the dark palette inside a .dark ancestor or with data-theme, and every colour and the type size are --at-* variables" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["title", "string", "-", "The task, at the top of the card"],
+        ["agent, agentMark", "string, ReactNode", "-", "The chip beside the title"],
+        ["steps", "TrailStep[]", "-", "label, mark, took, doing, subs and approval for each step. Keep the array's identity stable"],
+        ["start", "number", "0", "How many steps are already done when it first shows"],
+        ["live", "boolean", "true", "Work through the steps by itself"],
+        ["loop", "boolean", "true", "Start again a few beats after the last step"],
+        ["pace", "number", "900", "Milliseconds per beat: one sub-step, or one tick of the timer"],
+        ["onApprove", "(index: number) => void", "-", "Called when an approval is pressed"],
+        ["className, style", "string, CSSProperties", "-", "For the --at-* variables: card, edge, chip, ink, dim, faint, rail, blue, amber, size, font"],
+        ["TrailMark src, darkSrc, alt", "string", "-", "A round mark from an image; darkSrc is used in the dark palette"],
+      ],
+      note: "A step: { label, mark?, took, doing?, subs?: { text, detail? }[], approval? }.",
+    },
+  },
+  {
+    id: "feature-cards",
+    name: "Feature Cards",
+    category: "Cards",
+    sourceFile: "feature-cards.tsx",
+    isNew: true,
+    description:
+      "Eight scenes for a features grid or a home page, each a leaning close-up of a product at work: agents on a task, a prompt box, a voice note, a plan being worked down, a permission prompt, a diff, a list of apps and a wall of agents. Panels run off the stage and fade at its edges, a dimmed neighbour sits behind the one in focus, and a design tool's selection can go over the first two, row by row",
+    demo: <FeatureCardsDemo />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file with its own styles; it needs React and lucide-react, no Tailwind. The app marks are SVG files it loads from /images/marks (notion, slack, github, github-dark, stripe, gmail, linear, linear-dark, figma, google-drive): add each product's own artwork there.",
+        listings: { usage: snippets.featureCardsUsage, source: snippets.featureCardsSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Eight scenes, one tile", description: "AgentScene, ComposerScene, VoiceScene, RunScene, ApprovalScene, DiffScene, AppsScene and FleetScene each fill a FeatureTile, which adds a title and a line under them" },
+      { title: "A close-up, not a card in a box", description: "Each scene is drawn larger than its stage, leans to one side, and fades out where it runs off" },
+      { title: "One thing happens in each", description: "A status flips, a toggle switches on, a line of code arrives, a button is pressed, a waveform scrolls" },
+      { title: "Buttons that press", description: "Allow or deny the command, switch an app on, send the prompt, change its mode, stop and restart the recording, flip an agent's status, run the plan or the diff again; point at a row to select it or at an agent to bring it up. The scene's own playing waits a few seconds after you act" },
+      { title: "An inspector that measures", description: "On the agents and the prompt box a selection frame goes from row to row with a hand, hatching the padding and reading its size and the width it fills from the scene as drawn" },
+      { title: "Scales with its tile", description: "Every size is in units of the stage's width, so a scene looks the same in a narrow column and across a full row" },
+      { title: "Only while seen", description: "A scene stops when it scrolls out of view or the tab is hidden, and picks up when it comes back" },
+      { title: "Still when asked", description: "With reduced motion every scene holds one frame" },
+      { title: "Light and dark", description: "It takes the dark palette inside a .dark ancestor or with data-theme, and every colour is a --fs-* variable" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["tilt", '"left" | "right" | "none"', "per scene", "On every scene: which way it leans. The voice note is flat"],
+        ["inspect", "boolean", "true", "AgentScene and ComposerScene: show the design tool's selection"],
+        ["ratio", "string", '"4 / 3"', "On every scene: width over height of the stage"],
+        ["unit", "number", "3.4", "On every scene: one design unit, in hundredths of the stage's width. Lower it for a wide stage"],
+        ["className", "string", "-", "On every scene: for the --fs-* variables: ground, card, well, line, ink, dim, faint, blue, red, green, font"],
+        ["FeatureTile title, description", "string", "-", "The words under the scene"],
+        ["FeatureTile className", "string", "-", "For --fs-card-edge, the tile's outline"],
+        ["Scene label", "string", "-", "For a scene of your own: what a screen reader is told it shows"],
+        ["AppMark name", "string", "-", "notion, slack, github, stripe, gmail, linear, figma or drive"],
+        ["AppMark base, bare", "string, boolean", '"/images/marks", false', "Where the artwork is served from, and whether to drop the tile around it"],
+        ["ModelMark name", '"claude" | "openai"', "-", "The mark in an agent's tile"],
+      ],
+      note: "To build a scene of your own, put absolutely placed .fs-panel elements inside Scene and size them in em.",
+    },
+  },
   {
     id: "soft-icons",
     name: "Soft Icons",

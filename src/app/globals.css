@@ -724,6 +724,18 @@ html.projects-morph::view-transition-new(.project-thumb) {
   .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 
+/* Feature Cards on this site: the tile's edge is the sheet's own outline */
+.feature-sheet {
+  --fs-card-edge: var(--line-strong);
+}
+
+/* Agent Trail on this site: the craft's card on the sheet's own surface and outline */
+.trail-sheet {
+  --at-card: hsl(var(--background));
+  --at-edge: var(--line-strong);
+  --at-chip: var(--fill-solid);
+}
+
 /* The profile's hover card (PeekGroup): the craft's own card, drawn as one of
    this site's floating surfaces, like Menu and the command menu */
 .peek-sheet {

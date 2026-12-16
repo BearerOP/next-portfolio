@@ -29,6 +29,16 @@ const BlossomFooterPreview = dynamic(
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
 );
 
+const AgentTrailPreview = dynamic(
+  () => import("@/components/craft-page/agent-trail-preview").then((module) => module.AgentTrailPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
+const FeatureCardsPreview = dynamic(
+  () => import("@/components/craft-page/feature-cards-preview").then((module) => module.FeatureCardsPreview),
+  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
+);
+
 const SoftIconsPreview = dynamic(
   () => import("@/components/craft-page/soft-icons-preview").then((module) => module.SoftIconsPreview),
   { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
@@ -53,6 +63,22 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Agent Trail",
+    description: "the steps an agent works through as one quiet trail: done steps with their time, the current one branching into live sub-steps, an approval waiting to be pressed.",
+    preview: <AgentTrailPreview />,
+    componentId: "agent-trail",
+    date: "2026-12-16",
+    isNew: true,
+  },
+  {
+    title: "Feature Cards",
+    description: "eight leaning close-ups for a features grid: agents on a task, a prompt box, a voice note, a diff, under a design tool's eye.",
+    preview: <FeatureCardsPreview />,
+    componentId: "feature-cards",
+    date: "2026-12-16",
+    isNew: true,
+  },
   {
     title: "Soft Icons",
     description: "twelve solid, round-edged icons that morph into their alternates: sound into mute, sun into moon, fire into water.",
