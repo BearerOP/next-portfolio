@@ -6,28 +6,31 @@ import { MemoryBoard, type Memory, type Tune } from "@/components/craft/memory-b
 import { Button } from "@/components/ds";
 import photographs from "@/data/photography.json";
 
-// Ten from /photography, in the order the string runs, each with a tune that suits it
-const picks: [file: string, caption: string, sound: Tune][] = [
-  // Dusk over the lake: a slow minor arpeggio over lapping water
-  ["img-2596", "blue hour", { notes: [57, 64, 67, 71, 72, 71, 67, 64], tempo: 560, ring: 2, texture: "water" }],
-  // A field in flower: a bright plucked pentatonic, with birds
-  ["img-4929", "mustard", { notes: [67, 71, 74, 76, 79, 76, 74, 71], tempo: 300, wave: "triangle", ring: 0.7, texture: "birds" }],
-  // A phrase in Yaman over a tanpura's two held notes
-  ["img-6855", "india gate", { notes: [62, 64, 66, 68, 69, null, 69, 68, 66, 64, 62, null], tempo: 480, ring: 1.6, drone: [50, 57] }],
-  // Arms out on a cliff: quick, rising, major
-  ["img-0686", "main character", { notes: [60, 64, 67, 72, 76, 72, 67, 64], tempo: 210, wave: "triangle", ring: 0.5 }],
+/** A song's thirty-second preview, as the iTunes Search API lists it (previewUrl); it is played from Apple, not copied here. */
+const preview = (path: string) => `https://audio-ssl.itunes.apple.com/itunes-assets/${path}`;
+
+// Ten from /photography, in the order the string runs, each with the song that goes with it
+const picks: [file: string, caption: string, sound: Tune | string][] = [
+  // "blue", yung kai
+  ["img-2596", "blue hour", preview("AudioPreview221/v4/35/82/0f/35820f58-856a-3def-922c-d554152e0c0d/mzaf_3599226039290781217.plus.aac.p.m4a")],
+  // "Main Yahaan Hoon", Udit Narayan, from Veer-Zaara
+  ["img-4929", "mustard", preview("AudioPreview211/v4/4c/5c/ed/4c5ced5d-1a44-8434-ad20-4b5550022b46/mzaf_6284604560251344771.plus.aac.p.m4a")],
+  // "All The Stars", Kendrick Lamar and SZA
+  ["img-6855", "india gate", preview("AudioPreview221/v4/ea/8b/2c/ea8b2cf4-95f2-b0b3-ffc5-10f4611bf98f/mzaf_6758805407695014001.plus.aac.p.m4a")],
+  // "100 Million", DIVINE and Karan Aujla
+  ["img-0686", "main character", preview("AudioPreview221/v4/67/ef/30/67ef3093-06d3-f15c-15a2-a640441073d3/mzaf_12530136523303525923.plus.aac.p.m4a")],
   // Above the clouds: wind and a few high, far-apart notes
   ["img-7301", "window seat", { notes: [76, null, 83, null, 81, null, null, null], tempo: 700, ring: 2.5, texture: "wind" }],
-  // A warm major seventh, unhurried, on a low held note
-  ["img-3445", "golden", { notes: [62, 66, 69, 73, null, 69, 66, null], tempo: 640, ring: 2.2, drone: [38] }],
-  // A fire crackling under a low minor tune
-  ["img-8177", "bonfire", { notes: [52, null, 55, 57, null, 59, 57, null], tempo: 420, wave: "triangle", ring: 0.9, texture: "fire" }],
-  // Water at the steps, and a bell now and then
-  ["img-5550", "ghats", { notes: [74, null, null, 81, null, null, 78, null], tempo: 620, ring: 3, texture: "water" }],
-  // A cafe: a swung major seventh
-  ["img-7141", "first sip", { notes: [65, 69, 72, 76, 74, 72, 69, null], tempo: 330, wave: "triangle", ring: 0.8, swing: 0.3 }],
-  // Wheels on rails, and the two-note door chime
-  ["img-6327", "last metro", { notes: [79, 75, null, null, null, null, null, null], tempo: 400, ring: 1.4, texture: "rail" }],
+  // "golden hour", JVKE
+  ["img-3445", "golden", preview("AudioPreview221/v4/28/f3/d8/28f3d803-255f-434e-cc6b-b393575cb3f2/mzaf_10013788889842484282.plus.aac.p.m4a")],
+  // "The Night We Met", Lord Huron
+  ["img-8177", "bonfire", preview("AudioPreview211/v4/64/b4/f3/64b4f3e5-d4f9-ec10-e6af-b6c26bde9b47/mzaf_8621887946764980860.plus.aac.p.m4a")],
+  // "Make You Mine", PUBLIC
+  ["img-5550", "ghats", preview("AudioPreview221/v4/e4/14/2d/e4142dbf-94c7-f671-8ee5-419818d34fa3/mzaf_15907419845287850740.plus.aac.p.m4a")],
+  // "Espresso", Sabrina Carpenter
+  ["img-7141", "first sip", preview("AudioPreview211/v4/48/14/5f/48145fa9-a5b6-32a0-45e8-05af48e52b9c/mzaf_6315924685303002328.plus.aac.p.m4a")],
+  // "No One Noticed", The Marías
+  ["img-6327", "last metro", preview("AudioPreview211/v4/46/59/68/465968ed-5c6d-0f97-167d-6f53b74793fc/mzaf_12576584058255046082.plus.aac.p.m4a")],
 ];
 
 const memories: Memory[] = picks.flatMap(([file, caption, sound]) => {
