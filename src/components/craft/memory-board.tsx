@@ -13,7 +13,11 @@ export interface Memory {
   height: number
   caption: string
   alt?: string
-  /** What plays while the memory is in the box: a clip to loop, or a tune for
+  /** A smaller copy for the card. The box always shows `src`. */
+  thumb?: string
+  /** The song in `sound`, named in the box; with `href` the name is a link to it. */
+  song?: { title: string; artist: string; href?: string }
+  /** What plays while the memory is in the box: a clip, or a tune for
       the board's own synth. Without one, it plays a few notes picked from the
       picture's colours. */
   sound?: string | Tune
@@ -37,6 +41,7 @@ export interface Tune {
 
 export interface MemoryBoardProps {
   memories: Memory[]
+  /** Two lines in the corner. Left out, the corner is empty. */
   title?: string
   subtitle?: string
   /** The two lines in the empty box. */
@@ -45,6 +50,8 @@ export interface MemoryBoardProps {
   you?: string
   /** Keep quiet. A function is asked each time a memory starts. */
   muted?: boolean | (() => boolean)
+  /** When a clip ends, go on to the next memory along the string. */
+  advance?: boolean
   /** Changes how the cards are scattered. */
   seed?: number
   className?: string
@@ -135,6 +142,8 @@ function notesFor(image: HTMLImageElement): number[] {
   return rich > 0.45 ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + 9, root + 14]
 }
 
+const CLIP_VOLUME = 0.3
+
 const pitch = (note: number) => 440 * Math.pow(2, (note - 69) / 12)
 
 class Voice {
@@ -146,22 +155,67 @@ class Voice {
   /** Drones, beds and sways: things that run until they are told to stop. */
   private running: AudioScheduledSourceNode[] = []
 
-  play(memory: Memory, image: HTMLImageElement | null) {
+  /** `end` is called when a clip has played through, `time` with how far through it is, 0 to 1. */
+  play(memory: Memory, image: HTMLImageElement | null, hooks: { end?: () => void; time?: (part: number) => void } = {}) {
     this.stop()
-    if (typeof memory.sound === "string") {
-      const clip = new Audio(memory.sound)
-      clip.loop = true
-      clip.volume = 0.3
-      void clip.play().catch(() => undefined)
-      this.clip = clip
-      return
+    if (typeof memory.sound !== "string") return this.tune(memory.sound, image)
+    const clip = new Audio(memory.sound)
+    clip.volume = 0
+    clip.ontimeupdate = () => {
+      if (clip.duration) hooks.time?.(clip.currentTime / clip.duration)
     }
+    clip.onended = () => hooks.end?.()
+    // A clip that will not load gives way to notes from the picture
+    clip.onerror = () => {
+      if (this.clip !== clip) return
+      this.clip = null
+      this.tune(undefined, image)
+    }
+    void clip.play().catch(() => undefined)
+    this.clip = clip
+    this.fade(clip, CLIP_VOLUME, 700)
+  }
+
+  /** Move a clip's volume there over some milliseconds. A fade in gives up if the clip is replaced. */
+  private fade(clip: HTMLAudioElement, to: number, ms: number, then?: () => void) {
+    const from = clip.volume
+    const began = performance.now()
+    const timer = window.setInterval(() => {
+      // A hidden tab runs timers slowly, so there it simply arrives
+      const part = document.hidden ? 1 : Math.min(1, (performance.now() - began) / ms)
+      if (to > 0 && this.clip !== clip) return window.clearInterval(timer)
+      clip.volume = from + (to - from) * part
+      if (part === 1) {
+        window.clearInterval(timer)
+        then?.()
+      }
+    }, 30)
+  }
+
+  /** Pause or carry on. Returns whether it is now paused. */
+  toggle() {
+    if (this.clip) {
+      if (this.clip.paused) void this.clip.play().catch(() => undefined)
+      else this.clip.pause()
+      return this.clip.paused
+    }
+    const context = this.context
+    if (!context || !this.bus) return false
+    if (context.state === "running") {
+      void context.suspend()
+      return true
+    }
+    void context.resume()
+    return false
+  }
+
+  private tune(given: Tune | undefined, image: HTMLImageElement | null) {
     const Context = window.AudioContext
     if (!Context) return
     const context = this.context ?? new Context()
     this.context = context
     void context.resume()
-    const tune: Tune = memory.sound ?? { notes: image ? notesFor(image) : [57, 64, 69, 73] }
+    const tune: Tune = given ?? { notes: image ? notesFor(image) : [57, 64, 69, 73] }
 
     // Everything of this memory's goes through one gain, so it can fade out as one
     const bus = context.createGain()
@@ -174,6 +228,8 @@ class Voice {
     const ring = tune.ring ?? 1.5
     let step = 0
     const strike = () => {
+      // Paused: the clock has stopped, so nothing is struck
+      if (context.state !== "running" && step > 0) return
       const index = step++
       const note = tune.notes[index % tune.notes.length]
       if (note === null) return
@@ -279,7 +335,7 @@ class Voice {
       this.timers.push(window.setInterval(clack, 620))
     } else {
       const chirp = () => {
-        const count = Math.random() < 0.4 ? 3 : 2
+        const count = context.state !== "running" ? 0 : Math.random() < 0.4 ? 3 : 2
         for (let i = 0; i < count; i++) {
           const now = context.currentTime + i * 0.11
           const tone = context.createOscillator()
@@ -306,8 +362,12 @@ class Voice {
       window.clearTimeout(timer)
     })
     this.timers = []
-    this.clip?.pause()
+    const clip = this.clip
     this.clip = null
+    if (clip) {
+      clip.ontimeupdate = clip.onended = clip.onerror = null
+      this.fade(clip, 0, 350, () => clip.pause())
+    }
     const bus = this.bus
     const context = this.context
     this.bus = null
@@ -357,15 +417,19 @@ interface Strand {
   rest: number
 }
 
+/** The box's shape for a picture: its own, though very long or very tall ones stop at two to one. */
+const boxShape = (memory: Memory) => Math.min(2, Math.max(0.5, memory.width / memory.height))
+
 /** Photographs scattered round a box and tied to one another with string.
     Press one, or drag it onto the box, to see it there and hear it. */
 export function MemoryBoard({
   memories,
-  title = "the board",
-  subtitle = "memories, on a string",
+  title,
+  subtitle,
   prompt = ["drop a memory here", "see what it sounds like"],
   you = "YOU",
   muted = false,
+  advance = true,
   seed = 7,
   className,
   style,
@@ -381,6 +445,8 @@ export function MemoryBoard({
   const drag = useRef<{ index: number; dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null)
   const frame = useRef(0)
   const voice = useRef<Voice | null>(null)
+  const bar = useRef<HTMLElement>(null)
+  const next = useRef<(index: number) => void>(() => undefined)
 
   const [tall, setTall] = useState(false)
   const [ready, setReady] = useState(false)
@@ -388,6 +454,9 @@ export function MemoryBoard({
   const [held, setHeld] = useState<number | null>(null)
   const [over, setOver] = useState(false)
   const [quiet, setQuiet] = useState(false)
+  const [paused, setPaused] = useState(false)
+  /** The picture on its way from its card to the box. */
+  const [flight, setFlight] = useState<{ key: number; src: string; box: CSSProperties } | null>(null)
 
   const spots = useMemo(() => scatter(memories, tall, seed), [memories, tall, seed])
 
@@ -559,15 +628,54 @@ export function MemoryBoard({
     (index: number) => {
       const memory = memories[index]
       setActive(memory.id)
+      setPaused(false)
+      if (bar.current) bar.current.style.transform = "scaleX(0)"
       const silent = typeof muted === "function" ? muted() : muted
       setQuiet(silent)
       voice.current ??= new Voice()
       if (silent) voice.current.stop()
-      else voice.current.play(memory, cards.current[index]?.querySelector("img") ?? null)
+      else
+        voice.current.play(memory, cards.current[index]?.querySelector("img") ?? null, {
+          time: (part) => {
+            if (bar.current) bar.current.style.transform = `scaleX(${part})`
+          },
+          end: () => {
+            if (advance && memories.length > 1) next.current((index + 1) % memories.length)
+            else setPaused(true)
+          },
+        })
       pluck(index)
+
+      // The picture leaves its card for the box: drawn where the box will be, and moved back to where the card is
+      const { w, h } = size.current
+      const body = bodies.current[index]
+      const spot = spots[index]
+      if (body && spot && w && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const shape = boxShape(memory)
+        const width = (w < 600 ? 0.38 : 0.21) * Math.sqrt(shape) * w
+        setFlight({
+          key: Date.now(),
+          src: memory.thumb ?? memory.src,
+          box: {
+            left: w / 2 - width / 2,
+            top: h / 2 - width / shape / 2,
+            width,
+            height: width / shape,
+            "--mb-dx": `${body.x - w / 2}px`,
+            "--mb-dy": `${body.y - h / 2}px`,
+            "--mb-s": (spot.w * w) / width,
+            "--mb-turn": `${spot.turn}deg`,
+          } as CSSProperties,
+        })
+      }
     },
-    [memories, muted, pluck],
+    [advance, memories, muted, pluck, spots],
   )
+  useEffect(() => {
+    next.current = load
+  }, [load])
+
+  const pause = () => setPaused(voice.current?.toggle() ?? false)
 
   // Go quiet when the board is out of sight, and for good when it is gone
   useEffect(() => {
@@ -663,6 +771,7 @@ export function MemoryBoard({
   }
 
   const current = memories.find((memory) => memory.id === active)
+  const shape = current ? boxShape(current) : 1
 
   return (
     <div
@@ -678,8 +787,8 @@ export function MemoryBoard({
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="mb__head">
-        <div className="mb__title">{title}</div>
-        <div className="mb__subtitle">{subtitle}</div>
+        {title ? <div className="mb__title">{title}</div> : null}
+        {subtitle ? <div className="mb__subtitle">{subtitle}</div> : null}
       </div>
 
       <svg className="mb__strings" aria-hidden="true">
@@ -693,19 +802,52 @@ export function MemoryBoard({
         ))}
       </svg>
 
-      <div ref={box} className="mb__box" data-over={over ? "" : undefined} data-full={current ? "" : undefined} aria-live="polite">
+      <div
+        ref={box}
+        className="mb__box"
+        data-over={over ? "" : undefined}
+        data-full={current ? "" : undefined}
+        aria-live="polite"
+        // The box takes the picture's own shape, at about the same area, so nothing is cut off
+        style={current ? ({ "--mb-shape": shape, "--mb-grow": Math.sqrt(shape) } as CSSProperties) : undefined}
+      >
         {current ? (
           <>
-            <img key={current.id} className="mb__shown" src={current.src} alt={current.alt ?? current.caption} draggable={false} />
+            <img
+              key={current.id}
+              className="mb__shown"
+              src={current.src}
+              alt={current.alt ?? current.caption}
+              draggable={false}
+              // The card's copy shows until the full picture has arrived
+              style={current.thumb ? { backgroundImage: `url("${current.thumb}")` } : undefined}
+            />
             <div className="mb__playing">
-              <span className="mb__bars" data-quiet={quiet ? "" : undefined} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
+              <button type="button" className="mb__pause" onClick={pause} disabled={quiet} aria-label={paused ? "Play" : "Pause"}>
+                <span className="mb__bars" data-quiet={quiet || paused ? "" : undefined} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </button>
+              <span className="mb__what">
+                <span className="mb__name">{current.caption}</span>
+                {quiet ? (
+                  <span className="mb__song">sound is off</span>
+                ) : current.song ? (
+                  <span className="mb__song">
+                    {current.song.href ? (
+                      <a href={current.song.href} target="_blank" rel="noreferrer">
+                        {current.song.title} · {current.song.artist}
+                      </a>
+                    ) : (
+                      `${current.song.title} · ${current.song.artist}`
+                    )}
+                  </span>
+                ) : null}
               </span>
-              <span>{current.caption}</span>
-              {quiet ? <span className="mb__off">sound is off</span> : null}
+              <i ref={bar} className="mb__bar" aria-hidden="true" />
             </div>
             <button type="button" className="mb__clear" onClick={clear} aria-label="Take it out of the box">
               <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -721,6 +863,17 @@ export function MemoryBoard({
           </p>
         )}
       </div>
+
+      {flight ? (
+        <img
+          key={flight.key}
+          className="mb__fly"
+          src={flight.src}
+          alt=""
+          style={flight.box}
+          onAnimationEnd={() => setFlight(null)}
+        />
+      ) : null}
 
       {memories.map((memory, index) => (
         <button
@@ -740,14 +893,21 @@ export function MemoryBoard({
           onPointerUp={up}
           onPointerCancel={up}
           onKeyDown={(event) => {
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault()
               load(index)
+            } else if (step) {
+              // Along the string, to the next card or the one before
+              event.preventDefault()
+              cards.current[(index + step + memories.length) % memories.length]?.focus()
+            } else if (event.key === "Escape") {
+              clear()
             }
           }}
         >
           <span className="mb__photo" style={{ aspectRatio: `${memory.width} / ${memory.height}` }}>
-            <img src={memory.src} alt={memory.alt ?? ""} draggable={false} loading="lazy" />
+            <img src={memory.thumb ?? memory.src} alt={memory.alt ?? ""} draggable={false} loading="lazy" />
           </span>
           <span className="mb__caption">{memory.caption}</span>
         </button>
@@ -788,13 +948,22 @@ const css = `
 .mb__strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mb__strings path{fill:none;stroke:var(--mb-string);stroke-width:1.4;stroke-linecap:round}
 
-.mb__box{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:max(14px,1.8cqw);background:var(--mb-card);box-shadow:0 0 0 1px var(--mb-edge),var(--mb-shadow);transition:opacity .5s,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
-.mb[data-tall] .mb__box{width:38%}
+.mb__box{position:absolute;left:50%;top:50%;width:calc(21% * var(--mb-grow,1));aspect-ratio:var(--mb-shape,1);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:max(14px,1.8cqw);background:var(--mb-card);box-shadow:0 0 0 1px var(--mb-edge),var(--mb-shadow);transition:opacity .5s,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s,width .45s cubic-bezier(.22,1,.36,1),aspect-ratio .45s cubic-bezier(.22,1,.36,1)}
+.mb[data-tall] .mb__box{width:calc(38% * var(--mb-grow,1))}
 .mb__box[data-over]{transform:translate(-50%,-50%) scale(1.04);box-shadow:0 0 0 2px var(--mb-string),var(--mb-shadow)}
 .mb__prompt{margin:0;padding:0 1em;font-size:max(11px,.95cqw);line-height:1.7;color:var(--mb-dim);text-align:center}
-.mb__shown{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:mb-in .5s cubic-bezier(.22,1,.36,1)}
-.mb__playing{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.6em;padding:2.4em .9em .8em;background:linear-gradient(transparent,rgb(0 0 0/.6));color:#fff;font-size:max(11px,.9cqw)}
-.mb__off{margin-left:auto;opacity:.7}
+.mb__shown{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:center/cover no-repeat;animation:mb-in .3s .22s both}
+.mb__fly{position:absolute;z-index:5;object-fit:cover;border-radius:max(14px,1.8cqw);pointer-events:none;animation:mb-fly .5s cubic-bezier(.22,1,.36,1) both}
+.mb__playing{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.6em;white-space:nowrap;padding:2.4em .9em .8em;background:linear-gradient(transparent,rgb(0 0 0/.6));color:#fff;font-size:max(11px,.9cqw)}
+.mb__what{display:flex;flex-direction:column;gap:.15em;min-width:0;flex:1}
+.mb__name,.mb__song{overflow:hidden;text-overflow:ellipsis}
+.mb__song{opacity:.75;font-size:.9em}
+.mb__song a{color:inherit;text-decoration:none}
+.mb__song a:hover,.mb__song a:focus-visible{text-decoration:underline;outline:none}
+.mb__pause{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;margin:-.45em;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer;transition:background-color .2s}
+.mb__pause:hover:enabled,.mb__pause:focus-visible{background:rgb(255 255 255/.18);outline:none}
+.mb__pause:disabled{cursor:default}
+.mb__bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;opacity:.8;transform:scaleX(0);transform-origin:left;transition:transform .3s linear}
 .mb__bars{display:inline-flex;align-items:flex-end;gap:2px;height:1em}
 .mb__bars i{width:2px;height:100%;border-radius:1px;background:currentColor;transform-origin:bottom;animation:mb-bar .9s ease-in-out infinite}
 .mb__bars i:nth-child(2){animation-delay:-.3s}
@@ -819,10 +988,13 @@ const css = `
 .mb__you{position:absolute;left:0;top:0;z-index:4;padding:.35em .6em;border-radius:.6em;background:var(--mb-card);box-shadow:0 0 0 1px var(--mb-edge),0 4px 10px -4px rgb(0 0 0/.25);font-size:11px;font-weight:600;letter-spacing:.04em;pointer-events:none;opacity:0!important;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .2s}
 .mb__you[data-on]{opacity:1!important}
 
-@keyframes mb-in{from{opacity:0;transform:scale(1.06)}}
+@keyframes mb-in{from{opacity:0}}
+@keyframes mb-fly{from{transform:translate(var(--mb-dx),var(--mb-dy)) scale(var(--mb-s)) rotate(var(--mb-turn));border-radius:max(8px,.95cqw)}70%{opacity:1}to{opacity:0}}
 @keyframes mb-bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){
   .mb__shown,.mb__bars i{animation:none}
+  .mb__fly{display:none}
+  .mb__box{transition:none}
   .mb *{transition:none!important}
 }
 `
