@@ -54,6 +54,10 @@ export interface MemoryBoardProps {
   advance?: boolean
   /** Changes how the cards are scattered. */
   seed?: number
+  /** Let the strings sway a little while nothing else is happening. */
+  sway?: boolean
+  /** Show the button that grows the board out of its place to fill the screen. */
+  fullscreen?: boolean
   className?: string
   style?: CSSProperties
 }
@@ -64,6 +68,7 @@ interface Spot {
   y: number
   /** Width, as a fraction of the board's width. */
   w: number
+  /** Tilt, in degrees. */
   turn: number
 }
 
@@ -417,6 +422,9 @@ interface Strand {
   rest: number
 }
 
+const GROW_MS = 520
+const GROW = ["left", "top", "width", "height"].map((side) => `${side} ${GROW_MS}ms cubic-bezier(.22,1,.36,1)`).join(",")
+
 /** The box's shape for a picture: its own, though very long or very tall ones stop at two to one. */
 const boxShape = (memory: Memory) => Math.min(2, Math.max(0.5, memory.width / memory.height))
 
@@ -431,6 +439,8 @@ export function MemoryBoard({
   muted = false,
   advance = true,
   seed = 7,
+  sway = true,
+  fullscreen = true,
   className,
   style,
 }: MemoryBoardProps) {
@@ -447,6 +457,8 @@ export function MemoryBoard({
   const voice = useRef<Voice | null>(null)
   const bar = useRef<HTMLElement>(null)
   const next = useRef<(index: number) => void>(() => undefined)
+  /** True while the strings should keep swaying: the board is in sight and motion is welcome. */
+  const alive = useRef(false)
 
   const [tall, setTall] = useState(false)
   const [ready, setReady] = useState(false)
@@ -457,6 +469,12 @@ export function MemoryBoard({
   const [paused, setPaused] = useState(false)
   /** The picture on its way from its card to the box. */
   const [flight, setFlight] = useState<{ key: number; src: string; box: CSSProperties } | null>(null)
+  /** Filling the screen, or on its way there or back. */
+  const [full, setFull] = useState(false)
+  /** The height the board left behind in the page, held open while it is away. */
+  const [gap, setGap] = useState<number | null>(null)
+  const hold = useRef<HTMLDivElement>(null)
+  const travel = useRef(0)
 
   const spots = useMemo(() => scatter(memories, tall, seed), [memories, tall, seed])
 
@@ -494,9 +512,12 @@ export function MemoryBoard({
       if (!pair) return null
       const reach = Math.hypot(pair.to.x - pair.from.x, pair.to.y - pair.from.y)
       const slack = Math.min(1.9, Math.max(0.2, (strand?.rest || reach) / Math.max(reach, 1)))
+      // A slow drift, each strand in its own time, as if the air were moving
+      const drift = alive.current ? Math.min(7, reach * 0.03) : 0
+      const now = performance.now() / 1000
       return {
-        x: (pair.from.x + pair.to.x) / 2,
-        y: (pair.from.y + pair.to.y) / 2 + reach * links[index].sag * slack * slack,
+        x: (pair.from.x + pair.to.x) / 2 + Math.sin(now * 0.8 + index * 1.9) * drift,
+        y: (pair.from.y + pair.to.y) / 2 + reach * links[index].sag * slack * slack + Math.sin(now * 1.1 + index * 2.7) * drift * 0.6,
         reach,
       }
     },
@@ -571,7 +592,7 @@ export function MemoryBoard({
         moving = true
       })
       draw()
-      if (moving || drag.current) frame.current = window.requestAnimationFrame(step)
+      if (moving || drag.current || alive.current) frame.current = window.requestAnimationFrame(step)
     }
     frame.current = window.requestAnimationFrame(step)
   }, [draw, hang])
@@ -618,6 +639,12 @@ export function MemoryBoard({
     })
     settle()
   }, [settle, spots])
+
+  // The newest settle, for effects that should not start over when the scatter changes
+  const wake = useRef(settle)
+  useEffect(() => {
+    wake.current = settle
+  }, [settle])
 
   const clear = useCallback(() => {
     voice.current?.stop()
@@ -681,12 +708,22 @@ export function MemoryBoard({
   useEffect(() => {
     const el = board.current
     if (!el) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let seen = false
+    const breathe = () => {
+      const was = alive.current
+      alive.current = sway && seen && !document.hidden && !still.matches
+      if (alive.current !== was) wake.current()
+    }
     const watch = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) clear()
+      seen = entry.isIntersecting
+      if (!seen) clear()
+      breathe()
     })
     watch.observe(el)
     const hide = () => {
       if (document.hidden) clear()
+      breathe()
     }
     document.addEventListener("visibilitychange", hide)
     return () => {
@@ -695,8 +732,82 @@ export function MemoryBoard({
       window.cancelAnimationFrame(frame.current)
       voice.current?.close()
       voice.current = null
+      alive.current = false
     }
-  }, [clear])
+  }, [clear, sway])
+
+  // Over the whole screen. The board leaves its place in the page (a stand-in keeps the gap), is laid over
+  // everything, and its box is moved from where it was to the edges of the window; the cards follow as it grows.
+  const expand = () => {
+    const el = board.current
+    if (!el) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const put = (box: { left: number; top: number; width: number; height: number }) =>
+      Object.assign(el.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` })
+    window.clearTimeout(travel.current)
+
+    if (!full) {
+      const from = el.getBoundingClientRect()
+      setGap(from.height)
+      setFull(true)
+      el.dataset.full = ""
+      put(from)
+      // The top layer, where no ancestor can clip it or carry it along
+      if ("showPopover" in el) {
+        el.setAttribute("popover", "manual")
+        el.showPopover()
+      }
+      document.documentElement.style.overflow = "hidden"
+      void el.offsetWidth
+      el.style.transition = still ? "none" : GROW
+      put({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight })
+      travel.current = window.setTimeout(
+        () => Object.assign(el.style, { transition: "", left: "0", top: "0", width: "100vw", height: "100dvh" }),
+        still ? 0 : GROW_MS,
+      )
+    } else {
+      document.documentElement.style.overflow = ""
+      const to = hold.current?.getBoundingClientRect()
+      put(el.getBoundingClientRect())
+      void el.offsetWidth
+      el.style.transition = still ? "none" : GROW
+      if (to) put(to)
+      travel.current = window.setTimeout(
+        () => {
+          Object.assign(el.style, { transition: "", left: "", top: "", width: "", height: "" })
+          if (el.hasAttribute("popover")) {
+            el.hidePopover()
+            el.removeAttribute("popover")
+          }
+          setFull(false)
+          setGap(null)
+        },
+        still || !to ? 0 : GROW_MS,
+      )
+    }
+  }
+
+  const shrink = useRef(expand)
+  useEffect(() => {
+    shrink.current = expand
+  })
+
+  // Escape brings it back; leaving the page gives the page its scroll back
+  useEffect(() => {
+    if (!full) return
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") shrink.current()
+    }
+    document.addEventListener("keydown", key)
+    return () => document.removeEventListener("keydown", key)
+  }, [full])
+  useEffect(
+    () => () => {
+      window.clearTimeout(travel.current)
+      document.documentElement.style.overflow = ""
+    },
+    [],
+  )
 
   const inBox = (clientX: number, clientY: number) => {
     const rect = box.current?.getBoundingClientRect()
@@ -774,151 +885,169 @@ export function MemoryBoard({
   const shape = current ? boxShape(current) : 1
 
   return (
-    <div
-      ref={board}
-      className={className ? `mb ${className}` : "mb"}
-      style={style}
-      data-tall={tall ? "" : undefined}
-      data-ready={ready ? "" : undefined}
-      onPointerMove={follow}
-      onPointerLeave={() => {
-        if (tag.current) delete tag.current.dataset.on
-      }}
-    >
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="mb__head">
-        {title ? <div className="mb__title">{title}</div> : null}
-        {subtitle ? <div className="mb__subtitle">{subtitle}</div> : null}
-      </div>
-
-      <svg className="mb__strings" aria-hidden="true">
-        {links.map((_, index) => (
-          <path
-            key={index}
-            ref={(el) => {
-              strings.current[index] = el
-            }}
-          />
-        ))}
-      </svg>
-
+    <>
+      {gap === null ? null : <div ref={hold} aria-hidden="true" style={{ height: gap }} />}
       <div
-        ref={box}
-        className="mb__box"
-        data-over={over ? "" : undefined}
-        data-full={current ? "" : undefined}
-        aria-live="polite"
-        // The box takes the picture's own shape, at about the same area, so nothing is cut off
-        style={current ? ({ "--mb-shape": shape, "--mb-grow": Math.sqrt(shape) } as CSSProperties) : undefined}
+        ref={board}
+        className={className ? `mb ${className}` : "mb"}
+        style={style}
+        data-tall={tall ? "" : undefined}
+        data-ready={ready ? "" : undefined}
+        data-full={full ? "" : undefined}
+        onPointerMove={follow}
+        onPointerLeave={() => {
+          if (tag.current) delete tag.current.dataset.on
+        }}
       >
-        {current ? (
-          <>
-            <img
-              key={current.id}
-              className="mb__shown"
-              src={current.src}
-              alt={current.alt ?? current.caption}
-              draggable={false}
-              // The card's copy shows until the full picture has arrived
-              style={current.thumb ? { backgroundImage: `url("${current.thumb}")` } : undefined}
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <div className="mb__head">
+          {title ? <div className="mb__title">{title}</div> : null}
+          {subtitle ? <div className="mb__subtitle">{subtitle}</div> : null}
+        </div>
+
+        <svg className="mb__strings" aria-hidden="true">
+          {links.map((_, index) => (
+            <path
+              key={index}
+              ref={(el) => {
+                strings.current[index] = el
+              }}
             />
-            <div className="mb__playing">
-              <button type="button" className="mb__pause" onClick={pause} disabled={quiet} aria-label={paused ? "Play" : "Pause"}>
-                <span className="mb__bars" data-quiet={quiet || paused ? "" : undefined} aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </button>
-              <span className="mb__what">
-                <span className="mb__name">{current.caption}</span>
-                {quiet ? (
-                  <span className="mb__song">sound is off</span>
-                ) : current.song ? (
-                  <span className="mb__song">
-                    {current.song.href ? (
-                      <a href={current.song.href} target="_blank" rel="noreferrer">
-                        {current.song.title} · {current.song.artist}
-                      </a>
-                    ) : (
-                      `${current.song.title} · ${current.song.artist}`
-                    )}
-                  </span>
-                ) : null}
-              </span>
-              <i ref={bar} className="mb__bar" aria-hidden="true" />
-            </div>
-            <button type="button" className="mb__clear" onClick={clear} aria-label="Take it out of the box">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </button>
-          </>
-        ) : (
-          <p className="mb__prompt">
-            {prompt[0]}
-            <br />
-            {prompt[1]}
-          </p>
-        )}
-      </div>
+          ))}
+        </svg>
 
-      {flight ? (
-        <img
-          key={flight.key}
-          className="mb__fly"
-          src={flight.src}
-          alt=""
-          style={flight.box}
-          onAnimationEnd={() => setFlight(null)}
-        />
-      ) : null}
-
-      {memories.map((memory, index) => (
-        <button
-          key={memory.id}
-          ref={(el) => {
-            cards.current[index] = el
-          }}
-          type="button"
-          className="mb__card"
-          style={{ width: `${(spots[index]?.w ?? 0.15) * 100}%` }}
-          data-held={held === index ? "" : undefined}
-          data-active={active === memory.id ? "" : undefined}
-          aria-label={`Play ${memory.caption}`}
-          aria-pressed={active === memory.id}
-          onPointerDown={down(index)}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onKeyDown={(event) => {
-            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault()
-              load(index)
-            } else if (step) {
-              // Along the string, to the next card or the one before
-              event.preventDefault()
-              cards.current[(index + step + memories.length) % memories.length]?.focus()
-            } else if (event.key === "Escape") {
-              clear()
-            }
-          }}
+        <div
+          ref={box}
+          className="mb__box"
+          data-over={over ? "" : undefined}
+          data-full={current ? "" : undefined}
+          aria-live="polite"
+          // The box takes the picture's own shape, at about the same area, so nothing is cut off
+          style={current ? ({ "--mb-shape": shape, "--mb-grow": Math.sqrt(shape) } as CSSProperties) : undefined}
         >
-          <span className="mb__photo" style={{ aspectRatio: `${memory.width} / ${memory.height}` }}>
-            <img src={memory.thumb ?? memory.src} alt={memory.alt ?? ""} draggable={false} loading="lazy" />
-          </span>
-          <span className="mb__caption">{memory.caption}</span>
-        </button>
-      ))}
+          {current ? (
+            <>
+              <img
+                key={current.id}
+                className="mb__shown"
+                src={current.src}
+                alt={current.alt ?? current.caption}
+                draggable={false}
+                // The card's copy shows until the full picture has arrived
+                style={current.thumb ? { backgroundImage: `url("${current.thumb}")` } : undefined}
+              />
+              <div className="mb__playing">
+                <button type="button" className="mb__pause" onClick={pause} disabled={quiet} aria-label={paused ? "Play" : "Pause"}>
+                  <span className="mb__bars" data-quiet={quiet || paused ? "" : undefined} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </button>
+                <span className="mb__what">
+                  <span className="mb__name">{current.caption}</span>
+                  {quiet ? (
+                    <span className="mb__song">sound is off</span>
+                  ) : current.song ? (
+                    <span className="mb__song">
+                      {current.song.href ? (
+                        <a href={current.song.href} target="_blank" rel="noreferrer">
+                          {current.song.title} · {current.song.artist}
+                        </a>
+                      ) : (
+                        `${current.song.title} · ${current.song.artist}`
+                      )}
+                    </span>
+                  ) : null}
+                </span>
+                <i ref={bar} className="mb__bar" aria-hidden="true" />
+              </div>
+              <button type="button" className="mb__clear" onClick={clear} aria-label="Take it out of the box">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </>
+          ) : (
+            <p className="mb__prompt">
+              {prompt[0]}
+              <br />
+              {prompt[1]}
+            </p>
+          )}
+        </div>
 
-      {you ? (
-        <span ref={tag} className="mb__you" aria-hidden="true">
-          {you}
-        </span>
-      ) : null}
-    </div>
+        {flight ? (
+          <img
+            key={flight.key}
+            className="mb__fly"
+            src={flight.src}
+            alt=""
+            style={flight.box}
+            onAnimationEnd={() => setFlight(null)}
+          />
+        ) : null}
+
+        {memories.map((memory, index) => (
+          <button
+            key={memory.id}
+            ref={(el) => {
+              cards.current[index] = el
+            }}
+            type="button"
+            className="mb__card"
+            style={{ width: `${(spots[index]?.w ?? 0.15) * 100}%` }}
+            data-held={held === index ? "" : undefined}
+            data-active={active === memory.id ? "" : undefined}
+            aria-label={`Play ${memory.caption}`}
+            aria-pressed={active === memory.id}
+            onPointerDown={down(index)}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+            onKeyDown={(event) => {
+              const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault()
+                load(index)
+              } else if (step) {
+                // Along the string, to the next card or the one before
+                event.preventDefault()
+                cards.current[(index + step + memories.length) % memories.length]?.focus()
+              } else if (event.key === "Escape") {
+                clear()
+              }
+            }}
+          >
+            <span className="mb__photo" style={{ aspectRatio: `${memory.width} / ${memory.height}` }}>
+              <img src={memory.thumb ?? memory.src} alt={memory.alt ?? ""} draggable={false} loading="lazy" />
+            </span>
+            <span className="mb__caption">{memory.caption}</span>
+          </button>
+        ))}
+
+        {fullscreen ? (
+          <button type="button" className="mb__full" onClick={expand} aria-pressed={full} aria-label={full ? "Leave full screen" : "Full screen"}>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d={full ? "M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5" : "M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"}
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        ) : null}
+
+        {you ? (
+          <span ref={tag} className="mb__you" aria-hidden="true">
+            {you}
+          </span>
+        ) : null}
+      </div>
+    </>
   )
 }
 
@@ -938,6 +1067,8 @@ const css = `
   --mb-shadow:0 1px 2px rgb(0 0 0/.4),0 14px 28px -12px rgb(0 0 0/.8);
 }
 .mb[data-tall]{aspect-ratio:3/5.2}
+.mb[data-full]{position:fixed;inset:auto;z-index:1000;margin:0;padding:0;border:0;max-width:none;max-height:none;aspect-ratio:auto}
+.mb[data-full]::backdrop{background:none}
 .mb>*:not(style){opacity:0;transition:opacity .5s}
 .mb[data-ready]>*:not(style){opacity:1}
 
@@ -975,7 +1106,7 @@ const css = `
 .mb__clear:active{transform:scale(.92)}
 .mb__clear svg{width:1em;height:1em}
 
-.mb__card{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:grab;touch-action:none;will-change:transform;-webkit-tap-highlight-color:transparent}
+.mb__card{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:none;will-change:transform;-webkit-tap-highlight-color:transparent}
 .mb__card[data-held]{cursor:grabbing;z-index:3}
 .mb__card:focus-visible{outline:none}
 .mb__card:focus-visible .mb__photo{box-shadow:0 0 0 2px var(--mb-string),var(--mb-shadow)}
@@ -985,6 +1116,11 @@ const css = `
 .mb__card[data-active] .mb__photo{box-shadow:0 0 0 2px var(--mb-string),var(--mb-shadow)}
 .mb__caption{position:absolute;left:.4em;top:100%;margin-top:.5em;font-size:max(10px,.85cqw);color:var(--mb-dim);white-space:nowrap}
 
+.mb__full{position:absolute;right:max(10px,1.2cqw);top:max(10px,1.2cqw);z-index:4;display:flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;padding:0;border:0;border-radius:.7em;background:var(--mb-card);color:var(--mb-dim);box-shadow:0 0 0 1px var(--mb-edge);font-size:max(12px,1cqw);cursor:pointer;transition:color .2s,transform .15s}
+.mb__full:hover,.mb__full:focus-visible{color:var(--mb-ink);outline:none}
+.mb__full:focus-visible{box-shadow:0 0 0 2px var(--mb-string)}
+.mb__full:active{transform:scale(.94)}
+.mb__full svg{width:1.1em;height:1.1em}
 .mb__you{position:absolute;left:0;top:0;z-index:4;padding:.35em .6em;border-radius:.6em;background:var(--mb-card);box-shadow:0 0 0 1px var(--mb-edge),0 4px 10px -4px rgb(0 0 0/.25);font-size:11px;font-weight:600;letter-spacing:.04em;pointer-events:none;opacity:0!important;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .2s}
 .mb__you[data-on]{opacity:1!important}
 
