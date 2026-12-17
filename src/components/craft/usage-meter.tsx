@@ -704,7 +704,18 @@ const css = `
   .usage-meter__legend{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 12px}
   .usage-meter__foot{padding:14px 20px;flex-wrap:wrap}
 }
-@container (max-width:360px){
+/* A phone: still two columns, set tighter, under a shorter bar, so the card is not a tower */
+@container (max-width:400px){
+  .usage-meter__head{padding:16px 16px 0}
+  .usage-meter__total{font-size:22px}
+  .usage-meter__status{margin:4px 16px 0}
+  .usage-meter__bar{height:112px}
+  .usage-meter__legend{gap:0 2px;padding:0 6px 8px;font-size:13px}
+  .usage-meter__legend button{gap:6px;min-height:32px;padding:0 4px}
+  .usage-meter__legend .usage-meter__amount{font-size:12px}
+  .usage-meter__foot{min-height:0;padding:12px 16px;font-size:14px}
+}
+@container (max-width:270px){
   .usage-meter__legend{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){

@@ -425,9 +425,9 @@ const css = `
 .dither-footer__links a{color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.24em;transition:text-decoration-color .2s}
 .dither-footer :focus-visible{outline:2px solid #ffe89f;outline-offset:4px}
 @container (max-width:620px){
-  .dither-footer__frame{min-height:570px;border-radius:calc(var(--df-radius)*.73)}
+  .dither-footer__frame{min-height:460px;border-radius:calc(var(--df-radius)*.73)}
   .dither-footer__index{font-size:8px;letter-spacing:.1em}
-  .dither-footer__title{margin-top:47px;font-size:clamp(40px,16cqw,94px)}
+  .dither-footer__title{margin-top:30px;font-size:clamp(40px,16cqw,94px)}
   .dither-footer__bar,.dither-footer__tail{align-items:flex-start;flex-direction:column}
   .dither-footer__bar{margin-bottom:18px}
   .dither-footer__time{flex:none;width:100%;max-width:300px;margin-left:0}
