@@ -5,10 +5,12 @@ import { Folder, FOLDER_TINTS, type FolderFile } from "@/components/craft/folder
 import { Label, Segmented } from "@/components/ds";
 import photographs from "@/data/photography.json";
 
-/** A small copy from Next's image optimiser: a tucked picture is under a hundred pixels wide. */
+/** A small copy from Next's image optimiser, since a tucked picture is under a hundred pixels wide, and a large one to view. */
 const small = (file: string): FolderFile[] => {
   const photo = photographs.find((one) => one.src.endsWith(`/${file}.jpg`));
-  return photo ? [{ src: `/_next/image?url=${encodeURIComponent(photo.src)}&w=196&q=75` }] : [];
+  const copy = (width: number) => `/_next/image?url=${encodeURIComponent(photo?.src ?? "")}&w=${width}&q=75`;
+  // The large copy is for the viewer, which opens when a picture is pressed
+  return photo ? [{ src: copy(196), full: copy(1600) }] : [];
 };
 
 type Tint = keyof typeof FOLDER_TINTS;
