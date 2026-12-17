@@ -197,7 +197,7 @@ export function PhotoWall({ photographs }: { photographs: readonly Photograph[] 
               type="button"
               onClick={() => show(index)}
               aria-label={`Open photograph ${index + 1} of ${count}`}
-              className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-fill transition-transform duration-ui ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight active:scale-95 motion-reduce:transition-none"
+              className="relative block w-full cursor-pointer overflow-hidden rounded-xl border border-line bg-fill transition-transform duration-ui ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight active:scale-95 motion-reduce:transition-none"
               style={{
                 aspectRatio: shapeOf(photo.width, photo.height),
                 // Its picture is out in the viewer, or on its way there or back
