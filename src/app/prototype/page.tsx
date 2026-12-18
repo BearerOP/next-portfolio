@@ -12,6 +12,11 @@ export const metadata: Metadata = {
 /** Each prototype lives in its own folder beside this file; list it here. */
 const prototypes = [
   {
+    href: "/prototype/about",
+    label: "About text",
+    note: "Eight ways to tone the introduction, so what matters reads first",
+  },
+  {
     href: "/prototype/day-slider",
     label: "Day slider",
     note: "Six ways to turn the day on the Dither Footer",

@@ -33,6 +33,8 @@ const config: Config = {
   			sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
   			mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
   			hand: ['var(--font-hand)', 'cursive'],
+  			// The about-text prototype: PortfolioSans where it is installed or loaded, Geist until then
+  			portfolio: ['PortfolioSans', 'var(--font-geist-sans)', 'system-ui', 'sans-serif'],
   			instrument: [
   				'var(--font-instrument-serif)',
   				'serif'
