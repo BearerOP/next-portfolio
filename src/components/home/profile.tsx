@@ -8,6 +8,7 @@ import { LinkedinIcon, XIcon } from "@/components/brand-icons";
 import { ActionPeek, FanPeek, ImagePeek, Peek, PeekGroup, ProfilePeek } from "@/components/craft/peek-card";
 import { GithubMark } from "@/components/github-mark";
 import { getGithubProfile } from "@/lib/github-profile";
+import { xProfile } from "@/lib/x-profile";
 import photographs from "@/data/photography.json";
 import { contactInfo, personalInfo, workExperience } from "@/lib/resume";
 import { AvatarToggle } from "./avatar-toggle";
@@ -25,7 +26,6 @@ const socials = [
   { name: "Resume", href: "/resume", icon: FileText },
 ] as const;
 
-const ROLE = "Full stack developer & design engineer";
 
 /** What the role line turns through, the two that are the job first. */
 const ROLES = [
@@ -79,7 +79,16 @@ export async function Profile() {
   const github = await getGithubProfile();
   const cards: Record<(typeof socials)[number]["name"], React.ReactNode> = {
     Twitter: (
-      <ProfilePeek avatar={personalInfo.avatar} name={personalInfo.fullName} handle={contactInfo.twitterHandle} bio={ROLE} />
+      <ProfilePeek
+        avatar={xProfile.avatar}
+        name={xProfile.name}
+        handle={contactInfo.twitterHandle}
+        bio={xProfile.bio}
+        stats={[
+          { value: xProfile.following, label: "Following" },
+          { value: xProfile.followers, label: "Followers" },
+        ]}
+      />
     ),
     LinkedIn: (
       <ProfilePeek
@@ -88,12 +97,13 @@ export async function Profile() {
         bio={employer ? `${employer.position} at ${employer.company}` : personalInfo.title}
       />
     ),
+    // Read from GitHub when the page is built; without an answer, the name and picture on this site stand in
     GitHub: (
       <ProfilePeek
-        avatar={personalInfo.avatar}
-        name={personalInfo.fullName}
-        handle="@BearerOP"
-        bio={ROLE}
+        avatar={github?.avatar ?? personalInfo.avatar}
+        name={github?.name ?? personalInfo.fullName}
+        handle={`@${github?.login ?? "BearerOP"}`}
+        bio={github?.bio ?? undefined}
         stats={
           github
             ? [
@@ -124,6 +134,8 @@ export async function Profile() {
     <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background font-portfolio">
       {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
       <DrawIn name="profile" duration={2400}>
+      {/* One selection frame for the role line and the introduction: it stays on the last name pointed at */}
+      <LayerSelect>
       <div className="relative">
         <HireMe />
         {/* Clipping happens one level in, so the gutter note and the sheet rules are not cut off */}
@@ -134,13 +146,13 @@ export async function Profile() {
             alt="Pixel-art waterfalls in a forest"
             fill
             priority
-      {/* One selection frame for the role line and the introduction: it stays on the last name pointed at */}
-      <LayerSelect>
             // Animated GIF: the optimizer would flatten it to one frame
             unoptimized
             sizes="(min-width: 768px) 768px, 100vw"
             className="media-mono pixelated object-cover"
           />
+          {/* The role, name and place sit on the picture's foot: a deep fade keeps them readable over the bright waterfall.
+              On a phone the links take a line of their own and the lines sit higher, so the fade goes higher too */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-background from-30% via-background/80 via-60% to-transparent sm:h-56 sm:from-0% sm:via-50%"
@@ -151,8 +163,6 @@ export async function Profile() {
             Available for hire
           </Button>
         </div>
-          {/* The role, name and place sit on the picture's foot: a deep fade keeps them readable over the bright waterfall.
-              On a phone the links take a line of their own and the lines sit higher, so the fade goes higher too */}
         {/* One row on the banner's foot: the avatar, the role over the name, and the links at the far end.
             On a phone the links drop to a line of their own */}
         <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:flex-nowrap">

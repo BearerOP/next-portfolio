@@ -9,12 +9,11 @@ import { cn } from "@/lib/utils";
 import { GithubMark } from "@/components/github-mark";
 import type { GithubProfile } from "@/lib/github-profile";
 import { contactInfo, personalInfo } from "@/lib/resume";
-
-const ROLE = "Full stack developer & design engineer";
+import { xProfile } from "@/lib/x-profile";
 
 /** The links the demo and its prototypes point at: three profiles and two things to do. */
 export function usePeekProfiles() {
-  // The same figures the home page shows, read from GitHub; the card simply has none until they arrive
+  // The same profile the home page shows, read from GitHub; until it arrives the card has the site's name and picture and no figures
   const [github, setGithub] = useState<GithubProfile | null>(null);
   useEffect(() => {
     let current = true;
@@ -33,7 +32,16 @@ export function usePeekProfiles() {
       href: contactInfo.twitter,
       icon: XIcon,
       card: (
-        <ProfilePeek avatar={personalInfo.avatar} name={personalInfo.fullName} handle={contactInfo.twitterHandle} bio={ROLE} />
+        <ProfilePeek
+          avatar={xProfile.avatar}
+          name={xProfile.name}
+          handle={contactInfo.twitterHandle}
+          bio={xProfile.bio}
+          stats={[
+            { value: xProfile.following, label: "Following" },
+            { value: xProfile.followers, label: "Followers" },
+          ]}
+        />
       ),
     },
     {
@@ -48,10 +56,10 @@ export function usePeekProfiles() {
       icon: GithubMark,
       card: (
         <ProfilePeek
-          avatar={personalInfo.avatar}
-          name={personalInfo.fullName}
-          handle="@BearerOP"
-          bio={ROLE}
+          avatar={github?.avatar ?? personalInfo.avatar}
+          name={github?.name ?? personalInfo.fullName}
+          handle={`@${github?.login ?? "BearerOP"}`}
+          bio={github?.bio ?? undefined}
           stats={
             github
               ? [
