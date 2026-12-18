@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Label } from "@/components/ds";
 
-/** Project screenshot that degrades to a hatched placeholder if the image fails to load. */
+/** Project picture, in its own colour, that degrades to a hatched placeholder if the image fails to load. */
 export function ProjectImage({ src, title }: { src: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
@@ -25,8 +25,8 @@ export function ProjectImage({ src, title }: { src: string; title: string }) {
       unoptimized={/^https?:/.test(src)}
       alt={`${title} screenshot`}
       fill
-      sizes="(min-width: 768px) 384px, 100vw"
-      className="media-mono object-cover"
+      sizes="(min-width: 768px) 560px, 100vw"
+      className="object-cover"
       onError={() => setFailed(true)}
     />
   );

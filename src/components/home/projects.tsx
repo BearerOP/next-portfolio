@@ -113,7 +113,7 @@ function ProjectCard({ project, index, morphing }: ItemProps) {
   return (
     <article
       style={morphStyle(morphing, "card", index)}
-      className="group/card media-mono-group relative flex flex-col border-b border-line transition-colors duration-ui ease-out hover:bg-fill md:odd:border-r"
+      className="group/card relative flex flex-col border-b border-line transition-colors duration-ui ease-out hover:bg-fill md:odd:border-r"
     >
       <div
         style={morphStyle(morphing, "thumb", index)}
@@ -139,7 +139,7 @@ function ProjectRow({ project, index, morphing }: ItemProps) {
   return (
     <article
       style={morphStyle(morphing, "card", index)}
-      className="group/card media-mono-group relative flex gap-4 border-b border-line p-4 transition-colors duration-ui ease-out hover:bg-fill"
+      className="group/card relative flex gap-4 border-b border-line p-4 transition-colors duration-ui ease-out hover:bg-fill"
     >
       <div
         style={morphStyle(morphing, "thumb", index)}
