@@ -49,7 +49,7 @@ export function RoleTicker({ roles }: { roles: readonly string[] }) {
             ref={(element) => {
               sizers.current[at] = element;
             }}
-            className="absolute left-0 top-0"
+            className="absolute left-0 top-0 font-portfolio"
           >
             {role}
           </span>

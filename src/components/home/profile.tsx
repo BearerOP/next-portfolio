@@ -3,7 +3,7 @@ import { join } from "node:path";
 import Image from "next/image";
 import { WaterfallSound } from "@/components/ambient-sound";
 import { BadgeCheck, FileText, Mail } from "lucide-react";
-import { Annotation, Button, DrawIn, Focus, Label, layerRings, StatusDot, Tooltip } from "@/components/ds";
+import { Annotation, Button, DrawIn, Focus, layerRings, StatusDot, Tooltip } from "@/components/ds";
 import { LinkedinIcon, XIcon } from "@/components/brand-icons";
 import { ActionPeek, FanPeek, ImagePeek, Peek, PeekGroup, ProfilePeek } from "@/components/craft/peek-card";
 import { GithubMark } from "@/components/github-mark";
@@ -39,6 +39,9 @@ const ROLES = [
 ] as const;
 
 const employer = workExperience.find((job) => job.current);
+
+/** A name in the introduction with something behind it (a card on hover, a page on click): underlined, at the sentence's weight. */
+const linkLayer = "mx-0 px-0.5 font-normal text-foreground underline decoration-line-strong underline-offset-4";
 
 /**
  * The pictures a name in the introduction deals out on hover (`FanPeek`). Each is a folder
@@ -117,7 +120,8 @@ export async function Profile() {
   };
 
   return (
-    <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background">
+    // The profile is set in PortfolioSans; only the name keeps Instrument Serif
+    <section id="about" aria-label="Profile" className="cross-rules border border-line-strong bg-background font-portfolio">
       {/* Drawn in on arrival: the sheet's frame and footer stay put, and what is on the sheet is traced, then shown */}
       <DrawIn name="profile" duration={2400}>
       <div className="relative">
@@ -130,6 +134,8 @@ export async function Profile() {
             alt="Pixel-art waterfalls in a forest"
             fill
             priority
+      {/* One selection frame for the role line and the introduction: it stays on the last name pointed at */}
+      <LayerSelect>
             // Animated GIF: the optimizer would flatten it to one frame
             unoptimized
             sizes="(min-width: 768px) 768px, 100vw"
@@ -137,7 +143,7 @@ export async function Profile() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-background from-30% via-background/80 via-60% to-transparent sm:h-56 sm:from-0% sm:via-50%"
           />
         </WaterfallSound>
         <div className="absolute right-4 top-4">
@@ -145,64 +151,71 @@ export async function Profile() {
             Available for hire
           </Button>
         </div>
-        <div className="absolute inset-x-4 bottom-4 flex items-end gap-4">
-          <AvatarToggle />
-          {/* Two lines that each start at the same edge: the name, then "aka" with the handle.
-              The handle stays in one piece, so it never wraps away from its "aka" or its badge */}
-          <h1 className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2">
-            <span className="font-instrument text-4xl italic leading-none tracking-tight md:text-5xl">
-              {personalInfo.fullName}
-            </span>
-            <span className="flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2">
-              <span className="text-sm text-muted-foreground">aka</span>
-              <Focus href={contactInfo.github}>
-                <span className="font-instrument text-3xl italic leading-none tracking-tight text-muted-foreground transition-colors duration-ui ease-out group-hover/focus:text-foreground md:text-4xl">
-                  BearerOP
+          {/* The role, name and place sit on the picture's foot: a deep fade keeps them readable over the bright waterfall.
+              On a phone the links take a line of their own and the lines sit higher, so the fade goes higher too */}
+        {/* One row on the banner's foot: the avatar, the role over the name, and the links at the far end.
+            On a phone the links drop to a line of their own */}
+        <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:flex-nowrap">
+          <Annotation side="right" align="bottom">follow me</Annotation>
+          <div className="flex min-w-0 items-center gap-4 sm:items-end">
+            <AvatarToggle />
+            {/* Role, name and place, one even step apart: each line is set solid, so the gap is the only space between them */}
+            <div className="flex min-w-0 flex-col gap-3">
+              <p className="text-sm leading-none">
+                <RoleTicker roles={ROLES} />
+              </p>
+              {/* The name, then "aka" with the handle; the handle stays in one piece,
+                  so it never wraps away from its "aka" or its badge */}
+              <h1 className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-instrument text-2xl italic leading-none tracking-tight sm:text-3xl">
+                  {personalInfo.firstName}
                 </span>
-              </Focus>
-              <span className="self-end">
-                <Tooltip content="Verified">
-                  <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-highlight text-highlight-foreground" />
-                </Tooltip>
-              </span>
-            </span>
-          </h1>
-        </div>
-      </div>
-
-      {/* One selection frame for the role line and the introduction: it stays on the last name pointed at */}
-      <LayerSelect>
-      {/* Positioned, so the gutter note lines up with the links */}
-      <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-line p-4">
-        <Annotation side="right" align="bottom">follow me</Annotation>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-lg">
-          <span className="text-muted-foreground">I&apos;m a</span>
-          <Layer className="mx-0 px-1" ring={layerRings.role}>
-            <RoleTicker roles={ROLES} />
-          </Layer>
-        </p>
-        <div className="flex items-center gap-2">
-          {/* One card for all five links: it opens on the first and slides to the next */}
-          <PeekGroup cardClassName="peek-sheet">
-            {socials.map(({ name, href, icon: Icon }) => (
-              <Peek key={name} card={cards[name]}>
-                <Button href={href} aria-label={name} icon={<Icon className="size-4" />} />
-              </Peek>
-            ))}
-          </PeekGroup>
+                <span className="flex items-baseline gap-x-2 whitespace-nowrap">
+                  <span className="text-sm text-muted-foreground">aka</span>
+                  <Focus href={contactInfo.github}>
+                    <span className="font-instrument text-xl italic leading-none tracking-tight text-muted-foreground sm:text-2xl transition-colors duration-ui ease-out group-hover/focus:text-foreground">
+                      BearerOP
+                    </span>
+                  </Focus>
+                  <span className="self-end">
+                    <Tooltip content="Verified">
+                      <BadgeCheck role="img" aria-label="Verified" className="size-6 shrink-0 fill-highlight text-highlight-foreground" />
+                    </Tooltip>
+                  </span>
+                </span>
+              </h1>
+              <p className="text-sm leading-none text-muted-foreground">
+                {personalInfo.age} · {personalInfo.location.city}, IN
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* One card for all five links: it opens on the first and slides to the next */}
+            <PeekGroup cardClassName="peek-sheet">
+              {socials.map(({ name, href, icon: Icon }) => (
+                <Peek key={name} card={cards[name]}>
+                  <Button href={href} aria-label={name} icon={<Icon className="size-4" />} />
+                </Peek>
+              ))}
+            </PeekGroup>
+          </div>
         </div>
       </div>
 
       <div className="border-t border-line p-4">
         {/* Each name selects like a layer in a design tool: see LayerSelect */}
-        <p className="text-sm leading-loose">
+        {/* Two tones: the sentence is muted, and what is worth reading first is full strength.
+            The opening line stands alone, a short gap above the rest */}
+        <p className="mb-3 text-sm leading-loose text-muted-foreground">
+          I design and build <span className="text-foreground">websites, apps, and tools</span>.
+        </p>
+        <p className="text-sm leading-loose text-muted-foreground">
           {/* One card for the three names: it opens on the first and swings over to the next */}
           <PeekGroup cardClassName="peek-sheet">
-            I design and build products end to end, from the database to the last hover state.
             {employer && (
               <>
                 {" "}
-                Currently at
+                Currently at{" "}
                 <Peek
                   card={
                     <ImagePeek
@@ -212,23 +225,23 @@ export async function Profile() {
                     />
                   }
                 >
-                  <Layer href={employer.websiteUrl} logo="/images/logos/elara-sticker.png" resting ring={layerRings.employer}>
+                  <Layer className={linkLayer} href={employer.websiteUrl} logo="/images/logos/elara-sticker.png" resting ring={layerRings.employer}>
                     Elara AI
                   </Layer>
-                </Peek>
-                building an AI fashion stylist.
+                </Peek>{" "}
+                building an <span className="text-foreground">AI fashion stylist</span>.
               </>
             )}{" "}
-            Away from the screen,
+            Away from the screen,{" "}
             <Peek card={fans.sports.length > 0 && <FanPeek images={fans.sports} shape="sticker" size={108} />}>
-              <Layer ring={layerRings.sports}>sports</Layer>
-            </Peek>
-            and
+              <Layer className={linkLayer} ring={layerRings.sports}>sports</Layer>
+            </Peek>{" "}
+            and{" "}
             <Peek card={fans.photography.length > 0 && <FanPeek images={fans.photography} caption={`Click to view all ${photographs.length}`} />}>
-              <Layer href="/photography" ring={layerRings.photography}>
+              <Layer className={linkLayer} href="/photography" ring={layerRings.photography}>
                 photography
               </Layer>
-            </Peek>
+            </Peek>{" "}
             keep me busy.
           </PeekGroup>
         </p>
@@ -242,12 +255,6 @@ export async function Profile() {
       </LayerSelect>
 
       </DrawIn>
-
-      <footer className="flex items-center justify-end gap-4 border-t border-line px-4 py-2">
-        <Label>
-          {personalInfo.age} · {personalInfo.location.city}, IN
-        </Label>
-      </footer>
     </section>
   );
 }
