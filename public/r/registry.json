@@ -4,6 +4,19 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "graph-light",
+      "type": "registry:component",
+      "title": "Graph Light",
+      "description": "A line chart lit from inside. As it draws in, a light runs along the lines with a bright front and a fading trail; afterwards a pool of light follows the point you read, all through a dot screen. The Insights chart on the home page is drawn with it",
+      "files": [
+        {
+          "path": "src/components/craft/graph-light.tsx",
+          "type": "registry:component",
+          "target": "components/craft/graph-light.tsx"
+        }
+      ]
+    },
+    {
       "name": "folder",
       "type": "registry:component",
       "title": "Folder",

@@ -15,6 +15,10 @@ export const DitherFooterPreview = dynamic(
   () => import("./dither-footer-preview").then((module) => module.DitherFooterPreview),
   { ssr: false, loading }
 );
+export const GraphLightPreview = dynamic(
+  () => import("./graph-light-preview").then((module) => module.GraphLightPreview),
+  { ssr: false, loading }
+);
 export const UsageMeterPreview = dynamic(
   () => import("./usage-meter-preview").then((module) => module.UsageMeterPreview),
   { ssr: false, loading }
@@ -55,6 +59,7 @@ export interface CraftFigure {
 
 /** What stands for each craft wherever several are listed (the home page, the /craft index), by catalog id. */
 export const craftFigures: Record<string, CraftFigure> = {
+  "graph-light": { preview: GraphLightPreview },
   folder: { preview: FolderPreview },
   "memory-board": { preview: MemoryBoardPreview },
   "agent-trail": { preview: AgentTrailPreview },

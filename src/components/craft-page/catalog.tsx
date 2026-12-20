@@ -11,6 +11,7 @@ import { PeekCardDemo } from "./peek-card-demo";
 import { AgentTrailDemo } from "./agent-trail-demo";
 import { FeatureCardsDemo } from "./feature-cards-demo";
 import { FolderDemo } from "./folder-demo";
+import { GraphLightDemo } from "./graph-light-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
@@ -53,6 +54,54 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "graph-light",
+    name: "Graph Light",
+    category: "Data",
+    sourceFile: "graph-light.tsx",
+    isNew: true,
+    description:
+      "A line chart lit from inside. As it draws in, a light runs along the lines with a bright front and a fading trail; afterwards a pool of light follows the point you read, all through a dot screen. The Insights chart on the home page is drawn with it",
+    demo: <GraphLightDemo />,
+    stage: "fill",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file: the chart in SVG, the light in WebGL, and its styles. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.graphLightUsage, source: snippets.graphLightSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Light from inside", description: "One WebGL canvas over the SVG chart. It is fed a mask of the chart, the lines' cores, a blurred glow round them and the fill under them, and lights only that, so the light never spills into empty space" },
+      { title: "A reveal with a front", description: "The lines draw in behind a front that wavers as it passes, with a trail that cools behind it and settles once the chart is in. It plays when the chart comes into view, and again whenever the data changes" },
+      { title: "A pool under the pointer", description: "Reading a point glides a pool of light to it, which fades when the pointer leaves" },
+      { title: "Halftone", description: "Pass a cell size and the light falls through a dot screen, the dots growing with its strength; 0 gives smooth light" },
+      { title: "Any series, any colours", description: "Several series, each with its own colour or dashed. The light takes a palette of four colours, named or your own; CSS variables work, so it can follow your theme" },
+      { title: "Right on light and dark", description: "On a dark page the light is added to what is under it, with a white-hot core; on a light one it is laid over it, so it still shows" },
+      { title: "Bring your own readout", description: "The card and the date pill are optional, and onActive reports the point being read, which is how the home page keeps its own readout" },
+      { title: "Accessible", description: "The chart is a picture to a screen reader, with the figures as a table beside it. Reduced motion drops the light and shows the lines at once" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["labels", "string[]", "-", "One per point, shown in the readout and the pill"],
+        ["series", "{ name, values, stroke?, dashed? }[]", "-", "The lines. stroke is any CSS colour, or \"palette\" for the palette run along the line"],
+        ["height", "number", "260", "Height in pixels; the width follows the container"],
+        ["palette", '"ember" | "siri" | "aurora" | [4 colours]', "ember", "The light's colours"],
+        ["halftone", "number", "0", "Dot screen cell size in pixels; 0 is smooth"],
+        ["intensity", "number", "1", "How strong the light is"],
+        ["wash", "number", "0.5", "How much of the fill under the lines is lit, 0 to 1"],
+        ["band, trail", "number", "28, 160", "Width of the front and length of its trail, in pixels"],
+        ["hoverRadius", "number", "90", "Size of the pool under the pointer, in pixels"],
+        ["duration, linger", "number", "1800, 900", "How long the reveal takes, and the trail after it, in ms"],
+        ["readout, pill, table", "boolean", "true", "The card over the point, the date pill under it, and the screen reader table"],
+        ["onActive", "(index: number | null) => void", "-", "The point being read, or null when the pointer leaves"],
+        ["format", "(value: number) => string", "toLocaleString", "Formats the figures in the readout and the table"],
+        ["replay", "number", "0", "Change it to play the reveal again"],
+      ],
+    },
+  },
   {
     id: "folder",
     name: "Folder",

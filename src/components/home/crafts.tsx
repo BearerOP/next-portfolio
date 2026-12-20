@@ -11,6 +11,7 @@ import {
   DitherFooterPreview,
   FeatureCardsPreview,
   FolderPreview,
+  GraphLightPreview,
   MemoryBoardPreview,
   SoftIconsPreview,
   TactileButtonPreview,
@@ -36,6 +37,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Graph Light",
+    description: "a line chart lit from inside: a light runs along it as it draws in, then pools under the point you read, through a dot screen.",
+    preview: <GraphLightPreview />,
+    componentId: "graph-light",
+    date: "2026-12-20",
+    isNew: true,
+  },
   {
     title: "Folder",
     description: "a folder with its pictures tucked inside: point at it and the front tips forward, press it and they spread into a hand.",

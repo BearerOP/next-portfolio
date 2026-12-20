@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Folder, FOLDER_TINTS } from "@/components/craft/folder";
+import { GraphLight } from "@/components/craft/graph-light";
 import { Peek, PeekGroup } from "@/components/craft/peek-card";
 import { SOFT_ICONS, SoftIconToggle, type SoftIconName } from "@/components/craft/soft-icons";
 import { TactileButton } from "@/components/craft/tactile-button";
@@ -10,6 +11,7 @@ import { Button, Label } from "@/components/ds";
 import { useToast } from "@/hooks/use-toast-notification";
 import { AgentTrailFigure } from "./agent-trail-demo";
 import { folders } from "./folder-demo";
+import { graphLightSample } from "./graph-light-demo";
 import { usePeekProfiles } from "./peek-card-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 
@@ -147,4 +149,24 @@ export function DiaFooterTile() {
 /** The trail card alone, without the figure's hatched margin; the tile scales it to fit. */
 export function AgentTrailTile() {
   return <AgentTrailFigure />;
+}
+
+/** The chart filling its tile below the name, as tall as the tile allows; it draws in when it comes into view. */
+export function GraphLightTile() {
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const watch = new ResizeObserver(() => setHeight(element.clientHeight));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div className="flex size-full flex-col bg-background px-4 pb-2 pt-14 font-sans sm:px-6">
+      <div ref={box} className="min-h-0 flex-1">
+        {height > 0 && <GraphLight {...graphLightSample} halftone={4} wash={0.6} height={height} />}
+      </div>
+    </div>
+  );
 }

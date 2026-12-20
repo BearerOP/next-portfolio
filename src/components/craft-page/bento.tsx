@@ -20,6 +20,7 @@ const blank = () => <div className="size-full bg-hatch" />;
 const tile = <Name extends string>(name: Name) =>
   dynamic(() => import("./bento-tiles").then((m) => m[name as keyof typeof m] as ComponentType), { ssr: false, loading: blank });
 const FolderTile = tile("FolderTile");
+const GraphLightTile = tile("GraphLightTile");
 const SoftIconsTile = tile("SoftIconsTile");
 const TactileTile = tile("TactileTile");
 const PeekTile = tile("PeekTile");
@@ -142,6 +143,7 @@ export interface BentoTile {
  * bento-tiles.tsx rather than scaled down.
  */
 export const bentoTiles: Record<string, BentoTile> = {
+  "graph-light": { size: "3x2", live: GraphLightTile },
   "memory-board": { size: "2x2", live: MemoryBoardPreview, fit: { width: 760 } },
   "agent-trail": { size: "1x1", live: AgentTrailTile, fit: { width: 330 } },
   folder: { size: "1x1", live: FolderTile },
