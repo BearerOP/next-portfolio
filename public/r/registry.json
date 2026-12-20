@@ -1,0 +1,315 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bearer",
+  "homepage": "https://www.bearerop.in/craft",
+  "items": [
+    {
+      "name": "folder",
+      "type": "registry:component",
+      "title": "Folder",
+      "description": "A folder with a cover of frosted glass, standing a little open. The pictures inside show sharp over its edge and blurred through it; point at it and the cover tips further as they lift; press it and it opens, spreading them",
+      "files": [
+        {
+          "path": "src/components/craft/folder.tsx",
+          "type": "registry:component",
+          "target": "components/craft/folder.tsx"
+        }
+      ]
+    },
+    {
+      "name": "memory-board",
+      "type": "registry:component",
+      "title": "Memory Board",
+      "description": "Photographs scattered at a slight tilt round a box and tied to one another with elastic pink string. Press one, or drag it onto the box, and it flies there and starts to play a song of its own",
+      "files": [
+        {
+          "path": "src/components/craft/memory-board.tsx",
+          "type": "registry:component",
+          "target": "components/craft/memory-board.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agent-trail",
+      "type": "registry:component",
+      "title": "Agent Trail",
+      "description": "The steps an agent works through, as one quiet trail: done steps with their time, the current one branching into what it is doing right now, and an approval waiting with a dashed ring until it is pressed",
+      "files": [
+        {
+          "path": "src/components/craft/agent-trail.tsx",
+          "type": "registry:component",
+          "target": "components/craft/agent-trail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "feature-cards",
+      "type": "registry:component",
+      "title": "Feature Cards",
+      "description": "Eight scenes for a features grid or a home page, each a leaning close-up of a product at work: agents on a task, a prompt box, a voice note, a plan being worked down, a permission prompt, a diff, a list of apps and a wall of agents. Panels run off the stage and fade at its edges, a dimmed neighbour sits behind the one in focus, and a design tool's selection can go over the first two, row by row",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/feature-cards.tsx",
+          "type": "registry:component",
+          "target": "components/craft/feature-cards.tsx"
+        },
+        {
+          "path": "public/images/marks/claude.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/claude.svg"
+        },
+        {
+          "path": "public/images/marks/figma.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/figma.svg"
+        },
+        {
+          "path": "public/images/marks/github-dark.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/github-dark.svg"
+        },
+        {
+          "path": "public/images/marks/github.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/github.svg"
+        },
+        {
+          "path": "public/images/marks/gmail.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/gmail.svg"
+        },
+        {
+          "path": "public/images/marks/google-drive.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/google-drive.svg"
+        },
+        {
+          "path": "public/images/marks/linear-dark.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/linear-dark.svg"
+        },
+        {
+          "path": "public/images/marks/linear.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/linear.svg"
+        },
+        {
+          "path": "public/images/marks/notion.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/notion.svg"
+        },
+        {
+          "path": "public/images/marks/slack.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/slack.svg"
+        },
+        {
+          "path": "public/images/marks/stripe.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/stripe.svg"
+        },
+        {
+          "path": "public/images/marks/vercel-dark.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/vercel-dark.svg"
+        },
+        {
+          "path": "public/images/marks/vercel.svg",
+          "type": "registry:file",
+          "target": "public/images/marks/vercel.svg"
+        }
+      ]
+    },
+    {
+      "name": "soft-icons",
+      "type": "registry:component",
+      "title": "Soft Icons",
+      "description": "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them",
+      "files": [
+        {
+          "path": "src/components/craft/soft-icons.tsx",
+          "type": "registry:component",
+          "target": "components/craft/soft-icons.tsx"
+        }
+      ]
+    },
+    {
+      "name": "blossom-footer",
+      "type": "registry:component",
+      "title": "Blossom Footer",
+      "description": "A footer under cherry trees in pixel art. The wind comes in gusts: the canopies sway, petals come loose and ride it across, and settle on the grass. Move the pointer through it to push the air. Nothing is a picture: every tree is shaded pixel by pixel from a seed, so the studio below can make new ones",
+      "files": [
+        {
+          "path": "src/components/craft/blossom-footer.tsx",
+          "type": "registry:component",
+          "target": "components/craft/blossom-footer.tsx"
+        },
+        {
+          "path": "src/components/craft/blossom-footer-engine.ts",
+          "type": "registry:component",
+          "target": "components/craft/blossom-footer-engine.ts"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:component",
+      "title": "Usage Meter",
+      "description": "How a fixed space is used, as a bar of live dither: every item is a segment of pixels in its own colour, dense at the foot and thinning upwards. Rescan drains the bar, sweeps it and fills it again; clearing an item dissolves its pixels and the rest close up. Try Rescan, then select Caches and clear them",
+      "files": [
+        {
+          "path": "src/components/craft/usage-meter.tsx",
+          "type": "registry:component",
+          "target": "components/craft/usage-meter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "peek-card",
+      "type": "registry:component",
+      "title": "Peek Card",
+      "description": "Links that preview where they lead. Every link in a group shares one card: it grows out of the first one you point at, then slides to the next and changes height to fit, instead of closing and opening again. The social links at the top of the home page use it",
+      "files": [
+        {
+          "path": "src/components/craft/peek-card.tsx",
+          "type": "registry:component",
+          "target": "components/craft/peek-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dither-footer",
+      "type": "registry:component",
+      "title": "Dither Footer",
+      "description": "A footer painted in ordered-dither pixels: a landscape whose clouds drift, trees sway and river runs, a sun and moon that rise and set as you drag the day along its path, a patch of daylight under the pointer and butterflies that gather around it. The studio below sets every part of it, on the bundled picture or one of your own",
+      "files": [
+        {
+          "path": "src/components/craft/dither-footer.tsx",
+          "type": "registry:component",
+          "target": "components/craft/dither-footer.tsx"
+        },
+        {
+          "path": "src/components/craft/dither-footer-engine.ts",
+          "type": "registry:component",
+          "target": "components/craft/dither-footer-engine.ts"
+        }
+      ]
+    },
+    {
+      "name": "tactile-button",
+      "type": "registry:component",
+      "title": "Tactile Button",
+      "description": "A raised button whose surface gives when you press it while the label stays sharp and still, with a bars loader and a drawn check for loading and success. Black on a light page, white on a dark one",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/tactile-button.tsx",
+          "type": "registry:component",
+          "target": "components/craft/tactile-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "comet-text",
+      "type": "registry:component",
+      "title": "Comet Text",
+      "description": "Streaming text with a comet at its edge: a full block leads, and a trail of thinner and thinner bars resolves into the letters behind it",
+      "files": [
+        {
+          "path": "src/components/craft/comet-text.tsx",
+          "type": "registry:component",
+          "target": "components/craft/comet-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dia-footer",
+      "type": "registry:component",
+      "title": "Dia Footer",
+      "description": "A Dia-style rubber-band footer: pull past the end of the page and it lifts on a spring while columns of blurred colour stretch up from the floor, then wobble back",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/stretchy-footer.tsx",
+          "type": "registry:component",
+          "target": "components/craft/stretchy-footer.tsx"
+        },
+        {
+          "path": "src/components/craft/stretchy-footer-vanilla.ts",
+          "type": "registry:component",
+          "target": "components/craft/stretchy-footer-vanilla.ts"
+        }
+      ]
+    },
+    {
+      "name": "dia-text",
+      "type": "registry:component",
+      "title": "Dia Text",
+      "description": "Text written in by a band of colour sweeping across it, then left in its base colour. A web port of the Dia-style text reveal, with no dependencies",
+      "files": [
+        {
+          "path": "src/components/craft/dia-text.tsx",
+          "type": "registry:component",
+          "target": "components/craft/dia-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toast-notification",
+      "type": "registry:component",
+      "title": "Toast Notification",
+      "description": "Toast notification system with multiple toasts, stacking animations, and hover effects using Motion for React",
+      "files": [
+        {
+          "path": "src/components/craft/toast-notification.tsx",
+          "type": "registry:component",
+          "target": "components/craft/toast-notification.tsx"
+        }
+      ]
+    },
+    {
+      "name": "family-style-modal",
+      "type": "registry:component",
+      "title": "Family Style Modal",
+      "description": "Multi-step modal component with smooth animations and stateful workflow using Framer Motion",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/family-style-modal.tsx",
+          "type": "registry:component",
+          "target": "components/craft/family-style-modal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "origin-aware-cards",
+      "type": "registry:component",
+      "title": "Origin Aware Cards",
+      "description": "Interactive card component with origin-aware animations using Framer Motion",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/origin-aware-cards.tsx",
+          "type": "registry:component",
+          "target": "components/craft/origin-aware-cards.tsx"
+        }
+      ]
+    }
+  ]
+}

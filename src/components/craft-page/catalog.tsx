@@ -27,6 +27,8 @@ export interface CraftStep {
   code?: string;
   /** Usage and full source, shown as two tabs. */
   listings?: { usage: string; source: string };
+  /** A step the shadcn CLI cannot do (a binary file, global CSS), shown under the install command too. */
+  withCommand?: true;
 }
 
 export interface CraftEntry {
@@ -452,6 +454,7 @@ export const catalog: readonly CraftEntry[] = [
     steps: [
       {
         title: "Download the picture and the butterfly.",
+        withCommand: true,
         body: "Two files into public/. Skip this for a picture of your own: pass it as image and set landscape to false.",
         code: snippets.ditherFooterInstall,
       },
@@ -589,6 +592,7 @@ export const catalog: readonly CraftEntry[] = [
       },
       {
         title: "Add the success check to your global stylesheet.",
+        withCommand: true,
         body: "The drawn check is the success-check transition from transitions.dev, tuned down to suit an icon inside a button. Without it the check simply appears.",
         code: snippets.tactileButtonCss,
       },

@@ -1,4 +1,5 @@
 import type { CraftEntry } from "./catalog";
+import { inRegistry, installCommand } from "./registry";
 
 const fence = (code: string, language: string) => `\`\`\`${language}\n${code.trimEnd()}\n\`\`\``;
 
@@ -11,6 +12,9 @@ export function craftMarkdown(entry: CraftEntry, pageUrl: string): string {
   const parts: string[] = [`# ${entry.name}`, entry.description.replace(/\.?$/, "."), `Live demo: ${pageUrl}`];
 
   parts.push("## Install");
+  if (inRegistry(entry.id)) {
+    parts.push("With the shadcn CLI (pnpm dlx, yarn dlx or bunx work the same way):", fence(installCommand(entry.id, "npm"), "bash"), "Or by hand:");
+  }
   entry.steps.forEach((step, index) => {
     parts.push(`### ${index + 1}. ${step.title}`);
     if (step.body) parts.push(step.body);

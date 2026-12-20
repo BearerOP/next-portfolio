@@ -13,7 +13,8 @@
     "lint:ds": "node scripts/ds-lint.mjs --self-test && node scripts/ds-lint.mjs",
     "typecheck": "tsc --noEmit",
     "check": "pnpm lint && pnpm lint:ds && pnpm typecheck",
-    "photos": "node scripts/photos.mjs"
+    "photos": "node scripts/photos.mjs",
+    "registry": "node scripts/registry.mjs && pnpm dlx shadcn@4.24.1 build"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
