@@ -16,7 +16,7 @@ const small = (file: string): FolderFile[] => {
 type Tint = keyof typeof FOLDER_TINTS;
 
 // Photographs from /photography, sorted the way a desktop sorts them
-const folders: { name: string; tint: Tint; files: FolderFile[]; count?: number }[] = [
+export const folders: { name: string; tint: Tint; files: FolderFile[]; count?: number }[] = [
   { name: "Outdoors", tint: "blue", files: ["img-2596", "img-4929", "img-0686", "img-7301"].flatMap(small), count: 24 },
   { name: "City", tint: "sand", files: ["img-6855", "img-6327", "img-7141"].flatMap(small), count: 12 },
   { name: "Evenings", tint: "rose", files: ["img-3445", "img-8177", "img-5550"].flatMap(small) },

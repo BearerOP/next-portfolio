@@ -1,58 +1,21 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { XIcon } from "@/components/brand-icons";
 import { Annotation, Button, Label, Panel } from "@/components/ds";
 import { CraftVideo } from "./craft-video";
-
-// The Stageshow kit is only needed for this one figure, so it loads apart from the page
-const TactileButtonPreview = dynamic(
-  () => import("@/components/craft-page/tactile-button-preview").then((module) => module.TactileButtonPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-// The canvas engine and its picture load apart from the page, like the Stageshow kit above
-const DitherFooterPreview = dynamic(
-  () => import("@/components/craft-page/dither-footer-preview").then((module) => module.DitherFooterPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const UsageMeterPreview = dynamic(
-  () => import("@/components/craft-page/usage-meter-preview").then((module) => module.UsageMeterPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const BlossomFooterPreview = dynamic(
-  () => import("@/components/craft-page/blossom-footer-preview").then((module) => module.BlossomFooterPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const FolderPreview = dynamic(
-  () => import("@/components/craft-page/folder-preview").then((module) => module.FolderPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const MemoryBoardPreview = dynamic(
-  () => import("@/components/craft-page/memory-board-preview").then((module) => module.MemoryBoardPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const AgentTrailPreview = dynamic(
-  () => import("@/components/craft-page/agent-trail-preview").then((module) => module.AgentTrailPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const FeatureCardsPreview = dynamic(
-  () => import("@/components/craft-page/feature-cards-preview").then((module) => module.FeatureCardsPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
-
-const SoftIconsPreview = dynamic(
-  () => import("@/components/craft-page/soft-icons-preview").then((module) => module.SoftIconsPreview),
-  { ssr: false, loading: () => <div className="aspect-video w-full bg-hatch" /> }
-);
+import {
+  AgentTrailPreview,
+  BlossomFooterPreview,
+  DitherFooterPreview,
+  FeatureCardsPreview,
+  FolderPreview,
+  MemoryBoardPreview,
+  SoftIconsPreview,
+  TactileButtonPreview,
+  UsageMeterPreview,
+} from "@/components/craft-page/figures";
 
 interface Demo {
   title: string;

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { STRETCHY_FOOTER_PLAY, StretchyFooter } from "@/components/craft/stretchy-footer";
 import { OCEAN } from "@/components/craft/stretchy-footer-palettes";
 import { Button } from "@/components/ds";
+import { cn } from "@/lib/utils";
 
 const DEMO_ID = "stretchy-footer-craft";
 const HOLD_MS = 900;
@@ -15,7 +16,7 @@ const SETTLE_MS = 900;
  * The stretchy footer in a card with its own scroller: scroll past the end
  * of the card, or press the button to play the stretch in place.
  */
-export function StretchyFooterDemo() {
+export function StretchyFooterDemo({ className = "h-96" }: { className?: string } = {}) {
   const frame = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -32,7 +33,7 @@ export function StretchyFooterDemo() {
   };
 
   return (
-    <div ref={frame} data-stretchy-demo className="h-96 w-full">
+    <div ref={frame} data-stretchy-demo className={cn("w-full", className)}>
       <StretchyFooter
         demoId={DEMO_ID}
         colors={OCEAN}

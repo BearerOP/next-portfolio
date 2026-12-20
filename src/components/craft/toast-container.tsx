@@ -23,7 +23,7 @@ export function ToastContainer({ toasts, onClose, maxVisible = 3 }: ToastContain
 
     return (
         <div
-            className="pointer-events-none fixed bottom-4 sm:bottom-6 left-1/2 z-[60] -translate-x-1/2 w max-w-[calc(100%-2rem)] px-4 sm:px-0"
+            className="pointer-events-none fixed bottom-4 sm:bottom-6 left-1/2 z-[60] -translate-x-1/2 w-full max-w-md px-4 sm:px-0"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >

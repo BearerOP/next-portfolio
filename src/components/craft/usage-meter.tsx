@@ -402,6 +402,9 @@ export function UsageMeter({
 
     const resizer = new ResizeObserver(resize)
     resizer.observe(element)
+    // A theme switch on the page changes the colours the canvas paints with
+    const theme = new MutationObserver(resize)
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] })
     const viewer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (!visible) return
@@ -426,6 +429,7 @@ export function UsageMeter({
       alive.current = false
       cancelAnimationFrame(raf)
       resizer.disconnect()
+      theme.disconnect()
       viewer.disconnect()
       document.removeEventListener("visibilitychange", run)
       motion.removeEventListener("change", onMotion)

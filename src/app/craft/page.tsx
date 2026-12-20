@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { CraftPage } from "@/components/craft-page/craft-page";
+import { CraftIndex } from "@/components/craft-page/craft-index";
 import { PageFrame } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
-import { CraftProvider } from "@/contexts/craft-context";
 
 export const metadata: Metadata = {
   // Its own preview picture (opengraph-image.tsx beside this file), on X as well
@@ -13,15 +12,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/craft" },
 };
 
-// A server component, so the navbar can read the blog index; the provider and page below are the client parts
+// A server component, so the navbar can read the blog index; the index below is the client part
 export default function Craft() {
   return (
-    <CraftProvider>
+    <>
       <Navbar />
-      <PageFrame>
-        <CraftPage />
+      <PageFrame width="wide" petals="few">
+        <CraftIndex />
         <SiteFooter />
       </PageFrame>
-    </CraftProvider>
+    </>
   );
 }

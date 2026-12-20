@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { catalog } from "@/components/craft-page/catalog";
 import { CraftPage } from "@/components/craft-page/craft-page";
-import { Breadcrumbs, PageFrame } from "@/components/ds";
+import { PageFrame } from "@/components/ds";
 import { SiteFooter } from "@/components/home/site-footer";
 import { Navbar } from "@/components/navbar";
 import { CraftProvider } from "@/contexts/craft-context";
@@ -36,12 +36,7 @@ export default function Craft({ params }: Props) {
   return (
     <CraftProvider initial={params.id}>
       <Navbar />
-      <PageFrame>
-        <div className="mb-3">
-          <Breadcrumbs
-            items={[{ label: "Home", href: "/" }, { label: "Craft", href: "/craft" }, { label: entry.name }]}
-          />
-        </div>
+      <PageFrame petals="few">
         <CraftPage />
         <SiteFooter />
       </PageFrame>

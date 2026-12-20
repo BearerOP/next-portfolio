@@ -63,7 +63,13 @@ const config: Config = {
   			press: '0.97'
   		},
   		gridTemplateColumns: {
-  			frame: 'minmax(0, 1fr) minmax(0, 48rem) minmax(0, 1fr)'
+  			frame: 'minmax(0, 1fr) minmax(0, 48rem) minmax(0, 1fr)',
+  			// The /craft index: a column wide enough for a bento of three
+  			'frame-wide': 'minmax(0, 1fr) minmax(0, 72rem) minmax(0, 1fr)',
+  		},
+  		// One row of the craft bento; tiles span one or two
+  		gridAutoRows: {
+  			bento: '14rem'
   		},
   		// `ease-out` / `ease-in-out` resolve to the strong curves, so every
   		// transition in the app shares one easing vocabulary

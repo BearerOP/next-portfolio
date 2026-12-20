@@ -2,8 +2,15 @@
 
 import { STORAGE_SAMPLE, UsageMeter, type UsageItem } from "@/components/craft/usage-meter";
 
-/** Square, like everything else drawn on the sheet. */
-export const meterStyle = { "--um-radius": "0px" } as const;
+/** Square, like everything else drawn on the sheet, and in the site's colours, so it follows light and dark. */
+export const meterStyle = {
+  "--um-radius": "0px",
+  "--um-surface": "hsl(var(--background))",
+  "--um-ink": "hsl(var(--foreground))",
+  "--um-muted": "hsl(var(--muted-foreground))",
+  "--um-edge": "var(--line)",
+  "--um-dot": "var(--line-strong)",
+} as const;
 
 /** A fresh reading: every figure a little off the sample, as a real disk would be. */
 export const measure = () =>
