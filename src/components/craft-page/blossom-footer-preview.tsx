@@ -29,7 +29,7 @@ export function BlossomFooterPreview() {
       {narrow ? (
         <BlossomFooter {...BLOSSOM_DEFAULTS} layout="grove" trees={1} positions={[0.5]} style={short} />
       ) : (
-        <BlossomFooter {...BLOSSOM_DEFAULTS} positions={undefined} />
+        <BlossomFooter {...BLOSSOM_DEFAULTS} positions={BLOSSOM_DEFAULTS.positions ?? undefined} />
       )}
     </div>
   );
