@@ -516,6 +516,11 @@ html.projects-morph::view-transition-new(.project-thumb) {
   mask-image: linear-gradient(to bottom, black calc(100% - 4rem), transparent);
 }
 
+/* A scrolling list cut at both ends (the craft index ruler): rows fade in and out instead of being sliced */
+.fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
+}
+
 /*
  * Marquee (the Testimonials panel): a row of cards passing slowly from right
  * to left, fading at both edges. The track holds the cards twice and moves by

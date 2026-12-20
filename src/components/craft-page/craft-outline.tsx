@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Label } from "@/components/ds";
-import { cn } from "@/lib/utils";
+import { RulerNav } from "./ruler-nav";
 
 interface Section {
   name: string;
@@ -11,8 +10,6 @@ interface Section {
 
 /** How far below the top of the screen a section counts as reached: under the navbar, with air. */
 const REACHED = 120;
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 /**
  * The craft's panels and the one being read. Read from the page as it is
@@ -86,68 +83,28 @@ function usePageSections() {
 /**
  * "On this page": the craft index on the left, mirrored on the right edge of
  * the screen. Every panel of the open craft is a tick, and the long tick is
- * the one being read; a click scrolls to it.
+ * the one being read, folded or not; a click scrolls to it. Folded to its
+ * ticks until hovered or focused (see `RulerNav`).
  *
- * The same floating shell as the index and the command menu. Shown from
- * `xl` up, where the gutter is wide enough; below that the page is short
- * enough to scroll, and the panel headings say where you are.
+ * Shown from `xl` up, where the gutter is wide enough; below that the page is
+ * short enough to scroll, and the panel headings say where you are.
  */
 export function CraftOutline() {
   const { sections, active, jump } = usePageSections();
   if (sections.length < 2) return null;
 
   return (
-    <nav aria-label="On this page" className="fixed right-4 top-1/2 z-30 hidden w-56 -translate-y-1/2 xl:block">
-      <div className="rounded-2xl border border-line-strong bg-fill-solid p-1">
-        <div className="flex h-8 items-center gap-2 px-3">
-          <Label>{pad(sections.length)}</Label>
-          <Label tone="default" className="flex-1 text-right">
-            On this page
-          </Label>
-        </div>
-        <ul className="mt-1 rounded-xl border border-line bg-background py-2">
-          {sections.map((section, index) => {
-            const current = index === active;
-            return (
-              <li key={section.name}>
-                {/* ds-lint-disable-next-line raw-html -- a ruler row: the tick and the name are one target, which Button's ruled rectangle cannot draw */}
-                <button
-                  type="button"
-                  onClick={() => jump(section)}
-                  aria-current={current ? "location" : undefined}
-                  data-hover-sound=""
-                  className={cn(
-                    "group/tick relative flex h-9 w-full flex-row-reverse items-center px-3 text-right font-sans text-sm transition-colors duration-panel ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-                    current ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {/* Minor ticks above and below, so the ruler keeps an even pitch from row to row */}
-                  <span aria-hidden="true" className="absolute right-3 top-1.5 h-px w-5 bg-line-strong" />
-                  <span aria-hidden="true" className="absolute bottom-1.5 right-3 h-px w-5 bg-line-strong" />
-                  {/* The tick grows and the name slides by transform only, so nothing reflows */}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "h-px w-10 shrink-0 origin-right transition-[transform,background-color] duration-panel ease-out motion-reduce:transition-none",
-                      current
-                        ? "scale-x-100 bg-foreground"
-                        : "scale-x-50 bg-line-strong group-hover/tick:scale-x-75 group-hover/tick:bg-muted-foreground"
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "mr-3 truncate transition-transform duration-panel ease-out motion-reduce:transition-none",
-                      current ? "translate-x-0" : "translate-x-5 group-hover/tick:translate-x-2.5"
-                    )}
-                  >
-                    {section.name}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
+    <RulerNav
+      side="right"
+      label="On this page"
+      title="On this page"
+      currentAs="location"
+      items={sections.map((section, index) => ({
+        key: section.name,
+        name: section.name,
+        current: index === active,
+        onSelect: () => jump(section),
+      }))}
+    />
   );
 }
