@@ -18,7 +18,7 @@ export { SkeletonReveal, type SkeletonRevealProps } from "./skeleton-reveal";
 export { Slider, type SliderProps } from "./slider";
 export { StatusDot, type StatusDotProps } from "./status-dot";
 export { TabPanel, Tabs, type TabItem, type TabsProps } from "./tabs";
-export { useDirection, useSlidingMarker } from "./slide";
+export { SlidingMarker, useDirection, useMarkerGroup } from "./slide";
 export { Tag, type TagProps } from "./tag";
 export { TextLink, type TextLinkProps } from "./text-link";
 export { Tooltip, type TooltipProps } from "./tooltip";

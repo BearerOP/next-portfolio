@@ -102,7 +102,7 @@ Import everything from `@/components/ds`. Components take typed props and, excep
 | `Tabs` | Switching between views of the same thing. `cells` for an index grid, `line` for compact tabs above content. On `line` one underline slides from the old tab to the new one; put each view in a `TabPanel` with `useDirection`, so it fades in 8px from the side of the tab picked (`keepMounted` for one that must keep its state) | Navigating to another page (use `Button href`) |
 | `Slider` | A continuous value: zoom, quality, a position in a track. `glideMs` when a clock drives it | A short fixed set of choices (use `Segmented`). Never a raw `<input type="range">` |
 | `Select` | Choosing one value from a list too long for `Segmented`, or in a row with no room for every option (the Blossom Footer's toolbar). Ruled like Segmented; its list is rounded, opens on the current value with a tick, and grows out of the trigger | Actions and links (`Menu`); two to five options with room to show them (`Segmented`) |
-| `Segmented` | Choosing one value of a setting from a short fixed set (parts: 2 / 3 / 4). One fill slides from the option left to the one picked | Switching views (use `Tabs`); actions (use `Button`) |
+| `Segmented` | Choosing one value of a setting from a short fixed set (parts: 2 / 3 / 4). One fill slides from the option left to the one picked. Like the Tabs underline, it is a `SlidingMarker` inside the picked item, sized by CSS: never place a marker from measured offsets | Switching views (use `Tabs`); actions (use `Button`) |
 | `CodeBlock` | Anything the reader is meant to copy: commands, usage, source. `collapsible` for long listings | Inline code in a sentence |
 | `DataTable` | A reference table (props, specs) | Layout |
 

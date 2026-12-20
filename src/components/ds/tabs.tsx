@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Label } from "./label";
-import { useSlidingMarker, type Direction } from "./slide";
+import { SlidingMarker, useMarkerGroup, type Direction } from "./slide";
 
 export interface TabItem<Id extends string> {
   id: Id;
@@ -36,12 +36,11 @@ export function Tabs<Id extends string>({
   variant = "line",
   ...rest
 }: TabsProps<Id>) {
-  const marker = useSlidingMarker(value);
+  const group = useMarkerGroup();
   const line = variant === "line";
 
   return (
     <div
-      ref={marker.row}
       role="tablist"
       aria-label={rest["aria-label"]}
       className={cn(line ? "relative flex border-b border-line" : "grid grid-cols-2 md:grid-cols-4")}
@@ -52,7 +51,6 @@ export function Tabs<Id extends string>({
           // ds-lint-disable-next-line raw-html -- Tabs owns its own tab buttons; Button is a fixed-height control
           <button
             key={item.id}
-            ref={marker.register(item.id)}
             type="button"
             role="tab"
             aria-selected={selected}
@@ -61,14 +59,18 @@ export function Tabs<Id extends string>({
             className={cn(
               "text-left transition-colors duration-ui ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
               line
-                ? "px-4 py-2 font-mono text-caption uppercase"
+                ? "relative px-4 py-2 font-mono text-caption uppercase"
                 : "flex flex-col gap-1 border-b border-r border-line p-4 hover:bg-fill",
               !line && selected && "bg-fill-strong",
               line && (selected ? "text-foreground" : "text-muted-foreground hover:text-foreground")
             )}
           >
             {line ? (
-              item.label
+              <>
+                {item.label}
+                {/* The underline sits under the open tab, on the strip's rule, and slides to the next one */}
+                {selected && <SlidingMarker group={group} className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-foreground" />}
+              </>
             ) : (
               <>
                 {item.annotation && <Label tone={selected ? "default" : "muted"}>{item.annotation}</Label>}
@@ -85,16 +87,6 @@ export function Tabs<Id extends string>({
           </button>
         );
       })}
-      {line && (
-        <span
-          aria-hidden="true"
-          style={marker.style}
-          className={cn(
-            "pointer-events-none absolute -bottom-px left-0 h-px w-px origin-left bg-foreground",
-            marker.ready && "transition-transform duration-ui ease-out motion-reduce:transition-none"
-          )}
-        />
-      )}
     </div>
   );
 }
