@@ -163,6 +163,9 @@ export function Folder({
 }
 
 const EASE = "cubic-bezier(.23,1,.32,1)"
+/** The flight out of the folder, and back into it; the dark round the picture fades with the flight home. */
+const OPEN_MS = 420
+const CLOSE_MS = 280
 
 /**
  * The folder's pictures, large: one on the stage, the rest in a row under it.
@@ -223,11 +226,24 @@ function FolderViewer({
       from?.width && to.width
         ? `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${Math.max(from.width / to.width, from.height / to.height)})`
         : "scale(.94)"
-    const frames = [
-      { transform: far, opacity: from?.width ? 0.7 : 0 },
-      { transform: "none", opacity: 1 },
-    ]
-    return large.animate(opening ? frames : frames.reverse(), { duration: opening ? 420 : 280, easing: EASE, fill: "forwards" })
+    if (opening) {
+      return large.animate(
+        [
+          { transform: far, opacity: from?.width ? 0.7 : 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: OPEN_MS, easing: EASE, fill: "forwards" }
+      )
+    }
+    // Home again: the large copy lands on the small one and dissolves into it over the last
+    // stretch, so there is no frame where one picture is swapped for another. (The two never
+    // match exactly: the large one has the picture's own shape, the small one the folder's.)
+    large.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], {
+      duration: CLOSE_MS,
+      easing: "ease-in",
+      fill: "forwards",
+    })
+    return large.animate([{ transform: "none" }, { transform: far }], { duration: CLOSE_MS, easing: EASE, fill: "forwards" })
   }
 
   // A modal dialog: over everything, focus kept inside it, Escape to leave
@@ -428,6 +444,7 @@ const css = `
 .fd-view__top,.fd-view__row,.fd-view__turn{animation:fd-dim .3s ease-out;transition:opacity .18s ease-out}
 /* On the way out the picture flies home; everything round it just goes */
 .fd-view[data-leaving]::backdrop,.fd-view[data-leaving] .fd-view__top,.fd-view[data-leaving] .fd-view__row,.fd-view[data-leaving] .fd-view__turn{opacity:0}
+.fd-view[data-leaving]::backdrop{transition-duration:.28s}
 .fd-view__top{display:flex;align-items:center;gap:.8em}
 .fd-view__name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd-view__count{flex:1;opacity:.6;font-variant-numeric:tabular-nums}
