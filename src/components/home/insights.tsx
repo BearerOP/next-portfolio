@@ -1,8 +1,8 @@
 "use client";
 
-import { animate, useReducedMotion } from "motion/react";
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Label, motionTokens, Panel, PanelSection, Segmented, SkeletonReveal } from "@/components/ds";
+import { useEffect, useMemo, useState } from "react";
+import { GraphLight } from "@/components/craft/graph-light";
+import { Label, Panel, PanelSection, Segmented, SkeletonReveal } from "@/components/ds";
 import type { InsightsRange, InsightsSummary } from "@/lib/insights";
 import { fixtureNames, type FixtureName } from "./insights-fixtures";
 import { cn } from "@/lib/utils";
@@ -35,14 +35,7 @@ const plural = (count: number, word: string) => `${number.format(count)} ${word}
 
 /** At most this many labels under the chart; a month of them would not fit. */
 const MAX_TICKS = 7;
-/** How long the lines take to move to a new period's shape. */
-const MORPH_S = 0.5;
-/**
- * Every line is drawn through this many evenly spaced samples, whatever the
- * period: a day of hours and three months of days then have the same number
- * of points, so one can be moved into the other.
- */
-const SAMPLES = 280;
+
 
 /** Change against the previous window, as text. No previous window (all time) or no previous data means no claim. */
 function change(current: number, previous: number | undefined) {
@@ -76,114 +69,37 @@ function Stat({ label, value, delta, tone = "plain" }: { label: string; value: n
   );
 }
 
-// Chart box, in SVG units. The SVG stretches to its container, so only the
-// proportions matter; strokes keep their screen width (non-scaling-stroke).
-const WIDTH = 700;
-const HEIGHT = 160;
-const TOP = 8;
-
 /**
- * The height of a smooth curve through the points at `SAMPLES` evenly spaced
- * places across the chart. The curve never overshoots the points (monotone
- * cubic), so a quiet day is not drawn dipping below zero.
+ * The chart's light: views and visitors in their own colours, lit from inside through
+ * a dot screen as they draw in, and where the pointer reads them. A new period draws in again.
  */
-function sampleCurve(points: readonly { x: number; y: number }[]) {
-  if (points.length === 1) return Array.from({ length: SAMPLES }, () => points[0].y);
-  const slopes = points.slice(1).map((point, index) => (point.y - points[index].y) / (point.x - points[index].x));
-  const tangents = points.map((_, index) => {
-    if (index === 0) return slopes[0];
-    if (index === points.length - 1) return slopes[slopes.length - 1];
-    const before = slopes[index - 1];
-    const after = slopes[index];
-    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
-  });
-  let segment = 0;
-  return Array.from({ length: SAMPLES }, (_, sample) => {
-    const at = (sample / (SAMPLES - 1)) * WIDTH;
-    while (segment < points.length - 2 && at > points[segment + 1].x) segment++;
-    const from = points[segment];
-    const to = points[segment + 1];
-    const span = to.x - from.x;
-    const t = Math.min(1, Math.max(0, (at - from.x) / span));
-    const t2 = t * t;
-    const t3 = t2 * t;
-    return (
-      (2 * t3 - 3 * t2 + 1) * from.y +
-      (t3 - 2 * t2 + t) * span * tangents[segment] +
-      (-2 * t3 + 3 * t2) * to.y +
-      (t3 - t2) * span * tangents[segment + 1]
-    );
-  });
-}
-
-const sampleX = (sample: number) => ((sample / (SAMPLES - 1)) * WIDTH).toFixed(1);
-const linePath = (heights: readonly number[]) =>
-  heights.map((height, sample) => `${sample ? "L" : "M"}${sampleX(sample)},${height.toFixed(2)}`).join(" ");
-const areaPath = (heights: readonly number[]) => `${linePath(heights)} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`;
-
-type Heights = { views: number[]; visitors: number[] };
+const LIGHT = {
+  palette: ["hsl(var(--chart-views))", "hsl(var(--chart-views))", "hsl(var(--chart-visitors))", "hsl(var(--chart-views))"],
+  halftone: 4,
+  intensity: 1,
+  wash: 0.6,
+  hoverRadius: 70,
+} as const;
 
 function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
   const [active, setActive] = useState<number | null>(null);
-  // Gradient and mask names must be unique in the page; React's ids carry colons, which `url(#…)` does not accept everywhere
-  const id = useId().replace(/:/g, "");
-
   const peak = Math.max(0, ...points.map((point) => point.views));
-  // A period with no views still needs a scale: its line is drawn along the floor
-  const scale = Math.max(1, peak);
   const single = points.length === 1;
-  const x = (index: number) => (single ? WIDTH / 2 : (index / (points.length - 1)) * WIDTH);
-  const y = (value: number) => HEIGHT - (value / scale) * (HEIGHT - TOP);
 
-  // Where the lines should be. One point has no line through it: it is drawn as a level across the chart
-  const target = useMemo<Heights>(() => {
-    const peakOf = Math.max(1, ...points.map((point) => point.views));
-    const heights = (key: "views" | "visitors") =>
-      sampleCurve(
-        points.map((point, index) => ({
-          x: points.length === 1 ? WIDTH / 2 : (index / (points.length - 1)) * WIDTH,
-          y: HEIGHT - (point[key] / peakOf) * (HEIGHT - TOP),
-        }))
-      );
-    return { views: heights("views"), visitors: heights("visitors") };
-  }, [points]);
-
-  // Where they are now. A new period moves them from here to the target, so a second
-  // change in mid-move carries on from wherever the lines have got to.
-  const first = useRef(target);
-  const drawn = useRef(target);
-  const paths = useRef<Partial<Record<"viewsLine" | "viewsArea" | "visitorsLine" | "visitorsArea", SVGPathElement | null>>>({});
-  const still = useReducedMotion();
-  useEffect(() => {
-    const from = drawn.current;
-    if (from === target) return;
-    const put = (heights: Heights) => {
-      drawn.current = heights;
-      paths.current.viewsLine?.setAttribute("d", linePath(heights.views));
-      paths.current.viewsArea?.setAttribute("d", areaPath(heights.views));
-      paths.current.visitorsLine?.setAttribute("d", linePath(heights.visitors));
-      paths.current.visitorsArea?.setAttribute("d", areaPath(heights.visitors));
-    };
-    if (still) {
-      put(target);
-      return;
-    }
-    const mix = (key: keyof Heights, progress: number) =>
-      target[key].map((to, sample) => from[key][sample] + (to - from[key][sample]) * progress);
-    const run = animate(0, 1, {
-      duration: MORPH_S,
-      ease: motionTokens.easeInOut,
-      onUpdate: (progress) => put({ views: mix("views", progress), visitors: mix("visitors", progress) }),
-      onComplete: () => put(target),
-    });
-    return () => run.stop();
-  }, [target, still]);
-
-  const onMove = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-    setActive(Math.round(ratio * (points.length - 1)));
-  };
+  // One point has no line through it: it is drawn as a level across the chart
+  const drawn = useMemo(() => (points.length === 1 ? [points[0], points[0]] : points), [points]);
+  const series = useMemo(
+    () => [
+      { name: "Views", values: drawn.map((point) => point.views), stroke: "hsl(var(--chart-views))" },
+      { name: "Visitors", values: drawn.map((point) => point.visitors), stroke: "hsl(var(--chart-visitors))", dashed: true },
+    ],
+    [drawn]
+  );
+  // The card names each point in full: "Thu 17 Dec", "Thu 09:00", "December 2026"
+  const labels = useMemo(
+    () => drawn.map((point) => (unit === "hour" ? fullHour : unit === "month" ? fullMonth : fullDay).format(new Date(point.at))),
+    [drawn, unit]
+  );
 
   // With one point there is nothing to hover between, so it is always the one shown
   const index = single ? 0 : active;
@@ -202,7 +118,6 @@ function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
         : points.length > 7
           ? shortDate.format(new Date(at))
           : weekday.format(new Date(at));
-  const left = index === null ? 0 : (x(index) / WIDTH) * 100;
 
   return (
     <div className="flex flex-col gap-3">
@@ -224,76 +139,23 @@ function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
             <Label>Visitors</Label>
           </span>
         </div>
-        {/* On a phone the readout wraps to two lines; the room is kept, so touching the chart does not push it down */}
-        <p className="min-h-8 w-full text-caption tabular-nums text-muted-foreground sm:min-h-0 sm:w-auto" aria-hidden="true">
-          {shown
-            ? `${name(shown.at)} · ${plural(shown.views, "view")} · ${plural(shown.visitors, "visitor")}`
-            : `Peak: ${plural(peak, "view")} in ${unitName[unit]}`}
+        {/* The point being read gets its figures in the chart's own card */}
+        <p className="text-caption tabular-nums text-muted-foreground" aria-hidden="true">
+          Peak: {plural(peak, "view")} in {unitName[unit]}
         </p>
       </div>
 
-      <div
-        className="relative h-40 touch-pan-y border-b border-line"
-        onPointerMove={onMove}
-        onPointerDown={onMove}
-        onPointerLeave={() => setActive(null)}
-      >
-        <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={`Views and visitors per ${unit}. The table that follows has the figures.`}
-          className="absolute inset-0 size-full overflow-visible"
-          fill="none"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <defs>
-            {/* The fill under each line fades out towards the floor */}
-            <linearGradient id={`${id}-fade`} gradientUnits="userSpaceOnUse" x1="0" y1={TOP} x2="0" y2={HEIGHT}>
-              <stop offset="0" stopColor="white" stopOpacity="1" />
-              <stop offset="1" stopColor="white" stopOpacity="0" />
-            </linearGradient>
-            <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
-              <rect width={WIDTH} height={HEIGHT} fill={`url(#${id}-fade)`} />
-            </mask>
-          </defs>
-          <g mask={`url(#${id}-mask)`} stroke="none">
-            {/* `d` is the first shape only: after that the effect above moves the paths itself */}
-            <path ref={(node) => void (paths.current.viewsArea = node)} d={areaPath(first.current.views)} className="fill-chart-views" opacity="0.32" />
-            <path ref={(node) => void (paths.current.visitorsArea = node)} d={areaPath(first.current.visitors)} className="fill-chart-visitors" opacity="0.22" />
-          </g>
-          <path
-            ref={(node) => void (paths.current.visitorsLine = node)}
-            d={linePath(first.current.visitors)}
-            className="stroke-chart-visitors"
-            strokeDasharray="6 5"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            ref={(node) => void (paths.current.viewsLine = node)}
-            d={linePath(first.current.views)}
-            className="stroke-chart-views"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        {shown && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0" style={{ left: `${left}%` }}>
-            <span className="absolute inset-y-0 -ml-px border-l border-line-strong" />
-            {(["visitors", "views"] as const).map((key) => (
-              <span
-                key={key}
-                className={cn(
-                  "absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background",
-                  key === "views" ? "bg-chart-views" : "bg-chart-visitors"
-                )}
-                style={{ top: `${(y(shown[key]) / HEIGHT) * 100}%` }}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      <GraphLight
+        labels={labels}
+        series={series}
+        height={180}
+        format={(value) => number.format(value)}
+        pill={false}
+        table={false}
+        className="font-sans"
+        onActive={(at) => setActive(at === null || single ? null : at)}
+        {...LIGHT}
+      />
 
       {/* On a phone every other label is dropped: seven dates do not fit across it */}
       <div aria-hidden="true" className={cn("flex", single ? "justify-center" : "justify-between")}>
