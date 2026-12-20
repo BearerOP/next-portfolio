@@ -17,6 +17,10 @@ export default {
     // the CSS variables in globals.css, but their markup is not ours to restyle.
     "src/components/ui",
     "src/components/magicui",
+    // Vendored Bklit UI charts and Shader Reveal (shadcn @bklit registry). They read
+    // the --chart-* variables that globals.css maps onto the site's tokens.
+    "src/components/charts",
+    "src/components/shimmering-text.tsx",
     // The vendored Stageshow kit (MIT), which draws the cursor walkthrough on
     // /split. It is restyled to the site's tokens from split-demo.css.
     "src/components/stageshow",

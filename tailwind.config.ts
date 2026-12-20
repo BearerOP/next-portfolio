@@ -83,6 +83,11 @@ const config: Config = {
   			panel: 'var(--duration-panel)'
   		},
   		colors: {
+  			// Bklit charts (src/components/charts) name these roles; globals.css maps them
+  			'chart-tooltip-background': 'var(--chart-tooltip-background)',
+  			'chart-tooltip-foreground': 'var(--chart-tooltip-foreground)',
+  			'chart-tooltip-muted': 'var(--chart-tooltip-muted)',
+  			'chart-label': 'var(--chart-label)',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

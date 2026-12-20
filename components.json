@@ -15,6 +15,7 @@
     "utils": "@/lib/utils"
   },
   "registries": {
-    "@kobra": "https://kobra.systems/r/{name}.json"
+    "@kobra": "https://kobra.systems/r/{name}.json",
+    "@bklit": "https://bklit.com/r/{name}.json"
   }
 }

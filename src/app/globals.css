@@ -54,6 +54,8 @@
        here so a thin line still reads on a white sheet */
     --chart-views: 226 72% 58%;
     --chart-visitors: 130 28% 40%;
+    /* A warm line for the lit charts in the graph-light prototype */
+    --chart-ember: 18 90% 52%;
     --highlight-foreground: 0 0% 100%;
 
     /* Motion */
@@ -91,6 +93,39 @@
     /* On the dark sheet they are the petal's own two colours */
     --chart-views: 226 100% 78%;
     --chart-visitors: 125 24% 72%;
+    --chart-ember: 24 100% 64%;
+  }
+
+  /* The Bklit charts in src/components/charts read whole colours, not HSL channels.
+     Mapped onto the tokens above so they follow the theme. */
+  :root {
+    --chart-1: hsl(var(--chart-views));
+    --chart-2: hsl(var(--chart-visitors));
+    --chart-3: hsl(var(--highlight));
+    --chart-4: hsl(var(--muted-foreground));
+    --chart-5: hsl(var(--foreground));
+    --chart-line-primary: var(--chart-1);
+    --chart-line-secondary: var(--chart-2);
+    --chart-background: hsl(var(--background));
+    --chart-foreground: hsl(var(--muted-foreground));
+    --chart-foreground-muted: hsl(var(--muted-foreground));
+    --chart-label: hsl(var(--muted-foreground));
+    --chart-grid: var(--line);
+    --chart-crosshair: var(--line-strong);
+    --chart-brush-border: var(--line);
+    --chart-tooltip-background: hsl(var(--popover));
+    --chart-tooltip-foreground: hsl(var(--popover-foreground));
+    --chart-tooltip-muted: hsl(var(--muted-foreground));
+    --chart-marker-background: hsl(var(--background));
+    --chart-marker-border: var(--line-strong);
+    --chart-marker-foreground: hsl(var(--foreground));
+    --chart-marker-badge-background: hsl(var(--foreground));
+    --chart-marker-badge-foreground: hsl(var(--background));
+    --chart-indicator-color: hsl(var(--foreground));
+    --chart-indicator-secondary-color: hsl(var(--background));
+    --chart-segment-background: var(--fill);
+    --chart-segment-line: var(--line-strong);
+    --radius-xl: 0.75rem;
   }
 }
 
