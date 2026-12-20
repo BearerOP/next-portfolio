@@ -1,5 +1,6 @@
 "use client";
 
+import { withUtm } from "@/lib/utm";
 import { playSound } from "@/components/ui/sound";
 
 import {
@@ -144,7 +145,7 @@ export function CommandMenu({ posts }: CommandMenuProps) {
 
   const commands = useMemo<Command[]>(() => {
     const visit = (href: string) => () => router.push(href);
-    const external = (href: string) => () => window.open(href, "_blank", "noopener,noreferrer");
+    const external = (href: string) => () => window.open(withUtm(href), "_blank", "noopener,noreferrer");
 
     return [
       ...pages.map((page) => ({

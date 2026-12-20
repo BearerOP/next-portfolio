@@ -12,6 +12,7 @@ import { HoverSound } from "@/components/hover-sound";
 import { SoundEffects } from "@/components/ui/sound";
 import { InsightsBeacon } from "@/components/insights-beacon";
 import { OfflineSupport } from "@/components/offline-support";
+import { OutboundUtm } from "@/components/outbound-utm";
 import { Analytics } from "@vercel/analytics/next"
 
 // metadata imports
@@ -105,6 +106,7 @@ export default function RootLayout({
               <HoverSound />
               <InsightsBeacon />
               <OfflineSupport />
+              <OutboundUtm />
             </ThemeProvider>
           </MotionProvider>
         </ConditionalSplashLayout>

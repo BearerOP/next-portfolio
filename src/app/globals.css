@@ -782,3 +782,12 @@ html.projects-morph::view-transition-new(.project-thumb) {
   --peek-ring: rgb(255 255 255 / 0.05);
   --peek-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.8);
 }
+
+/*
+ * The drawing of a DrawIn (the vendored UI generation) is a layer on <body>, at the top of
+ * every stack by default. Keep it under the sticky navbar (z-40) and its menus, so a panel
+ * being drawn as the page scrolls never covers them.
+ */
+body > .t-gen {
+  z-index: 30;
+}
