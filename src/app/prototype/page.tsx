@@ -22,6 +22,11 @@ const prototypes = [
     note: "Six ways to turn the day on the Dither Footer",
   },
   {
+    href: "/prototype/graph-light",
+    label: "Graph light",
+    note: "Eleven ways to light a chart: four hand-built, seven on Bklit Shader Reveal",
+  },
+  {
     href: "/prototype/peek-card",
     label: "Peek Card",
     note: "Surface, entrance, position and wobble",
