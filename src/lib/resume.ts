@@ -127,6 +127,10 @@ export const workExperience = [
         url: "https://apps.apple.com/us/app/elara-ai/id6759782185",
       },
       {
+        label: "Mobile App (Android)",
+        url: "https://play.google.com/store/apps/details?id=com.joinelara.app",
+      },
+      {
         label: "Chrome Extension",
         url: "https://chromewebstore.google.com/detail/elara-virtual-try-on/mogecocckgjongfincjbemeogplbblii?hl=en-US&utm_source=ext_sidebar",
       },
@@ -134,7 +138,7 @@ export const workExperience = [
     startDate: "December 2025",
     endDate: "Present",
     current: true,
-    logo: "/images/logos/elara-logo.png",
+    logo: "/images/logos/elara-icon.png",
     description: "Founding frontend and app developer on Elara AI, an AI fashion stylist with virtual try-on, on iOS, Android, the web and a browser extension.",
     responsibilities: [
       "Shipped iOS and Android apps from one React Native and Expo codebase, reaching 5,000+ installs and 4x growth in Android monthly active devices in 90 days",
