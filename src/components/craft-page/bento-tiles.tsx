@@ -8,6 +8,7 @@ import { SOFT_ICONS, SoftIconToggle, type SoftIconName } from "@/components/craf
 import { TactileButton } from "@/components/craft/tactile-button";
 import { ToastContainer } from "@/components/craft/toast-container";
 import { Button, Label } from "@/components/ds";
+import { ReplayButton } from "./graph-light-preview";
 import { useToast } from "@/hooks/use-toast-notification";
 import { AgentTrailFigure } from "./agent-trail-demo";
 import { folders } from "./folder-demo";
@@ -162,10 +163,13 @@ export function GraphLightTile() {
     watch.observe(element);
     return () => watch.disconnect();
   }, []);
+  const [replay, setReplay] = useState(0);
   return (
     <div className="flex size-full flex-col bg-background px-4 pb-2 pt-14 font-sans sm:px-6">
+      {/* Across from the craft's name, which takes the top-left corner */}
+      <ReplayButton onReplay={() => setReplay((n) => n + 1)} className="absolute right-3 top-3 z-20" />
       <div ref={box} className="min-h-0 flex-1">
-        {height > 0 && <GraphLight {...graphLightSample} halftone={4} wash={0.6} height={height} />}
+        {height > 0 && <GraphLight {...graphLightSample} halftone={4} wash={0.6} height={height} replay={replay} />}
       </div>
     </div>
   );
