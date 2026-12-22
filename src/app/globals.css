@@ -442,6 +442,9 @@ html.projects-morph::view-transition-new(.project-thumb) {
   position: relative;
   display: flex;
   min-width: 0;
+  /* A tile is as tall as it is wide, whatever is written in it: without this the count's line of
+     text is a minimum height, and on a phone (tiles under 9px) the graph grew 7px in Counts */
+  min-height: 0;
   aspect-ratio: 1;
   align-items: center;
   justify-content: center;
@@ -825,4 +828,127 @@ html.projects-morph::view-transition-new(.project-thumb) {
  */
 body > .t-gen {
   z-index: 30;
+}
+
+/*
+ * Saved choices. The script in layout.tsx puts what only the browser knows on <html> before the
+ * first paint, and the server's HTML holds every version of a part that depends on it. These rules
+ * show the right one, so the page does not change when React arrives.
+ *
+ * Layouts the visitor chose (`Saved` in src/components/saved-choice.tsx): a pair of selectors for
+ * each option that is not the default.
+ */
+html:not([data-projects-view="rows"]) .saved-projects-view-rows,
+html[data-projects-view="rows"] .saved-projects-view-grid,
+html:not([data-craft-index-layout="list"]) .saved-craft-index-layout-list,
+html[data-craft-index-layout="list"] .saved-craft-index-layout-showcase {
+  display: none;
+}
+/* The command menu's shortcut: "⌘" on an Apple keyboard, "Ctrl" on any other */
+html:not([data-keys="other"]) .keys-other,
+html[data-keys="other"] .keys-apple {
+  display: none;
+}
+
+/*
+ * Fallback fonts: what is shown until Geist arrives (named in layout.tsx). Each is a font the
+ * device already has, resized so this site's own words take the same width in it as in Geist;
+ * then text wraps the same way before and after the swap and nothing under it moves.
+ *
+ * Measured in Chrome on the text of the home page, the blog and a craft page (3,900 characters
+ * of Geist, 17,000 of Geist Mono), as Geist's width over the local font's:
+ *   regular (400): Arial x 101.74%      semibold (600): Arial Bold x 99.79%
+ *   mono: Menlo x 99.66% (Monaco and Courier New are already Geist Mono's width)
+ * The ascent and descent keep the text where Geist will put it (Geist's 1.005em and 0.295em,
+ * divided by the size-adjust). A device without the local font skips the rule and falls through
+ * to the next family, as before.
+ */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  font-weight: 100 599;
+  size-adjust: 101.74%;
+  ascent-override: 98.78%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Arial");
+  font-weight: 600 900;
+  size-adjust: 99.79%;
+  ascent-override: 100.71%;
+  descent-override: 29.57%;
+  line-gap-override: 0%;
+}
+/* A local font is found by its full name or its PostScript name, never by its family: plain
+   local("Menlo") matches nothing and the text fell through to an unfitted font. Menlo runs 0.3%
+   wide of Geist Mono, which is enough to wrap a full line early. It is fitted a hair narrow,
+   never wide (measured in Chrome: 7.1946px a character at 12px against Geist Mono's 7.2000px):
+   a line of mono text often fills its box exactly (45 characters in 324px on the phone blog
+   index) and the stand-in must fit it too. Chrome steps the adjusted size in hundredths of a
+   pixel, so 99.7% already lands on the wide side (7.2006px); measure before changing it. */
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Menlo Regular"), local("Menlo-Regular");
+  font-weight: 100 599;
+  size-adjust: 99.66%;
+}
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Menlo Bold"), local("Menlo-Bold");
+  font-weight: 600 900;
+  size-adjust: 99.66%;
+}
+
+/*
+ * Craft figures that find out their size in the browser. Each is held at that size from the
+ * server's HTML on, by the same test the component makes with a script, asked of its box
+ * (`figure-stage`) as a container query. The numbers are the components' own.
+ */
+.figure-stage {
+  container-type: inline-size;
+}
+/* The server's picture of a figure, and the live figure for its first second in that picture's
+   place: a one-shot entrance (Agent Trail's rows growing in) is put at its end, so the figure is
+   its settled size at both moments; anything that loops keeps looping. */
+.figure-settled *,
+.figure-settled *::before,
+.figure-settled *::after {
+  animation-delay: -60s !important;
+}
+/* Agent Trail: a running step opens up to two lines under itself and closes them when it is done,
+   so the card is a different height at every beat. Its room (`TrailRoom`) is as tall as the trail
+   gets by itself and the card grows into it from the top. In the trail's own type size (`.at`):
+   2em of padding, a 2.55em head, 2.9em a row, 2.6em a line, and the outline. */
+.figure-trail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: min(15px, 3.5vw);
+  min-height: calc(4.55em + var(--trail-rows) * 2.9em + var(--trail-lines) * 2.6em + 2px);
+}
+/* Blossom Footer: 400px (`--bf-height`), or the 300px single tree its figure picks under 520px */
+.figure-blossom {
+  min-height: 400px;
+}
+@container (max-width: 519.98px) {
+  .figure-blossom {
+    min-height: 300px;
+  }
+}
+/* Dither Footer, mounted only when near the screen: clamp(450px, 53cqw, 710px), or 460px in its narrow layout */
+.figure-dither {
+  min-height: clamp(450px, 53cqw, 710px);
+}
+@container (max-width: 620px) {
+  .figure-dither {
+    min-height: 460px;
+  }
+}
+/* Memory Board turns tall under 600px (`data-tall`, set by its script). Until the script runs, the same shape */
+@container (max-width: 599.98px) {
+  .figure-board > .mb:not([data-tall]):not([data-full]) {
+    aspect-ratio: 3 / 5.2;
+  }
 }

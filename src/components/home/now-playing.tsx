@@ -4,6 +4,7 @@ import { Music2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Label, Panel, PanelSection, SkeletonReveal, Slider, TextLink } from "@/components/ds";
+import { cn } from "@/lib/utils";
 import { useSpotifyPlayer } from "./spotify-player";
 
 interface SpotifyData {
@@ -109,7 +110,9 @@ export function NowPlaying() {
             </div>
           }
         >
-          <div className="flex items-center gap-4">
+          {/* A track is three lines, 60px, and the cover alone is 56: with nothing playing the row keeps the
+              track's height (2px above and below), so the panel is the same size whatever comes back */}
+          <div className={cn("flex items-center gap-4", !data && "py-0.5")}>
             <div className="relative flex size-14 shrink-0 items-center justify-center border border-line bg-fill-strong">
               {data ? (
                 <Image src={data.albumImageUrl} alt={data.album} fill unoptimized className="media-mono object-cover" />

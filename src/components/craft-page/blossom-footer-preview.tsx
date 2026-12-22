@@ -14,7 +14,10 @@ const short = { "--bf-height": "300px" } as CSSProperties & Record<`--bf-${strin
  */
 export function BlossomFooterPreview() {
   const box = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(false);
+  // Not known until the box has been measured. Until then the stage is empty and held at the height the
+  // footer will have (`figure-blossom` in globals.css): drawn wide first, a phone got the 400px footer,
+  // then the 300px one, and everything under the figure moved up 100px
+  const [narrow, setNarrow] = useState<boolean | null>(null);
 
   useEffect(() => {
     const element = box.current;
@@ -25,12 +28,14 @@ export function BlossomFooterPreview() {
   }, []);
 
   return (
-    <div ref={box} className="font-sans">
-      {narrow ? (
-        <BlossomFooter {...BLOSSOM_DEFAULTS} layout="grove" trees={1} positions={[0.5]} style={short} />
-      ) : (
-        <BlossomFooter {...BLOSSOM_DEFAULTS} positions={BLOSSOM_DEFAULTS.positions ?? undefined} />
-      )}
+    <div ref={box} className="figure-stage font-sans">
+      <div className="figure-blossom">
+        {narrow === null ? null : narrow ? (
+          <BlossomFooter {...BLOSSOM_DEFAULTS} layout="grove" trees={1} positions={[0.5]} style={short} />
+        ) : (
+          <BlossomFooter {...BLOSSOM_DEFAULTS} positions={BLOSSOM_DEFAULTS.positions ?? undefined} />
+        )}
+      </div>
     </div>
   );
 }

@@ -41,7 +41,12 @@ const memories: Memory[] = picks.flatMap(([file, caption, title, artist, track, 
 const muted = () => window.localStorage.getItem("kobra-sound-muted") === "1";
 
 export function MemoryBoardFigure({ seed = 7 }: { seed?: number }) {
-  return <MemoryBoard className="board-sheet" memories={memories} seed={seed} muted={muted} />;
+  // `figure-stage figure-board`: the board's tall shape on a narrow screen, from the server's HTML on (globals.css)
+  return (
+    <div className="figure-stage figure-board">
+      <MemoryBoard className="board-sheet" memories={memories} seed={seed} muted={muted} />
+    </div>
+  );
 }
 
 export function MemoryBoardDemo() {

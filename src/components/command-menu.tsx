@@ -129,13 +129,6 @@ export function CommandMenu({ posts }: CommandMenuProps) {
   const trigger = useRef<HTMLSpanElement>(null);
   /** More rows below the fold: fade the bottom of the list. */
   const [more, setMore] = useState(false);
-  /** "⌘" on Apple keyboards, "Ctrl" elsewhere; known only in the browser. */
-  const [modifier, setModifier] = useState("⌘");
-
-  useEffect(() => {
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifier("Ctrl");
-  }, []);
-
   const measure = useCallback(() => {
     const element = list.current;
     if (element) setMore(element.scrollTop + element.clientHeight < element.scrollHeight - 4);
@@ -362,7 +355,14 @@ export function CommandMenu({ posts }: CommandMenuProps) {
         >
           <span className="md:hidden">Menu</span>
           <span aria-hidden="true" className="hidden items-center gap-1 md:flex">
-            <Key>{modifier}</Key>
+            {/* "⌘" on Apple keyboards, "Ctrl" elsewhere. Both are in the HTML and CSS shows one, picked
+                before first paint (the script in layout.tsx), so the button never changes width */}
+            <span className="keys-apple contents">
+              <Key>⌘</Key>
+            </span>
+            <span className="keys-other contents">
+              <Key>Ctrl</Key>
+            </span>
             <Key>K</Key>
           </span>
         </Button>

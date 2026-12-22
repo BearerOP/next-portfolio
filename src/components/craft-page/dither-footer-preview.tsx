@@ -29,10 +29,13 @@ export function DitherFooterPreview() {
   }, []);
 
   return (
-    <div ref={box} className="min-h-96 bg-hatch font-sans">
-      {near && (
-        <DitherFooter title={DITHER_TITLE} image={DITHER_IMAGE} butterfly={DITHER_BUTTERFLY} style={sheetStyle} />
-      )}
+    // Held at the footer's own height until it mounts (`figure-dither` in globals.css)
+    <div ref={box} className="figure-stage bg-hatch font-sans">
+      <div className="figure-dither">
+        {near && (
+          <DitherFooter title={DITHER_TITLE} image={DITHER_IMAGE} butterfly={DITHER_BUTTERFLY} style={sheetStyle} />
+        )}
+      </div>
     </div>
   );
 }

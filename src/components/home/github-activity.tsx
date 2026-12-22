@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { GithubMark } from "@/components/github-mark";
 import { Label, Panel, PanelSection, Segmented, SkeletonReveal, TextLink } from "@/components/ds";
 import { contactInfo } from "@/lib/resume";
@@ -74,16 +74,30 @@ function toMonthLabels(weeks: (Day | null)[][]) {
   return labels;
 }
 
-/** A year of empty tiles, laid out exactly like the real graph. */
-const SKELETON_WEEKS = 53;
+/** Most years take 53 columns. What the server draws, before the browser can count for today. */
+const USUAL_WEEKS = 53;
 
-function GraphSkeleton() {
+/**
+ * How many columns the year ending today takes: the count `toWeeks` gives the real data. It is 54
+ * when the year starts on a Saturday. The tiles are sized by the column count, so a placeholder
+ * with one column fewer is a pixel or two taller than the graph that replaces it.
+ */
+function weeksInYear(today = new Date()) {
+  const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const start = new Date(end);
+  start.setUTCFullYear(start.getUTCFullYear() - 1);
+  const days = Math.round((end - start.getTime()) / 86_400_000) + 1;
+  return Math.ceil((start.getUTCDay() + days) / 7);
+}
+
+/** A year of empty tiles, laid out exactly like the real graph. */
+function GraphSkeleton({ weeks }: { weeks: number }) {
   return (
     <div className="graph-sheet py-2">
       <div className="mb-1 ml-8 h-4" />
       <div className="pl-8">
-        <div className="graph-grid" style={{ gridTemplateColumns: `repeat(${SKELETON_WEEKS}, minmax(0, 1fr))` }}>
-          {Array.from({ length: SKELETON_WEEKS }, (_, week) => (
+        <div className="graph-grid" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
+          {Array.from({ length: weeks }, (_, week) => (
             <div key={week} className="graph-week">
               {Array.from({ length: 7 }, (_, day) => (
                 <span key={day} className="graph-cell" />
@@ -111,6 +125,9 @@ export function GithubActivity() {
   const ready = state.status === "ready";
   const activities = ready ? state.data.activities : null;
   const weeks = useMemo(() => (activities ? toWeeks(activities) : []), [activities]);
+  // The placeholder's columns: the usual count in the server's HTML, today's once the browser is here
+  const [expected, setExpected] = useState(USUAL_WEEKS);
+  useLayoutEffect(() => setExpected(weeksInYear()), []);
   const months = useMemo(() => toMonthLabels(weeks), [weeks]);
 
   useEffect(() => {
@@ -262,7 +279,14 @@ export function GithubActivity() {
       }
     >
       <PanelSection className="flex items-center justify-between gap-4 py-2">
-        <Label>{ready ? `Total: ${state.data.totalContributions} // Last 12 months` : "Last 12 months"}</Label>
+        {/* Two lines on a phone and one from `sm`, with the count's place held by dashes until it lands.
+            As one string that grew when the count arrived, it wrapped on a phone only once loaded */}
+        <Label className="flex flex-col sm:flex-row sm:gap-2">
+          <span>Total: {ready ? state.data.totalContributions : <span aria-hidden="true">----</span>}</span>
+          <span>
+            <span className="hidden sm:inline">{"// "}</span>Last 12 months
+          </span>
+        </Label>
         <Segmented aria-label="What each cell shows" options={modes} value={mode} onChange={choose} />
       </PanelSection>
       <PanelSection>
@@ -270,12 +294,10 @@ export function GithubActivity() {
         <div ref={frame} className="relative">
           {/* The skeleton is the same grid with empty tiles, so the graph lands exactly where it stood */}
           <div ref={scroller} className="overflow-x-auto scrollbar-hide">
-            <SkeletonReveal reveal="draw" name="contributions" loaded={state.status !== "loading"} skeleton={<GraphSkeleton />}>
-            {state.status === "error" && (
-              <p className="flex min-h-32 items-center justify-center text-center text-xs text-muted-foreground">
-                Couldn&apos;t load contribution data.
-              </p>
-            )}
+            <SkeletonReveal reveal="draw" name="contributions" loaded={state.status !== "loading"} skeleton={<GraphSkeleton weeks={expected} />}>
+            {/* No data: the empty year stays, so the panel keeps the graph's height at every width. The note
+                is laid over it from outside this box, which scrolls sideways on a phone */}
+            {state.status === "error" && <GraphSkeleton weeks={expected} />}
             {ready && (
               <div
                 role="img"
@@ -321,6 +343,13 @@ export function GithubActivity() {
             )}
             </SkeletonReveal>
           </div>
+          {state.status === "error" && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <p className="border border-line bg-background px-4 py-2 text-xs text-muted-foreground">
+                Couldn&apos;t load contribution data.
+              </p>
+            </div>
+          )}
           {tip && (
             <div
               aria-hidden="true"
@@ -338,7 +367,7 @@ export function GithubActivity() {
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-dashed border-line pt-3">
           <Label>
-            {mode === "hatch" ? "Hatching spec" : "Numeric spec"} · Grid: {ready ? weeks.length : 53}_weeks x 7_days
+            {mode === "hatch" ? "Hatching spec" : "Numeric spec"} · Grid: {ready ? weeks.length : expected}_weeks x 7_days
           </Label>
           <div className="flex items-center gap-2">
             <Label>Less</Label>

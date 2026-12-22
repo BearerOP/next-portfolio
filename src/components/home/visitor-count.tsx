@@ -1,37 +1,49 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Label } from "@/components/ds";
+import { Label, SkeletonReveal } from "@/components/ds";
 
 const format = new Intl.NumberFormat("en-US");
 
 /**
- * "Visitors: 12,345" in the footer. Renders nothing until the number is
- * known, and nothing at all if the count is unavailable, so a missing token
- * never shows as a broken or zero counter.
+ * "Visitors: 12,345" in the footer. The line is there from the start, one label tall, so the
+ * number arriving does not make the page 32px longer (which moved everything pinned to its end).
+ * If the count is unavailable the line stays empty: a missing token never shows as a broken or
+ * zero counter.
  */
 export function VisitorCount() {
-  const [visitors, setVisitors] = useState<number | null>(null);
+  // `undefined` while asking; `null` once it is clear there is no count to show
+  const [visitors, setVisitors] = useState<number | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/visitors")
       .then((response) => (response.ok ? response.json() : null))
       .then((json) => {
-        if (!cancelled && typeof json?.visitors === "number") setVisitors(json.visitors);
+        if (!cancelled) setVisitors(typeof json?.visitors === "number" ? json.visitors : null);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setVisitors(null);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (visitors === null) return null;
-
   return (
-    <p className="flex items-center justify-center gap-2 animate-in fade-in duration-ui">
-      <Label>Visitors</Label>
-      <Label tone="default">{format.format(visitors)}</Label>
-    </p>
+    <SkeletonReveal
+      loaded={visitors !== undefined}
+      // The label and a count, where they will be
+      skeleton={<div className="mx-auto h-4 w-28 bg-fill-strong" />}
+    >
+      <p className="flex h-4 items-center justify-center gap-2">
+        {typeof visitors === "number" && (
+          <>
+            <Label>Visitors</Label>
+            <Label tone="default">{format.format(visitors)}</Label>
+          </>
+        )}
+      </p>
+    </SkeletonReveal>
   );
 }

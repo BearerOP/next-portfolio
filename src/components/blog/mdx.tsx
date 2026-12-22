@@ -1,4 +1,6 @@
+import path from "node:path";
 import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import sharp from "sharp";
 import { CodeBlock, TextLink } from "@/components/ds";
 import { Clip } from "./clip";
 import { ExitTimingDemo } from "./exit-timing-demo";
@@ -17,6 +19,27 @@ function codeOf(children: ReactNode): string {
  * How Markdown in a post maps onto the design system. Posts are written in
  * plain Markdown; nothing in them carries its own styling.
  */
+/**
+ * A picture in a post. Posts reference images by plain path, so the picture's own size is read
+ * from the file (when it is one of the site's own, under `public/`) and written into the HTML:
+ * the browser then keeps its place before it loads, and the text under it does not move.
+ */
+async function PostImage({ src, alt = "" }: ComponentPropsWithoutRef<"img">) {
+  let width: number | undefined;
+  let height: number | undefined;
+  if (typeof src === "string" && src.startsWith("/") && !src.startsWith("//")) {
+    try {
+      ({ width, height } = await sharp(path.join(process.cwd(), "public", src)).metadata());
+    } catch {
+      // Not on disk here: the picture simply has no reserved place, as before
+    }
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" className="media-mono h-auto w-full border border-line" />
+  );
+}
+
 export const mdxComponents = {
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2 className="mt-4 font-sans text-xl font-semibold tracking-tight" {...props} />
@@ -40,11 +63,7 @@ export const mdxComponents = {
   code: (props: ComponentPropsWithoutRef<"code">) => (
     <code className="break-words border border-line bg-fill px-1 text-xs" {...props} />
   ),
-  img: ({ src, alt = "" }: ComponentPropsWithoutRef<"img">) => (
-    // Posts reference images by plain path, with no dimensions for next/image to use
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} loading="lazy" className="media-mono w-full border border-line" />
-  ),
+  img: PostImage,
   // Interactive figures a post can place by name, e.g. <MenuBlinkDemo />
   MenuBlinkDemo,
   ExitTimingDemo,

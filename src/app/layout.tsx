@@ -1,8 +1,7 @@
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
 import { Caveat, Instrument_Serif } from "next/font/google";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/themeprovider";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { Toaster } from "@/components/ui/sonner";
@@ -62,8 +61,32 @@ const structuredData = {
   ],
 };
 
+// Geist and Geist Mono, from the `geist` package's own files. They are declared here, not imported
+// from `geist/font/*`, for one reason: to name the font shown until they arrive. The package's
+// stand-in for Geist is Arial enlarged by 6%, which on this site's words runs 4.5% wider than Geist
+// (6.5% in headings), so text wrapped one way, then another when the font landed, and the page
+// under it jumped a line. The stand-ins named here are fitted to the site's own text: see
+// "Fallback fonts" in globals.css.
+const geistSans = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  adjustFontFallback: false,
+  fallback: ["Geist Fallback"],
+});
+const geistMono = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Fallback", "ui-monospace", "Menlo", "Monaco", "Courier New", "monospace"],
+});
+
 // Handwriting, used only by the Annotation component
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-hand" });
+
+/** Storage keys copied to <html data-{key}> before first paint. Each is read by a `useSavedChoice`. */
+const SAVED_CHOICES = ["projects-view", "craft-index-layout"];
 
 export default function RootLayout({
   children,
@@ -71,12 +94,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable} ${caveat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${caveat.variable}`} suppressHydrationWarning>
       <head>
         {/* Skip the splash after the first visit of a session, before first paint */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{if(sessionStorage.getItem("splash-seen")||location.pathname!=="/"){document.documentElement.dataset.splash="seen"}sessionStorage.setItem("splash-seen","1")}catch(e){}`,
+          }}
+        />
+        {/* What only the browser knows, on <html> before first paint, so nothing has to change once React
+            arrives: the layouts the visitor chose (see saved-choice.tsx) and which keyboard they have (the
+            command menu's shortcut). The rules that read these are under "Saved choices" in globals.css. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var d=document.documentElement;try{${JSON.stringify(SAVED_CHOICES)}.forEach(function(k){var v=localStorage.getItem(k);if(v)d.setAttribute("data-"+k,v)})}catch(e){}if(!/Mac|iPhone|iPad/.test(navigator.platform))d.setAttribute("data-keys","other")})()`,
           }}
         />
         <script

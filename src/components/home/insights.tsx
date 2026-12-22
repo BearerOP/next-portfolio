@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GraphLight } from "@/components/craft/graph-light";
 import { Label, Panel, PanelSection, Segmented, SkeletonReveal } from "@/components/ds";
 import type { InsightsRange, InsightsSummary } from "@/lib/insights";
@@ -35,6 +35,8 @@ const plural = (count: number, word: string) => `${number.format(count)} ${word}
 
 /** At most this many labels under the chart; a month of them would not fit. */
 const MAX_TICKS = 7;
+/** The chart's height in pixels. Its placeholder and its "no data" note take the same, so none of the three moves the page. */
+const CHART_HEIGHT = 180;
 
 
 /** Change against the previous window, as text. No previous window (all time) or no previous data means no claim. */
@@ -54,14 +56,14 @@ const statTones = {
   visitors: "text-chart-visitors",
 } as const;
 
-function Stat({ label, value, delta, tone = "plain" }: { label: string; value: number; delta?: string; tone?: keyof typeof statTones }) {
+function Stat({ label, value, delta, tone = "plain" }: { label: string; value: number | null; delta?: string; tone?: keyof typeof statTones }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 border-b border-line p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
       <Label>{label}</Label>
       <p className="flex flex-wrap items-baseline gap-x-2">
         {/* The figure takes its series' colour, so the number and its line read as one thing */}
         <span className={cn("font-sans text-2xl font-semibold tabular-nums tracking-tight", statTones[tone])}>
-          {number.format(value)}
+          {value === null ? "--" : number.format(value)}
         </span>
         {delta && <span className="text-caption tabular-nums text-muted-foreground">{delta}</span>}
       </p>
@@ -80,6 +82,52 @@ const LIGHT = {
   wash: 0.6,
   hoverRadius: 70,
 } as const;
+
+/**
+ * The row above the chart: what each line is, and one figure about the period. On a phone the
+ * two are always on two lines, and from `sm` always on one. Left to wrap, the row's height
+ * would depend on how many digits the figure has, and the chart under it would move.
+ */
+function Legend({ children }: { children?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      {/* Each series has its own colour, and the dash still tells them apart without it */}
+      <div className="flex items-center gap-4">
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-0.5 w-4 bg-chart-views" />
+          <Label>Views</Label>
+        </span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="flex w-4 justify-between">
+            <span className="h-0.5 w-1.5 bg-chart-visitors" />
+            <span className="h-0.5 w-1.5 bg-chart-visitors" />
+          </span>
+          <Label>Visitors</Label>
+        </span>
+      </div>
+      {/* The point being read gets its figures in the chart's own card. `h-4` holds the line when there is no figure */}
+      <p className="h-4 truncate text-caption tabular-nums text-muted-foreground" aria-hidden="true">
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Where the chart would be, when there is nothing to draw: the same three rows at the same
+ * heights (legend, chart, dates), with a note on a hatched ground in the chart's place.
+ */
+function ChartNote({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Legend />
+      <div className="flex items-center justify-center bg-hatch" style={{ height: CHART_HEIGHT }}>
+        <p className="border border-line bg-background px-4 py-2 text-xs text-muted-foreground">{children}</p>
+      </div>
+      <div aria-hidden="true" className="h-4" />
+    </div>
+  );
+}
 
 function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
   const [active, setActive] = useState<number | null>(null);
@@ -121,34 +169,14 @@ function Chart({ points, unit }: Pick<InsightsSummary, "points" | "unit">) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        {/* The legend: each series has its own colour, and the dash still tells them apart without it */}
-        <div className="flex items-center gap-4">
-          <span className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-0.5 w-4 bg-chart-views"
-            />
-            <Label>Views</Label>
-          </span>
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="flex w-4 justify-between">
-              <span className="h-0.5 w-1.5 bg-chart-visitors" />
-              <span className="h-0.5 w-1.5 bg-chart-visitors" />
-            </span>
-            <Label>Visitors</Label>
-          </span>
-        </div>
-        {/* The point being read gets its figures in the chart's own card */}
-        <p className="text-caption tabular-nums text-muted-foreground" aria-hidden="true">
-          Peak: {plural(peak, "view")} in {unitName[unit]}
-        </p>
-      </div>
+      <Legend>
+        Peak: {plural(peak, "view")} in {unitName[unit]}
+      </Legend>
 
       <GraphLight
         labels={labels}
         series={series}
-        height={180}
+        height={CHART_HEIGHT}
         format={(value) => number.format(value)}
         pill={false}
         table={false}
@@ -201,8 +229,11 @@ const devices = [
 ] as const;
 
 /**
- * The panel's shape while the numbers load: three figures, the chart, the device row.
- * Box heights mirror the real rows line for line, so the reveal does not move the page.
+ * The panel's shape while the numbers load: three figures, the chart, the device rows.
+ * Measured against the loaded panel at 390px and 1440px: every row here is the height of
+ * the row it stands for (figures 85 each; legend 36 on a phone and 16 from `sm`; chart 180;
+ * dates 16; devices three rows of 20 on a phone and one from `sm`), so the reveal does not
+ * move the page.
  */
 function InsightsSkeleton() {
   return (
@@ -216,13 +247,20 @@ function InsightsSkeleton() {
         ))}
       </div>
       <div className="flex flex-col gap-3 border-b border-line p-4">
-        <div className="h-4 w-40 bg-fill-strong" />
-        <div className="mb-px h-40 bg-fill-strong" />
+        <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
+          <div className="h-4 w-40 bg-fill-strong" />
+          <div className="h-4 w-36 bg-fill-strong" />
+        </div>
+        <div className="bg-fill-strong" style={{ height: CHART_HEIGHT }} />
         <div className="h-4 bg-fill-strong" />
       </div>
       <div className="flex flex-col gap-2 p-4">
         <div className="h-4 w-16 bg-fill-strong" />
-        <div className="h-5 w-64 max-w-full bg-fill-strong" />
+        <div className="grid gap-2 sm:grid-cols-3 sm:gap-6">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="h-5 w-28 bg-fill-strong" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -316,43 +354,44 @@ export function Insights() {
         <Segmented aria-label="Period shown" options={ranges} value={range} onChange={setRange} />
       </PanelSection>
       <SkeletonReveal loaded={state.status !== "loading"} skeleton={<InsightsSkeleton />}>
-      {data && !empty ? (
+      {/* One layout for every outcome. A period with no visits, or no answer at all, keeps the
+          figures, the chart's place and the device rows, so the panel is the same height whatever
+          comes back and a change of period cannot move what is under it */}
+      {state.status !== "loading" && (
         <div className={cn("transition-opacity duration-ui ease-out", pending && "opacity-50")} aria-busy={pending}>
           <div className="grid border-b border-line sm:grid-cols-3">
-            <Stat tone="visitors" label="Visitors" value={data.totals.visitors} delta={change(data.totals.visitors, data.previous?.visitors)} />
-            <Stat tone="views" label="Views" value={data.totals.views} delta={change(data.totals.views, data.previous?.views)} />
-            <Stat label="New visitors" value={data.totals.newVisitors} delta={change(data.totals.newVisitors, data.previous?.newVisitors)} />
+            <Stat tone="visitors" label="Visitors" value={data?.totals.visitors ?? null} delta={data ? change(data.totals.visitors, data.previous?.visitors) : undefined} />
+            <Stat tone="views" label="Views" value={data?.totals.views ?? null} delta={data ? change(data.totals.views, data.previous?.views) : undefined} />
+            <Stat label="New visitors" value={data?.totals.newVisitors ?? null} delta={data ? change(data.totals.newVisitors, data.previous?.newVisitors) : undefined} />
           </div>
           <PanelSection>
-            <Chart points={data.points} unit={data.unit} />
+            {data && !empty ? (
+              <Chart points={data.points} unit={data.unit} />
+            ) : (
+              <ChartNote>{empty ? "No visits recorded in this period yet." : "Insights are unavailable right now."}</ChartNote>
+            )}
           </PanelSection>
           <PanelSection label="Devices">
-            <dl className="flex flex-wrap gap-x-6 gap-y-2">
+            {/* A row each on a phone, a column each from `sm`. Three never fit across a phone, and where they
+                broke depended on the figures; in columns, one count growing a digit does not push the next along */}
+            <dl className="grid gap-2 sm:grid-cols-3 sm:gap-6">
               {devices.map((device) => (
                 <div key={device.key} className="flex items-baseline gap-2">
                   <Label as="dt">{device.label}</Label>
-                  <dd className="text-sm tabular-nums">
-                    {number.format(data.devices[device.key])}
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {share(data.devices[device.key], deviceTotal)}
-                    </span>
+                  <dd className="whitespace-nowrap text-sm tabular-nums">
+                    {data ? number.format(data.devices[device.key]) : "--"}
+                    {data && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {share(data.devices[device.key], deviceTotal)}
+                      </span>
+                    )}
                   </dd>
                 </div>
               ))}
             </dl>
           </PanelSection>
         </div>
-      ) : (
-        <PanelSection>
-          {state.status !== "loading" && (
-            <div className="flex min-h-40 items-center justify-center bg-hatch">
-              <p className="border border-line bg-background px-4 py-2 text-xs text-muted-foreground">
-                {empty ? "No visits recorded in this period yet." : "Insights are unavailable right now."}
-              </p>
-            </div>
-          )}
-        </PanelSection>
       )}
       </SkeletonReveal>
     </Panel>

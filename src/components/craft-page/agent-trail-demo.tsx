@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { AgentTrail, TrailMark, type TrailStep } from "@/components/craft/agent-trail";
 import { Button } from "@/components/ds";
@@ -55,6 +55,21 @@ const steps: TrailStep[] = [
   },
 ];
 
+// The most lines one step opens under itself while it runs
+const lines = Math.max(...steps.map((step) => step.subs?.length ?? 0));
+
+/** Room for the trail at its tallest. A running step opens its lines and closes them when it is
+    done, so the card is a different height at every beat; the room keeps the tallest and the card
+    grows into it from the top, so nothing under the figure moves. Sized in `globals.css`
+    (`figure-trail`) from the list above. */
+export function TrailRoom({ children }: { children: ReactNode }) {
+  return (
+    <div className="figure-trail" style={{ "--trail-rows": steps.length, "--trail-lines": lines } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
 /** The trail as it would sit in a product: part-way through, waiting on its last step. */
 export function AgentTrailFigure({ start = 3, round = 0 }: { start?: number; round?: number }) {
   return (
@@ -75,8 +90,10 @@ export function AgentTrailDemo() {
 
   return (
     <div className="flex flex-col">
-      <div className="flex justify-center bg-hatch px-2 py-8 sm:py-12">
-        <AgentTrailFigure start={round === 0 ? 3 : 0} round={round} />
+      <div className="bg-hatch px-2 py-8 sm:py-12">
+        <TrailRoom>
+          <AgentTrailFigure start={round === 0 ? 3 : 0} round={round} />
+        </TrailRoom>
       </div>
       <div className="-mt-px flex items-center justify-between gap-2 border-t border-line p-4">
         <Button size="sm" variant="secondary" icon={<RotateCcw className="size-4" />} onClick={() => setRound((value) => value + 1)}>

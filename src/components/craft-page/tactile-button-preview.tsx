@@ -50,7 +50,9 @@ export function TactileButtonPreview() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <div className="flex aspect-video w-full items-center justify-center bg-hatch">
+    // `overflow-hidden`: the stage is 240px tall until its script scales it to the box, and a box that
+    // shows its overflow grows to fit it (40px taller than 16:9 on a phone, then back)
+    <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-hatch">
       <Stage<Scene>
         width={480}
         height={240}
