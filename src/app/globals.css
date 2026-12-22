@@ -970,6 +970,16 @@ html[data-keys="other"] .keys-apple {
   border-radius: 50%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  /* It comes after the content (`data-arrived`, set by `Lotus`): a fade and nothing else, in a box
+     that is in its place already. Slower than a panel: it is large, soft and the last thing in.
+     Hidden, not only clear, so nobody can press or tab to a flower that is not there yet */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms var(--ease-out);
+}
+.lotus[data-arrived] {
+  opacity: 1;
+  visibility: visible;
 }
 .lotus[data-lotus="top-left"] {
   left: 0;

@@ -14,6 +14,12 @@ function Gutter({ side, flower }: { side: "left" | "right"; flower: boolean }) {
     >
       {/* Pinned to a corner, so its box holds still while the page's height settles */}
       {flower && <Lotus corner={side === "left" ? "top-left" : "bottom-right"} />}
+      {/* The flower waits for a script to say the content is in. No script: it is simply there */}
+      {flower && (
+        <noscript>
+          <style>{`.lotus { opacity: 1 !important; visibility: visible !important; }`}</style>
+        </noscript>
+      )}
       {/* Hatched strip on the edge that touches the content column */}
       <div
         aria-hidden="true"

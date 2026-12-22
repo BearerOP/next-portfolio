@@ -80,7 +80,7 @@ export function SkeletonReveal({
     const box = host.current;
     const element = content.current;
     if (!box || !element) return;
-    let run: { cancel: () => void } | undefined;
+    let run: { cancel: () => void; finished: Promise<unknown> } | undefined;
     let generate: Awaited<ReturnType<typeof loadDrawRuntime>>["generate"] | undefined;
     let cancelled = false;
 
@@ -89,6 +89,7 @@ export function SkeletonReveal({
       if (name !== undefined) markDrawn(name);
       run = generate?.(element, { mode: "skeleton", duration: DRAW_MS, keys: 3 });
       setStarted(true);
+      return run?.finished;
     });
 
     const observer = new IntersectionObserver(([entry]) => ticket.setVisible(entry.isIntersecting), ON_SCREEN);

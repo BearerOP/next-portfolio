@@ -16,10 +16,19 @@
 const STAGGER_MS = 320;
 /** How long a drawing that is not ready may hold back the ones below it. */
 const MAX_WAIT_MS = 3500;
+/** The splash on a first visit, and a panel's own fade-up, have to finish before anything is measured. */
+const AFTER_SPLASH_MS = 1050;
+const AFTER_ENTRANCE_MS = 380;
+
+/** How long the page's own arrival takes, from the moment a component mounts. */
+export const openingWait = () => (document.documentElement.dataset.splash === "seen" ? AFTER_ENTRANCE_MS : AFTER_SPLASH_MS);
+
+/** What a drawing hands back as it starts: settled once its content is fully in. Nothing, if it could not draw. */
+type Drawing = Promise<unknown> | undefined | void;
 
 interface Entry {
   element: HTMLElement;
-  start: () => void;
+  start: () => Drawing;
   ready: boolean;
   visible: boolean;
   /** When it last came on screen, for the wait limit. */
@@ -36,6 +45,11 @@ export interface QueueTicket {
 const entries = new Set<Entry>();
 let lastStart = -Infinity;
 let timer: number | undefined;
+/** Drawings that have started and are not all in yet. */
+let inFlight = 0;
+/** Callers of `whenContentIsIn` that are still waiting. Each looks again when the queue has moved. */
+const waiting = new Set<() => void>();
+const tell = () => waiting.forEach((look) => look());
 
 const inPageOrder = (a: Entry, b: Entry) =>
   a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
@@ -46,6 +60,11 @@ function again(ms: number) {
 }
 
 function pump() {
+  advance();
+  tell();
+}
+
+function advance() {
   window.clearTimeout(timer);
   const now = performance.now();
 
@@ -64,14 +83,25 @@ function pump() {
 
     entries.delete(entry);
     lastStart = now;
-    entry.start();
+    const drawing = entry.start();
+    if (drawing) {
+      inFlight += 1;
+      const landed = () => {
+        inFlight -= 1;
+        tell();
+      };
+      drawing.then(landed, landed);
+    }
     // The next one down gets its turn a beat later
     return again(STAGGER_MS);
   }
 }
 
-/** Joins the queue. `start` is called once, when it is this drawing's turn. */
-export function joinDrawQueue(element: HTMLElement, start: () => void): QueueTicket {
+/**
+ * Joins the queue. `start` is called once, when it is this drawing's turn; it returns the run's
+ * `finished`, so the queue knows when the content is in.
+ */
+export function joinDrawQueue(element: HTMLElement, start: () => Drawing): QueueTicket {
   const entry: Entry = { element, start, ready: false, visible: false, since: 0 };
   entries.add(entry);
   return {
@@ -92,6 +122,34 @@ export function joinDrawQueue(element: HTMLElement, start: () => void): QueueTic
       again(0);
     },
   };
+}
+
+/** Something on screen is being drawn, or is waiting to be. What is off screen is not waited for. */
+const drawing = () => inFlight > 0 || Array.from(entries).some((entry) => entry.visible);
+
+/**
+ * Calls back once, when the content on screen is in: the splash and the panels' entrances are
+ * over, a beat has passed, and every drawing on screen has finished. For what should come after
+ * the content (the lotus in the margins). On a page with nothing to draw, or on a return to one
+ * that has drawn already, that is the wait alone. Returns a way to stop waiting.
+ */
+export function whenContentIsIn(callback: () => void) {
+  let waited = false;
+  const look = () => {
+    if (!waited || drawing()) return;
+    stop();
+    callback();
+  };
+  const clock = window.setTimeout(() => {
+    waited = true;
+    look();
+  }, openingWait() + STAGGER_MS);
+  const stop = () => {
+    window.clearTimeout(clock);
+    waiting.delete(look);
+  };
+  waiting.add(look);
+  return stop;
 }
 
 /**

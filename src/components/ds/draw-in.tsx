@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { hasDrawn, joinDrawQueue, loadDrawRuntime, markDrawn, ON_SCREEN } from "./draw-queue";
+import { hasDrawn, joinDrawQueue, loadDrawRuntime, markDrawn, ON_SCREEN, openingWait } from "./draw-queue";
 import "@/vendor/transitions-ui-generation/ui-generation.css";
 
 export interface DrawInProps {
@@ -11,10 +11,6 @@ export interface DrawInProps {
   /** Length of the wireframe drawing, in ms. The whole run is a little longer. */
   duration?: number;
 }
-
-/** The splash on a first visit, and a panel's own fade-up, have to finish before anything is measured. */
-const AFTER_SPLASH_MS = 1050;
-const AFTER_ENTRANCE_MS = 380;
 
 /**
  * Draws its content in: a dotted wireframe traced from the content itself
@@ -39,7 +35,7 @@ export function DrawIn({ name, children, duration = 1600 }: DrawInProps) {
   useEffect(() => {
     const element = host.current;
     if (!element || seen) return;
-    let run: { cancel: () => void } | undefined;
+    let run: { cancel: () => void; finished: Promise<unknown> } | undefined;
     let generate: Awaited<ReturnType<typeof loadDrawRuntime>>["generate"] | undefined;
     let timer: number | undefined;
     const show = () => element.setAttribute("data-draw", "done");
@@ -49,13 +45,14 @@ export function DrawIn({ name, children, duration = 1600 }: DrawInProps) {
       show();
       markDrawn(name);
       run = generate?.(element, { mode: "skeleton", duration });
+      return run?.finished;
     });
 
     const observer = new IntersectionObserver(([entry]) => ticket.setVisible(entry.isIntersecting), ON_SCREEN);
     observer.observe(element);
 
-    const wait = document.documentElement.dataset.splash === "seen" ? AFTER_ENTRANCE_MS : AFTER_SPLASH_MS;
-    const settled = new Promise((resolve) => (timer = window.setTimeout(resolve, wait)));
+    // The splash on a first visit, and the panel's own fade-up, have to finish before anything is measured
+    const settled = new Promise((resolve) => (timer = window.setTimeout(resolve, openingWait())));
     let cancelled = false;
     Promise.all([loadDrawRuntime(), document.fonts.ready, settled])
       .then(([module]) => {
