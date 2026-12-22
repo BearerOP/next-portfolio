@@ -7,6 +7,8 @@ import { PhotoWall } from "@/components/photography/photo-wall";
 import photographs from "@/data/photography.json";
 
 export const metadata: Metadata = {
+  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  twitter: { card: "summary_large_image" },
   title: "Photography // Ankit Yadav",
   description: "Photographs by Ankit Yadav: skies, streets and places, taken on the way.",
   alternates: { canonical: "/photography" },
