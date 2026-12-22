@@ -1,108 +1,24 @@
-import { ImageResponse } from "next/og";
-import { quoteCard } from "@/components/ds/tokens";
-import { serifFont } from "./og-font";
-import { getQuote, QUOTE_MARK, quotes } from "./quotes";
+import { pageImageSize, renderPageImage, squareImageSize } from "./page-image";
+import { getQuote, quotes } from "./quotes";
 
 /** Link previews (X, LinkedIn) and a square for Instagram. */
-export const quoteImageSizes = {
-  wide: { width: 1200, height: 630 },
-  square: { width: 1080, height: 1080 },
-} as const;
+export const quoteImageSizes = { wide: pageImageSize, square: squareImageSize } as const;
 
 const pad = (value: number) => String(value).padStart(3, "0");
 
-/** Long quotes are set smaller so every one fits the frame. */
-function quoteSize(length: number) {
-  if (length < 50) return 92;
-  if (length < 90) return 76;
-  if (length < 140) return 62;
-  if (length < 200) return 52;
-  return 44;
-}
-
 /**
- * The picture of one quote: the dark sheet, a ruled frame, the quote in
- * Instrument Serif and its attribution. Returns nothing for an unknown number.
+ * The picture of one quote, in the design every page's link preview has (`page-image.tsx`): the quote
+ * where a title would be and who said it beneath. Returns nothing for an unknown number.
  */
 export async function renderQuoteImage(id: string, shape: keyof typeof quoteImageSizes) {
   const quote = getQuote(id);
   if (!quote) return undefined;
 
-  const { width, height } = quoteImageSizes[shape];
-  const scale = shape === "square" ? 1.15 : 1;
-  const inset = 40;
-
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          padding: inset,
-          background: quoteCard.background,
-          color: quoteCard.foreground,
-          fontFamily: "Instrument Serif",
-          fontStyle: "italic",
-        }}
-      >
-        <div
-          style={{
-            position: "relative",
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            border: `1px solid ${quoteCard.line}`,
-          }}
-        >
-          <svg
-            width={210 * scale}
-            height={156 * scale}
-            viewBox="0 0 105 78"
-            style={{ position: "absolute", left: 48, top: 40 }}
-          >
-            <path d={QUOTE_MARK} fill={quoteCard.mark} />
-          </svg>
-
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "0 88px",
-              textAlign: "center",
-            }}
-          >
-            <div style={{ fontSize: quoteSize(quote.text.length) * scale, lineHeight: 1.18, letterSpacing: "-0.01em" }}>
-              {`“${quote.text}”`}
-            </div>
-            <div style={{ marginTop: 36 * scale, fontSize: 34 * scale, color: quoteCard.muted }}>
-              {`— ${quote.by}`}
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              padding: "18px 28px",
-              borderTop: `1px solid ${quoteCard.line}`,
-              fontSize: 24 * scale,
-              color: quoteCard.muted,
-            }}
-          >
-            <div>{`Quote ${pad(quote.number)} of ${pad(quotes.length)}`}</div>
-            <div>bearerop.in</div>
-          </div>
-        </div>
-      </div>
-    ),
-    {
-      width,
-      height,
-      fonts: await serifFont(),
-    }
-  );
+  return renderPageImage({
+    kind: "quote",
+    shape,
+    label: `Quote ${pad(quote.number)} of ${pad(quotes.length)}`,
+    title: quote.text,
+    description: quote.by,
+  });
 }

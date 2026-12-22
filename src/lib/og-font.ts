@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-// Instrument Serif Italic, the face the name and the quotes are set in on the site (SIL OFL, see
-// src/assets/fonts). Read from disk on first use; the preview pictures are drawn by Node, mostly at build time.
-let serif: Promise<Buffer> | undefined;
+// Poppins Regular, the face of the home page's link preview (SIL OFL, see src/assets/fonts). The page
+// previews and the quote pictures follow it. Read from disk on first use; the pictures are drawn by Node,
+// mostly at build time. The path is written out in full so the build can see which file a route needs.
+let sans: Promise<Buffer> | undefined;
+
+export const loadSans = () => (sans ??= readFile(path.join(process.cwd(), "src/assets/fonts/Poppins-Regular.ttf")));
 
 /** The one font the preview pictures are drawn with. */
-export const loadSerif = () =>
-  (serif ??= readFile(path.join(process.cwd(), "src/assets/fonts/InstrumentSerif-Italic.ttf")));
-
-export const serifFont = async () =>
-  [{ name: "Instrument Serif", data: await loadSerif(), style: "italic" as const, weight: 400 as const }];
+export const sansFont = async () =>
+  [{ name: "Poppins", data: await loadSans(), style: "normal" as const, weight: 400 as const }];

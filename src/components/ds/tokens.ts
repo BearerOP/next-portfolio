@@ -14,15 +14,17 @@ export const graphRamp = {
 export const petalGradient = { from: "#a6c9a9", to: "#8da7ff" } as const;
 
 /**
- * The shareable quote picture (`src/lib/quote-image.tsx`), drawn outside the
- * browser where CSS variables do not exist. Mirrors the dark sheet.
+ * The link preview of a page and the picture of a quote (`src/lib/page-image.tsx`),
+ * drawn outside the browser where CSS variables do not exist. These are the colours
+ * of the home page's hand-made picture (`public/images/ankit-lotus-sage-green.png`),
+ * measured from it, so the two match.
  */
-export const quoteCard = {
-  background: "#0a0a0a",
-  foreground: "#ededed",
-  muted: "#8f8f8f",
-  line: "#2e2e2e",
-  mark: "#1f1f1f",
+export const pageCard = {
+  background: "#ffffff",
+  title: "#17191d",
+  description: "#565b64",
+  credit: "#5b6775",
+  corner: "#333a45",
 } as const;
 
 /** Painted behind an exported JPEG, which has no transparency. */

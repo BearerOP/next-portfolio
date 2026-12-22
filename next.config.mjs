@@ -7,10 +7,10 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   experimental: {
     // Files that server code reads from disk at request time, which the build cannot see by
-    // following imports: the font the preview pictures are drawn with, and the blog posts
-    // (a post's preview picture is drawn on demand).
+    // following imports: the font and the lotus grounds the preview pictures are drawn with,
+    // and the blog posts (a post's preview picture is drawn on demand).
     outputFileTracingIncludes: {
-      '/**': ['./src/assets/fonts/**', './content/blog/**'],
+      '/**': ['./src/assets/fonts/**', './src/assets/og/**', './content/blog/**'],
     },
   },
   images: {
