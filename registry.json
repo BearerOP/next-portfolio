@@ -140,7 +140,7 @@
       "name": "soft-icons",
       "type": "registry:component",
       "title": "Soft Icons",
-      "description": "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them",
+      "description": "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them. Put a different icon in the same place and that one is a swap: it comes in small and blurred as the old one leaves",
       "files": [
         {
           "path": "src/components/craft/soft-icons.tsx",

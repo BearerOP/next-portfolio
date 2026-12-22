@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { SOFT_ICONS, type SoftIconName } from "@/components/craft/soft-icons";
-import { SoftIconGrid } from "./soft-icons-demo";
+import { Segmented } from "@/components/ds";
+import { changes, SoftIconGrid, type Change } from "./soft-icons-demo";
 
 const none = Object.fromEntries(SOFT_ICONS.map(({ name }) => [name, false])) as Record<SoftIconName, boolean>;
 
@@ -10,6 +11,7 @@ const none = Object.fromEntries(SOFT_ICONS.map(({ name }) => [name, false])) as 
 export function SoftIconsPreview() {
   const [shown, setShown] = useState(none);
   const [touched, setTouched] = useState(false);
+  const [change, setChange] = useState<Change>("morph");
 
   useEffect(() => {
     if (touched || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -26,12 +28,17 @@ export function SoftIconsPreview() {
       <div className="w-full max-w-lg border border-line bg-background p-2">
         <SoftIconGrid
           size={32}
+          change={change}
           shown={shown}
           onChange={(next) => {
             setTouched(true);
             setShown(next);
           }}
         />
+        {/* The other way an icon can change: the alternate comes in over it */}
+        <div className="flex justify-center border-t border-line pb-2 pt-4">
+          <Segmented aria-label="How an icon changes" options={changes} value={change} onChange={setChange} />
+        </div>
       </div>
     </div>
   );

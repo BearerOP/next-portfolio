@@ -186,7 +186,13 @@ export function AgentTrail({
                   data-down={last && shown.length === 0 ? undefined : index < run.at || shown.length > 0 ? "on" : "off"}
                 >
                   <span className="at__node" data-ask={waits ? "" : undefined}>
-                    {state === "done" ? <Tick /> : state === "running" ? <Ring /> : null}
+                    {/* Both marks, one over the other: the tick comes in as the ring leaves */}
+                    <span className="at__mark" data-on={state === "running" ? "" : undefined}>
+                      <Ring />
+                    </span>
+                    <span className="at__mark" data-on={state === "done" ? "" : undefined}>
+                      <Tick />
+                    </span>
                   </span>
                 </span>
                 {reached && subs.length > 0 ? (
@@ -287,10 +293,13 @@ const css = `
 .at__rail:not([data-up])::before,.at__rail:not([data-down])::after{display:none}
 .at__rail[data-up="on"]::before,.at__rail[data-down="on"]::after{background:var(--at-blue)}
 
-.at__node{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.55em;height:1.55em;border-radius:50%;color:var(--at-blue);transition:background-color .3s}
+.at__node{display:grid;place-items:center;box-sizing:border-box;width:1.55em;height:1.55em;border-radius:50%;color:var(--at-blue);transition:background-color .3s}
 .at__node svg{width:1em;height:1em}
+.at__node .at-spin{width:1.55em;height:1.55em}
+.at__mark{grid-area:1/1;display:flex;opacity:0;transform:scale(.25);filter:blur(4px);will-change:transform;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),filter .2s cubic-bezier(.23,1,.32,1)}
+.at__mark[data-on]{opacity:1;transform:none;filter:none}
+.at__mark:not([data-on]) .at-spin{animation-play-state:paused}
 .at__step[data-state="done"] .at__node{background:color-mix(in srgb,var(--at-blue) 24%,var(--at-card))}
-.at__step[data-state="running"] .at__node svg{width:1.55em;height:1.55em}
 .at__step[data-state="pending"] .at__node,.at__step[data-state="waiting"] .at__node{width:1em;height:1em;border:.12em solid var(--at-rail)}
 .at__node[data-ask]{width:1.45em!important;height:1.45em!important;border:.13em dashed var(--at-amber)!important}
 .at__step[data-state="waiting"] .at__node[data-ask]{animation:at-turn 6s linear infinite}

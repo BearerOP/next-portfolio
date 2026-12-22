@@ -1029,15 +1029,12 @@ export function MemoryBoard({
 
         {fullscreen ? (
           <button type="button" className="mb__full" onClick={expand} aria-pressed={full} aria-label={full ? "Leave full screen" : "Full screen"}>
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d={full ? "M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5" : "M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"}
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {/* Both drawings, one over the other: the one that applies comes in as the other leaves */}
+            {["M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10", "M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5"].map((d, leave) => (
+              <svg key={d} viewBox="0 0 16 16" fill="none" aria-hidden="true" data-on={full === Boolean(leave) ? "" : undefined}>
+                <path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ))}
           </button>
         ) : null}
 
@@ -1116,11 +1113,12 @@ const css = `
 .mb__card[data-active] .mb__photo{box-shadow:0 0 0 2px var(--mb-string),var(--mb-shadow)}
 .mb__caption{position:absolute;left:.4em;top:100%;margin-top:.5em;font-size:max(10px,.85cqw);color:var(--mb-dim);white-space:nowrap}
 
-.mb__full{position:absolute;right:max(10px,1.2cqw);top:max(10px,1.2cqw);z-index:4;display:flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;padding:0;border:0;border-radius:.7em;background:var(--mb-card);color:var(--mb-dim);box-shadow:0 0 0 1px var(--mb-edge);font-size:max(12px,1cqw);cursor:pointer;transition:color .2s,transform .15s}
+.mb__full{position:absolute;right:max(10px,1.2cqw);top:max(10px,1.2cqw);z-index:4;display:grid;place-items:center;width:2.2em;height:2.2em;padding:0;border:0;border-radius:.7em;background:var(--mb-card);color:var(--mb-dim);box-shadow:0 0 0 1px var(--mb-edge);font-size:max(12px,1cqw);cursor:pointer;transition:color .2s,transform .15s}
 .mb__full:hover,.mb__full:focus-visible{color:var(--mb-ink);outline:none}
 .mb__full:focus-visible{box-shadow:0 0 0 2px var(--mb-string)}
 .mb__full:active{transform:scale(.94)}
-.mb__full svg{width:1.1em;height:1.1em}
+.mb__full svg{grid-area:1/1;width:1.1em;height:1.1em;opacity:0;transform:scale(.25);filter:blur(4px);will-change:transform;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),filter .2s cubic-bezier(.23,1,.32,1)}
+.mb__full svg[data-on]{opacity:1;transform:none;filter:none}
 .mb__you{position:absolute;left:0;top:0;z-index:4;padding:.35em .6em;border-radius:.6em;background:var(--mb-card);box-shadow:0 0 0 1px var(--mb-edge),0 4px 10px -4px rgb(0 0 0/.25);font-size:11px;font-weight:600;letter-spacing:.04em;pointer-events:none;opacity:0!important;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .2s}
 .mb__you[data-on]{opacity:1!important}
 

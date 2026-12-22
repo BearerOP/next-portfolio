@@ -106,7 +106,15 @@ function Pill({
 }) {
   const inner = (
     <>
-      {status === "running" ? <Spinner /> : <Check strokeWidth={2.6} aria-hidden="true" />}
+      {/* Both marks, one over the other: the tick comes in as the spinner leaves */}
+      <span className="fs-pill__mark">
+        <span data-for="running">
+          <Spinner />
+        </span>
+        <span data-for="done">
+          <Check strokeWidth={2.6} aria-hidden="true" />
+        </span>
+      </span>
       {status === "running" ? "Running" : "Done"}
     </>
   )
@@ -960,6 +968,10 @@ const css = `
 .fs-pill[data-status="running"]{background:color-mix(in srgb,var(--fs-blue) 16%,transparent);color:var(--fs-blue-ink)}
 .fs-pill[data-status="done"]{color:var(--fs-green)}
 .fs-pill svg{width:1em;height:1em}
+.fs-pill__mark{display:inline-grid;place-items:center;flex:none}
+.fs-pill__mark>span{grid-area:1/1;display:flex;opacity:0;transform:scale(.25);filter:blur(4px);will-change:transform;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),filter .2s cubic-bezier(.23,1,.32,1)}
+.fs-pill[data-status="running"] [data-for="running"],.fs-pill[data-status="done"] [data-for="done"]{opacity:1;transform:none;filter:none}
+.fs-pill[data-status="done"] .fs-spin{animation-play-state:paused}
 button.fs-pill:hover{filter:brightness(1.12)}
 .fs-spin{width:1em;height:1em;animation:fs-spin .9s linear infinite}
 .fs-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;box-sizing:border-box;padding:.12em .45em;border-radius:.4em;background:var(--fs-well);color:var(--fs-dim);font:inherit;font-size:.82em}

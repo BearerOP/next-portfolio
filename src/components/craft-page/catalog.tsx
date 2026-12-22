@@ -302,13 +302,13 @@ export const catalog: readonly CraftEntry[] = [
     sourceFile: "soft-icons.tsx",
     isNew: true,
     description:
-      "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them",
+      "Twelve solid icons with every end and corner rounded off, each with an alternate it turns into: sound and mute, a sidebar open and closed, expand and collapse, sun and moon, fire and water. Nothing is swapped: the same shapes move to their new places on a spring. One colour, the colour of the text around them. Click any of them. Put a different icon in the same place and that one is a swap: it comes in small and blurred as the old one leaves",
     demo: <SoftIconsDemo />,
     stage: "fill",
     steps: [
       {
         title: "Copy and paste the following code into your project.",
-        body: "One file: the twelve icons, the morph and the toggle button. No dependencies beyond React, and no Tailwind needed.",
+        body: "One file: the twelve icons, the morph, the swap and the toggle button. No dependencies beyond React, and no Tailwind needed.",
         listings: { usage: snippets.softIconsUsage, source: snippets.softIconsSource },
       },
     ],
@@ -318,10 +318,11 @@ export const catalog: readonly CraftEntry[] = [
       { title: "A morph, not a swap", description: "Both states of an icon are the same path commands with different numbers, so every point travels: sound waves straighten into a cross, the sun's disc grows and a bite turns it into a moon, a flame's notch fills out into a drop" },
       { title: "Soft edges", description: "Shapes are filled solid and drawn with a heavy round outline, so no corner comes to a point; lines end round. A stroke through a solid shape clears a gap for itself" },
       { title: "On a spring", description: "The change overshoots a little and settles, and it can be turned back mid-way from wherever it has got to" },
+      { title: "A swap, when it is another icon", description: "SoftIconSwap is a place for one icon that can be given a different one: the new one comes in from a quarter of its size, transparent and through a 4px blur, while the old one leaves the same way, both at once in a box that stays one icon big. Set change to swap on a toggle and an icon reaches its own alternate that way too" },
       { title: "One colour", description: "Everything is drawn in currentColor, so it takes the text colour of wherever it sits, in any theme" },
       { title: "Icon or button", description: "SoftIcon is the drawing, driven by one boolean; SoftIconToggle is a button around it that keeps the state, names itself for each state, and gives when pressed" },
       { title: "Any size, any weight", description: "It is 1em unless given a size, and the line weight is a prop" },
-      { title: "Respects reduced motion", description: "The icon changes at once, with no movement" },
+      { title: "Respects reduced motion", description: "A morph changes at once, with no movement; a swap only cross-fades" },
     ],
     props: {
       columns: ["Prop", "Type", "Default", "Description"],
@@ -332,7 +333,7 @@ export const catalog: readonly CraftEntry[] = [
         ["weight", "number", "2.2", "Line weight on the 24 grid; filled shapes are rounded by a little more"],
         ["label", "string", "the state's name", 'Read out for the icon; pass "" inside a labelled button'],
       ],
-      note: "SoftIconToggle takes name, alt or defaultAlt, onChange, size (24), weight, labels (a pair, one for each state), disabled, and style for --si-pad, --si-radius and --si-hover. SOFT_ICONS lists the twelve with the names of both states.",
+      note: "SoftIconSwap takes name, alt, change (morph or swap; morph by default), size, weight, label, className and style: change its name and the icons swap. SoftIconToggle takes name, alt or defaultAlt, onChange, change, size (24), weight, labels (a pair, one for each state), disabled, and style for --si-pad, --si-radius and --si-hover. SOFT_ICONS lists the twelve with the names of both states.",
     },
   },
   {

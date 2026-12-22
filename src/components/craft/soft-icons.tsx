@@ -1,7 +1,7 @@
 // soft-icons.tsx
 "use client"
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type SVGAttributes } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type SVGAttributes } from "react"
 
 type Pair<T> = readonly [T, T]
 type Layer = {
@@ -245,6 +245,7 @@ export type SoftIconProps = Omit<SVGAttributes<SVGSVGElement>, "name"> & {
  * One of twelve solid icons with every end and corner rounded off, in the text colour.
  * Each has an alternate, and `alt` morphs it there and back: the same lines
  * move, so nothing is swapped. Honors `prefers-reduced-motion` by changing at once.
+ * To put a different icon in its place, use `SoftIconSwap`.
  */
 export function SoftIcon({ name, alt = false, size, weight = 2.2, label, style, ...props }: SoftIconProps) {
   const id = useId()
@@ -291,6 +292,105 @@ export function SoftIcon({ name, alt = false, size, weight = 2.2, label, style, 
   )
 }
 
+// One icon giving way to another: the new one comes in from a quarter of its size, transparent
+// and blurred, while the old one leaves the same way, both at once
+const AWAY = { opacity: "0", transform: "scale(0.25)", filter: "blur(4px)" }
+const HERE = { opacity: "1", transform: "scale(1)", filter: "blur(0px)" }
+const SWAP = { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
+
+/** Sends one face of a swap in or out, from wherever it is at this instant. */
+function fly(face: HTMLElement, arriving: boolean, gone?: () => void) {
+  const now = getComputedStyle(face)
+  const running = face.getAnimations()
+  // A face just put on stage starts from away; one turned round mid-way carries on from where it has got to
+  const from =
+    arriving && running.length === 0
+      ? AWAY
+      : { opacity: now.opacity, transform: now.transform === "none" ? HERE.transform : now.transform, filter: now.filter === "none" ? HERE.filter : now.filter }
+  const to = arriving ? HERE : AWAY
+  running.forEach((animation) => animation.cancel())
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const frames = still ? [{ opacity: from.opacity }, { opacity: to.opacity }] : [from, to]
+  // One that has left stays away until it is taken off the stage; one that has arrived goes back to being plain
+  const animation = face.animate(frames, { ...SWAP, fill: arriving ? "none" : "forwards" })
+  if (gone) animation.onfinish = gone
+}
+
+type Face = { id: number; name: SoftIconName; alt: boolean }
+
+export type SoftIconSwapProps = {
+  name: SoftIconName
+  /** Show the alternate. */
+  alt?: boolean
+  /**
+   * How a change of `alt` is shown. "morph": the icon's own lines move to the alternate.
+   * "swap": the alternate comes in over it, the way a different icon would.
+   */
+  change?: "morph" | "swap"
+  size?: number
+  weight?: number
+  /** Read out in place of the state's own name; pass "" inside a labelled button. */
+  label?: string
+  className?: string
+  style?: CSSProperties
+}
+
+/**
+ * A place for one soft icon, which can be given another. When `name` changes the old icon
+ * leaves as the new one arrives: scale 0.25 to 1, opacity 0 to 1 and a 4px blur clearing,
+ * the old one the same in reverse, both in one box that stays the size of one icon.
+ * Changed again before it is done, each turns round from where it is. A change of `alt`
+ * still morphs, unless `change="swap"`. Under `prefers-reduced-motion` it only cross-fades.
+ */
+export function SoftIconSwap({ name, alt = false, change = "morph", size, weight, label, className, style }: SoftIconSwapProps) {
+  // Every icon on stage: the one showing, and any still on their way out
+  const [stage, setStage] = useState<{ faces: Face[]; showing: number }>(() => ({ faces: [{ id: 0, name, alt }], showing: 0 }))
+  const nodes = useRef(new Map<number, HTMLSpanElement>())
+  const shown = useRef(0)
+
+  const top = stage.faces.find((face) => face.id === stage.showing) ?? stage.faces[0]
+  if (top.name !== name || top.alt !== alt) {
+    if (top.name === name && change === "morph") {
+      // The same icon turning into its alternate: its own lines move
+      setStage({ ...stage, faces: stage.faces.map((face) => (face === top ? { ...face, alt } : face)) })
+    } else {
+      // Another icon comes in over this one. If it is one still on its way out, it turns back
+      const back = stage.faces.find((face) => face.name === name && face.alt === alt)
+      const id = Math.max(...stage.faces.map((face) => face.id)) + 1
+      setStage(back ? { ...stage, showing: back.id } : { faces: [...stage.faces, { id, name, alt }], showing: id })
+    }
+  }
+
+  useLayout(() => {
+    if (shown.current === stage.showing) return
+    shown.current = stage.showing
+    nodes.current.forEach((face, id) => {
+      if (id === stage.showing) fly(face, true)
+      else fly(face, false, () => setStage((value) => ({ ...value, faces: value.faces.filter((other) => other.id !== id || other.id === value.showing) })))
+    })
+  }, [stage.showing])
+
+  return (
+    <span className={className} style={{ display: "inline-grid", placeItems: "center", flex: "none", lineHeight: 0, verticalAlign: "-0.125em", ...style }}>
+      {stage.faces.map((face) => (
+        <span
+          key={face.id}
+          ref={(node) => {
+            if (node) nodes.current.set(face.id, node)
+            else nodes.current.delete(face.id)
+          }}
+          aria-hidden={face.id === stage.showing ? undefined : true}
+          // On its own layer throughout: one handed to the compositor only for the swap can land a pixel off when it is handed back
+          style={{ gridArea: "1 / 1", display: "block", lineHeight: 0, willChange: "transform" }}
+        >
+          <SoftIcon name={face.name} alt={face.alt} size={size} weight={weight} label={face.id === stage.showing ? label : ""} style={{ display: "block" }} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export type SoftIconToggleProps = {
   name: SoftIconName
   /** Controlled: whether the alternate is showing. */
@@ -303,6 +403,8 @@ export type SoftIconToggleProps = {
   weight?: number
   /** What the button is called in each state; the icon's own names if left out. */
   labels?: Pair<string>
+  /** "morph" (the default) moves the icon's lines to its alternate; "swap" brings the alternate in over it. */
+  change?: "morph" | "swap"
   disabled?: boolean
   className?: string
   /** For the --si-* variables: pad, radius, hover. */
@@ -318,6 +420,7 @@ export function SoftIconToggle({
   size = 24,
   weight,
   labels,
+  change,
   disabled,
   className,
   style,
@@ -340,7 +443,7 @@ export function SoftIconToggle({
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <SoftIcon name={name} alt={shown} size={size} weight={weight} label="" />
+      <SoftIconSwap name={name} alt={shown} change={change} size={size} weight={weight} label="" />
     </button>
   )
 }
