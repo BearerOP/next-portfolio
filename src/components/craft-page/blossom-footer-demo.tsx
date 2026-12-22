@@ -10,7 +10,7 @@ import {
   type BlossomPalette,
   type BlossomWind,
 } from "@/components/craft/blossom-footer";
-import { Button, Label, Segmented, Select, Slider } from "@/components/ds";
+import { Button, IconSwap, Label, Segmented, Select, Slider } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
 export const layouts = [
@@ -166,7 +166,7 @@ export function BlossomActions({ studio, className }: { studio: BlossomStudio; c
         <Button
           size="sm"
           variant="secondary"
-          icon={studio.copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+          icon={<IconSwap name={studio.copied ? "check" : "copy"}>{studio.copied ? <Check className="size-4" /> : <Copy className="size-4" />}</IconSwap>}
           onClick={() => void studio.copy()}
         >
           {studio.copied ? "Copied" : "Copy props"}

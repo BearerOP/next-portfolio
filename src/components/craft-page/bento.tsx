@@ -3,7 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Button } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import type { BentoId } from "./bento-frame";
 import {
@@ -115,7 +115,7 @@ function TileVideo({ src, label }: { src: string; label: string }) {
             else element.pause();
           }}
           aria-label={playing ? `Pause ${label}` : `Play ${label}`}
-          icon={playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          icon={<IconSwap name={playing ? "pause" : "play"}>{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</IconSwap>}
         />
       </div>
     </div>

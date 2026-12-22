@@ -4,7 +4,7 @@ import { Check, ChevronDown, Copy, FileText, Share } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChatGPTIcon, ClaudeIcon, CursorIcon, GrokIcon, SciraIcon, V0Icon, XIcon } from "@/components/brand-icons";
-import { Button, Menu, type MenuItem } from "@/components/ds";
+import { Button, IconSwap, Menu, type MenuItem } from "@/components/ds";
 import { GithubMark } from "@/components/github-mark";
 import { shareItems } from "@/components/share-items";
 import { siteUrl } from "@/lib/site";
@@ -60,7 +60,7 @@ export function CraftActions({ entry }: { entry: CraftEntry }) {
     <div className="flex items-center gap-2">
       {/* Two halves of one control: the action, and the other places it can go */}
       <div className="flex items-center">
-        <Button size="sm" onClick={copy} icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />}>
+        <Button size="sm" onClick={copy} icon={<IconSwap name={copied ? "check" : "copy"}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</IconSwap>}>
           {copied ? "Copied" : "Copy page"}
         </Button>
         <div className="-ml-px flex">

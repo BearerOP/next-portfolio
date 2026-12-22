@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Button } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
@@ -66,7 +66,7 @@ export function ThemeToggle() {
       // Light switches on, dark switches off
       dataAttributes={{ "data-sound": isDark ? "toggleOn" : "toggleOff" }}
       aria-label={`Switch to ${next} theme`}
-      icon={isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+      icon={<IconSwap name={isDark ? "moon" : "sun"}>{isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}</IconSwap>}
     />
   );
 }

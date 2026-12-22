@@ -4,7 +4,7 @@ import { Loader2, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { holdAmbientSound } from "@/components/ambient-sound";
-import { Button } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 
 /*
  * Spotify's embed, driven by its iFrame API
@@ -174,13 +174,15 @@ export function useSpotifyPlayer(songUrl: string, title: string) {
       aria-label={playing ? `Pause ${title}` : `Play ${title}`}
       disabled={status === "loading"}
       icon={
-        status === "loading" ? (
-          <Loader2 className="size-4 motion-safe:animate-spin" />
-        ) : playing ? (
-          <Pause className="size-4" />
-        ) : (
-          <Play className="size-4" />
-        )
+        <IconSwap name={status === "loading" ? "loading" : playing ? "pause" : "play"}>
+          {status === "loading" ? (
+            <Loader2 className="size-4 motion-safe:animate-spin" />
+          ) : playing ? (
+            <Pause className="size-4" />
+          ) : (
+            <Play className="size-4" />
+          )}
+        </IconSwap>
       }
     />
   ) : null;

@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 
 interface ClipProps {
   /** A 16:9 clip, already framed (a phone on a desk, a screen recording). */
@@ -50,7 +50,7 @@ export function Clip({ src, label, caption }: ClipProps) {
           size="sm"
           onClick={toggle}
           aria-label={playing ? `Pause: ${label}` : `Play: ${label}`}
-          icon={playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          icon={<IconSwap name={playing ? "pause" : "play"}>{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</IconSwap>}
         />
       </figcaption>
     </figure>

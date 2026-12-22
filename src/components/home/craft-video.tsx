@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
 interface CraftVideoProps {
@@ -49,7 +49,7 @@ export function CraftVideo({ src, label, inColour = false }: CraftVideoProps) {
           size="sm"
           onClick={toggle}
           aria-label={playing ? `Pause ${label}` : `Play ${label}`}
-          icon={playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          icon={<IconSwap name={playing ? "pause" : "play"}>{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</IconSwap>}
         />
       </div>
     </div>

@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
+import { IconSwap } from "./icon-swap";
 
 export interface CodeBlockProps {
   code: string;
@@ -47,7 +48,7 @@ export function CodeBlock({ code, collapsible = false }: CodeBlockProps) {
             onClick={copy}
             dataAttributes={{ "data-sound": "copy" }}
             aria-label={copied ? "Copied" : "Copy code"}
-            icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            icon={<IconSwap name={copied ? "check" : "copy"}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</IconSwap>}
           />
         </div>
       </div>

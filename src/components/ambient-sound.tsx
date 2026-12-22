@@ -2,7 +2,7 @@
 
 import { Volume2, VolumeX } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, Tooltip } from "@/components/ds";
+import { Button, IconSwap, Tooltip } from "@/components/ds";
 import { setSoundMuted, useSoundMuted } from "@/components/ui/sound";
 import { isSoundMuted } from "@/hooks/use-sound";
 
@@ -108,7 +108,7 @@ export function SoundSwitch() {
         aria-label={muted ? "Turn sounds on" : "Turn sounds off"}
         // It answers for itself: a swoosh as the sound comes back, nothing as it goes
         dataAttributes={{ "data-sound": "none" }}
-        icon={muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+        icon={<IconSwap name={muted ? "off" : "on"}>{muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}</IconSwap>}
       />
     </Tooltip>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Download, GripVertical, RotateCcw } from "lucide-react";
+import { IconSwap } from "@/components/ds";
 import { Button, Segmented } from "@/components/stageshow/kit/controls";
 import { Stage } from "@/components/stageshow/kit/stage";
 import type { Act } from "@/components/stageshow/kit/act";
@@ -173,7 +174,7 @@ export function SplitDemo() {
                 data-target="download"
                 data-cursor="pointer"
                 variant="primary"
-                icon={done ? <Check size={14} /> : <Download size={14} />}
+                icon={<IconSwap name={done ? "check" : "download"}>{done ? <Check size={14} /> : <Download size={14} />}</IconSwap>}
               >
                 {done ? "Saved" : "Download"}
               </Button>

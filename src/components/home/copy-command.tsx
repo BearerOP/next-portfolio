@@ -1,10 +1,9 @@
 "use client";
 
 import { Check, Terminal } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, motionTokens } from "@/components/ds";
+import { Button, IconSwap } from "@/components/ds";
 
 const COMMAND = "npm i -g ankit-cli && ankit";
 
@@ -28,19 +27,10 @@ export function CopyCommand() {
       aria-label="Copy install command"
       dataAttributes={{ "data-sound": "copy" }}
       icon={
-        // The icon swap is the confirmation: blur masks the crossfade
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={copied ? "check" : "terminal"}
-            initial={{ opacity: 0, scale: 0.9, filter: "blur(2px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, scale: 0.9, filter: "blur(2px)" }}
-            transition={motionTokens.popover}
-            className="flex"
-          >
-            {copied ? <Check className="size-4" /> : <Terminal className="size-4" />}
-          </motion.span>
-        </AnimatePresence>
+        // The icon swap is the confirmation
+        <IconSwap name={copied ? "check" : "terminal"}>
+          {copied ? <Check className="size-4" /> : <Terminal className="size-4" />}
+        </IconSwap>
       }
     >
       npx ankit

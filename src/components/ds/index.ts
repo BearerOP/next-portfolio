@@ -6,6 +6,7 @@ export { DataTable, type DataTableProps } from "./data-table";
 export { Disclosure, type DisclosureProps } from "./disclosure";
 export { DrawIn, type DrawInProps } from "./draw-in";
 export { Focus, type FocusProps } from "./focus";
+export { IconSwap, type IconSwapProps } from "./icon-swap";
 export { Label, type LabelProps } from "./label";
 export { Lotus, type LotusProps } from "./lotus";
 export { Menu, type MenuItem, type MenuProps } from "./menu";

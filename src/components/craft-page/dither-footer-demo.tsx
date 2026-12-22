@@ -3,7 +3,7 @@
 import { Check, Copy, ImageUp, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DitherFooter, INK_PAPER, TIMES } from "@/components/craft/dither-footer";
-import { Button, Label, Segmented, Slider } from "@/components/ds";
+import { Button, IconSwap, Label, Segmented, Slider } from "@/components/ds";
 
 export const DITHER_IMAGE = "/crafts/dither-footer/blue-hour.webp";
 export const DITHER_BUTTERFLY = "/crafts/dither-footer/butterfly.webp";
@@ -232,7 +232,7 @@ export function DitherFooterDemo() {
           <Button
             size="sm"
             variant="secondary"
-            icon={copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            icon={<IconSwap name={copied ? "check" : "copy"}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</IconSwap>}
             onClick={() => void copy()}
           >
             {copied ? "Copied" : "Copy props"}

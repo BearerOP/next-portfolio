@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { Button, Label, motionTokens } from "@/components/ds";
+import { Button, IconSwap, Label, motionTokens } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
 export interface RulerItem {
@@ -145,7 +145,7 @@ export function RulerNav({ side, label, title, items, currentAs, scroll = false,
                 onClick={togglePin}
                 aria-pressed={pinned}
                 aria-label={pinned ? `Let ${title.toLowerCase()} fold away` : `Keep ${title.toLowerCase()} open`}
-                icon={pinned ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+                icon={<IconSwap name={pinned ? "close" : "open"}>{pinned ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}</IconSwap>}
               />
             </span>
           )}

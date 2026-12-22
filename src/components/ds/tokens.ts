@@ -67,6 +67,8 @@ export const motionTokens = {
   enter: { duration: 0.3, ease: [0.23, 1, 0.32, 1] },
   /** Small popovers and tooltips */
   popover: { duration: 0.15, ease: [0.23, 1, 0.32, 1] },
+  /** One icon giving way to another (`IconSwap`): `duration-ui` on `ease-out` */
+  swap: { duration: 0.2, ease: [0.23, 1, 0.32, 1] },
 } as const;
 
 /**
