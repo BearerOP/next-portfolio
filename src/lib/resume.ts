@@ -289,7 +289,7 @@ export const projects = [
     category: "Your AI Fashion Stylist",
     description: "Elara is a fashion styling application that helps users discover their personal style through an engaging onboarding experience. The platform includes a Try-on feature with interactive card swiping, style preferences, and a chat interface for personalized fashion recommendations.",
     longDescription: "Elara is a fashion styling application that helps users discover their personal style through an engaging onboarding experience. The platform includes a multi-step onboarding flow with interactive card swiping, style preferences, and a chat interface for personalized fashion recommendations.",
-    image: "/images/projects/elara.webp",
+    image: "/images/projects/elara-app.webp",
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", " Motion"],
     githubUrl: "https://github.com/BearerOP/elara",
     liveUrl: "https://joinelara.com",
