@@ -161,7 +161,7 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
   const totalsSql = `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(is_new), 0) AS fresh
                      FROM page_views WHERE ${window.where}`;
 
-  const [series, current, previous, devices] = await turso.batch(
+  const [series, current, previous, devices, baseline] = await turso.batch(
     [
       {
         sql: `SELECT ${window.bucket} AS bucket, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors
@@ -176,6 +176,7 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
               FROM page_views WHERE ${window.where} GROUP BY device`,
         args: window.current,
       },
+      "SELECT visitors, views FROM insights_baseline WHERE id = 1",
     ],
     "read"
   );
@@ -198,11 +199,22 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
     if (device in deviceCounts) deviceCounts[device as Device] = Number(row.visitors);
   }
 
+  // All time starts before this table did: its totals take in the visits counted elsewhere first
+  // (the baseline). The chart still begins with the first stored day, having no days for those.
+  const all = totals(current.rows[0]);
+  if (range === "all") {
+    const extra = { visitors: Number(baseline.rows[0]?.visitors ?? 0), views: Number(baseline.rows[0]?.views ?? 0) };
+    all.visitors += extra.visitors;
+    all.views += extra.views;
+    // Every one of those visitors was new then
+    all.newVisitors += extra.visitors;
+  }
+
   return {
     range,
     unit: window.unit,
     points,
-    totals: totals(current.rows[0]),
+    totals: all,
     previous: window.previous ? totals(previous.rows[0]) : null,
     devices: deviceCounts,
   };
@@ -210,7 +222,9 @@ export async function getSummary(range: InsightsRange = "7d"): Promise<InsightsS
 
 /**
  * Every visit counted so far, for the footer: what this table holds plus the
- * baseline. Pass the totals another counter reports (Vercel Web Analytics,
+ * baseline. The baseline holds the visits Vercel Web Analytics counted
+ * before this table existed (22–30 Nov 2026: 68 visitors, 95 views, read off
+ * its dashboard on 22 Dec 2026). Pass the totals another counter reports (Vercel Web Analytics,
  * while it still has them) and the baseline is raised whenever that counter
  * is ahead, so the figure shown is the larger of the two and never falls
  * back when the other counter forgets its history.
