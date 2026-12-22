@@ -42,7 +42,7 @@ export default function Prototype() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="Prototypes" meta="Not in Craft yet">
             <ul className="flex flex-col">

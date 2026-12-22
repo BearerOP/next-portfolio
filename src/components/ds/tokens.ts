@@ -10,9 +10,6 @@ export const graphRamp = {
   dark: ["#161616", "#333333", "#5c5c5c", "#9a9a9a", "#ededed"],
 } as const;
 
-/** The petal's leaf-to-sky gradient. The one soft colour on the sheet. */
-export const petalGradient = { from: "#a6c9a9", to: "#8da7ff" } as const;
-
 /**
  * The link preview of a page and the picture of a quote (`src/lib/page-image.tsx`),
  * drawn outside the browser where CSS variables do not exist. These are the colours
@@ -43,6 +40,21 @@ export const backdrops = [
   { id: "blush", name: "Blush", angle: 135, stops: ["#fde2d2", "#f9b7a7", "#f58fa0"] },
   { id: "paper", name: "Paper", angle: 180, stops: ["#fafafa", "#e4e4e4"] },
   { id: "ink", name: "Ink", angle: 160, stops: ["#2a2d35", "#0c0d10"] },
+] as const;
+
+/**
+ * The colours the `Lotus` in the margins steps through, one per press, as CSS filter
+ * values for its petals: degrees of `hue-rotate()` and a `saturate()` factor. The first
+ * is the picture as it was painted (the sage green of the link previews) and takes no
+ * filter. The others were picked on both sheets; they need the extra saturation because
+ * turning the hue of a pale green leaves it paler still.
+ */
+export const lotusTints = [
+  { name: "sage", hue: 0, saturate: 1 },
+  { name: "pink", hue: 240, saturate: 1.5 },
+  { name: "blue", hue: 90, saturate: 1.5 },
+  { name: "peach", hue: 270, saturate: 1.5 },
+  { name: "lilac", hue: 180, saturate: 1.5 },
 ] as const;
 
 /** Motion values for Motion (JS) animations. Mirrors the CSS tokens. */

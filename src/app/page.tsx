@@ -37,7 +37,7 @@ export default function Home() {
     <>
       <Navbar />
       <HashAnchor />
-      <PageFrame>
+      <PageFrame lotus="corners">
         <main className="flex flex-col gap-6">
           {sections.map((Section, index) => (
             <Reveal key={Section.name} index={index}>

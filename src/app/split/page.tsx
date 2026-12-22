@@ -17,7 +17,7 @@ export default function Split() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <SplitTool />
           <SplitGuide />

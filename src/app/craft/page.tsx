@@ -17,7 +17,7 @@ export default function Craft() {
   return (
     <>
       <Navbar />
-      <PageFrame width="wide" petals="few">
+      <PageFrame width="wide">
         <CraftIndex />
         <SiteFooter />
       </PageFrame>

@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <PageFrame>
+      <PageFrame lotus="corner">
         <main>
           <Panel
             label="Error 404"

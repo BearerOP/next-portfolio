@@ -49,8 +49,8 @@
     /* The one accent: the verified badge and "New" markers */
     --highlight: 217 91% 53%;
 
-    /* The Insights chart, the one place data is drawn in colour. Its two colours are the
-       petal's (tokens.ts): the sky blue for views, the leaf green for visitors, deepened
+    /* The Insights chart, the one place data is drawn in colour. A sky blue for views and
+       a leaf green for visitors (the green is close to the lotus in the margins), deepened
        here so a thin line still reads on a white sheet */
     --chart-views: 226 72% 58%;
     --chart-visitors: 130 28% 40%;
@@ -90,7 +90,7 @@
     --live: 142 71% 45%;
     --highlight: 217 91% 60%;
 
-    /* On the dark sheet they are the petal's own two colours */
+    /* On the dark sheet the same two colours, lighter so they read on the dark ground */
     --chart-views: 226 100% 78%;
     --chart-visitors: 125 24% 72%;
     --chart-ember: 24 100% 64%;
@@ -950,5 +950,82 @@ html[data-keys="other"] .keys-apple {
 @container (max-width: 599.98px) {
   .figure-board > .mb:not([data-tall]):not([data-full]) {
     aspect-ratio: 3 / 5.2;
+  }
+}
+
+/*
+ * The lotus in the margins (`Lotus`). One square box per flower with the seed pod at its centre,
+ * 9rem wide in the narrow margins of `lg` and 14rem from `xl`. The box is pinned to its corner and
+ * then pushed out past it, by a share of its own size so both sizes keep the pod where the corner's
+ * flower has always had it (about 29px in and 26px down at the top left of `lg`, 30px and 32px from
+ * the bottom right). What is past the corner is cut by the margin, which is the page's edge.
+ * The box is round: a press lands on the flower, not on the empty corners of its square.
+ */
+.lotus {
+  position: absolute;
+  z-index: 20;
+  display: block;
+  width: 9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lotus[data-lotus="top-left"] {
+  left: 0;
+  top: 0;
+  translate: -30% -32%;
+}
+.lotus[data-lotus="bottom-right"] {
+  right: 0;
+  bottom: 0;
+  translate: 29% 28%;
+}
+@media (min-width: 1280px) {
+  .lotus {
+    width: 14rem;
+  }
+}
+/* One turn in two minutes, the two flowers in opposite directions. Runs on the compositor */
+.lotus-drift {
+  position: absolute;
+  inset: 0;
+  display: block;
+  /* The round box takes the press. This is square and turning: left to itself its corners would take it too */
+  pointer-events: none;
+  animation: lotus-drift 120s linear infinite;
+}
+.lotus[data-lotus="bottom-right"] .lotus-drift {
+  animation-direction: reverse;
+}
+@keyframes lotus-drift {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lotus-petals {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The next colour arrives on top of the last */
+.lotus-petals-in {
+  animation: lotus-petals-in var(--duration-panel) var(--ease-out) both;
+}
+@keyframes lotus-petals-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The unfiltered copy, cut down to the pod and its stamens: whole to 24% of the way out, gone by 32% */
+.lotus-pod {
+  mask-image: radial-gradient(circle closest-side, black 24%, transparent 32%);
+}
+/* Reduced motion: no slow turn. The colour still fades over, which is not movement */
+@media (prefers-reduced-motion: reduce) {
+  .lotus-drift {
+    animation: none;
   }
 }

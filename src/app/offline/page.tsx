@@ -14,7 +14,7 @@ export default function Offline() {
   return (
     <>
       <Navbar />
-      <PageFrame>
+      <PageFrame lotus="corner">
         <main>
           <Panel
             label="Offline"

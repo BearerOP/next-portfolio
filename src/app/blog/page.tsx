@@ -22,7 +22,7 @@ export default function Blog() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="Blog" meta={`Total: ${pad(posts.length)}`}>
             <PanelSection>

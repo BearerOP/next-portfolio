@@ -36,7 +36,7 @@ export default function Craft({ params }: Props) {
   return (
     <CraftProvider initial={params.id}>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <CraftPage />
         <SiteFooter />
       </PageFrame>

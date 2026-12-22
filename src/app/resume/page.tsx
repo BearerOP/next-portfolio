@@ -17,7 +17,7 @@ export default function Resume() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="Resume" meta="Format: PDF">
             <PanelSection>

@@ -39,7 +39,7 @@ export default function BlogPost({ params }: Props) {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main>
           <Panel
             label="Post"

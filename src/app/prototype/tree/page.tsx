@@ -14,7 +14,7 @@ export default function Prototype() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="In the footer" meta="The component as it is now">
             <Trees />

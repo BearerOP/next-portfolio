@@ -1,40 +1,22 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Petal, type PetalProps } from "./petal";
+import { Lotus } from "./lotus";
 
-// Petals grow in from the outer edge of each margin, flush against it and
-// fully visible. Only their height along the page varies.
-const petals: Record<"left" | "right", readonly Pick<PetalProps, "size" | "className">[]> = {
-  left: [
-    { size: "lg", className: "top-40" },
-    { size: "md", className: "top-2/3" },
-  ],
-  right: [
-    { size: "md", className: "top-1/3" },
-    { size: "lg", className: "bottom-16" },
-  ],
-};
-
-// A page that is mostly a working surface gets one petal a side, not a scatter
-const fewPetals: typeof petals = {
-  left: [{ size: "md", className: "top-1/3" }],
-  right: [{ size: "md", className: "top-2/3" }],
-};
-
-function Gutter({ side, density }: { side: "left" | "right"; density: "full" | "few" }) {
+function Gutter({ side, flower }: { side: "left" | "right"; flower: boolean }) {
   return (
     <div
-      aria-hidden="true"
+      // Not hidden from assistive technology as a whole: the flower in it is a button
+      data-gutter={side}
       className={cn(
         "relative hidden overflow-hidden bg-grid bg-grid-cell lg:block",
         side === "left" ? "col-start-1" : "col-start-3"
       )}
     >
-      {(density === "few" ? fewPetals : petals)[side].map((petal) => (
-        <Petal key={petal.className} side={side} {...petal} />
-      ))}
+      {/* Pinned to a corner, so its box holds still while the page's height settles */}
+      {flower && <Lotus corner={side === "left" ? "top-left" : "bottom-right"} />}
       {/* Hatched strip on the edge that touches the content column */}
       <div
+        aria-hidden="true"
         className={cn(
           "absolute inset-y-0 w-4 border-x border-line bg-hatch",
           side === "left" ? "right-0" : "left-0"
@@ -51,21 +33,28 @@ function Gutter({ side, density }: { side: "left" | "right"; density: "full" | "
  */
 export function PageFrame({
   children,
-  petals: density = "full",
+  lotus = "none",
   width = "column",
 }: {
   children: ReactNode;
-  /** `few` for tool pages, where a margin full of leaves competes with the work. */
+  /**
+   * The flowers in the margins, at most two on a page. `corners` is for the home
+   * page alone: one top left, where the page starts, and one bottom right, where it
+   * ends. `corner` is the bottom-right one by itself, for a page that is a single
+   * notice (404, offline). Every other page keeps its margins empty.
+   */
+  lotus?: "corners" | "corner" | "none";
+  /** @deprecated The leaves are gone and this does nothing. Use `lotus`. */
   petals?: "full" | "few";
   /** `wide` (72rem) for a page that is a gallery, the /craft index; everything else keeps the 48rem column. */
   width?: "column" | "wide";
 }) {
   return (
     <div className={cn("grid min-h-screen", width === "wide" ? "grid-cols-frame-wide" : "grid-cols-frame")}>
-      <Gutter side="left" density={density} />
+      <Gutter side="left" flower={lotus === "corners"} />
       {/* Above the gutters, so the cross rules read the same on both sides */}
       <div className="relative z-10 col-start-2 flex min-w-0 flex-col gap-6 px-4 py-8">{children}</div>
-      <Gutter side="right" density={density} />
+      <Gutter side="right" flower={lotus !== "none"} />
     </div>
   );
 }

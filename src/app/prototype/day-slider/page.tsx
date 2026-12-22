@@ -13,7 +13,7 @@ export default function Prototype() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="Day slider" meta="On the Dither Footer">
             <DaySliders />

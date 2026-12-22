@@ -37,7 +37,7 @@ export default function Photography() {
   return (
     <>
       <Navbar />
-      <PageFrame petals="few">
+      <PageFrame>
         <main className="flex flex-col gap-6">
           <Panel label="Photography" meta={`${photographs.length} frames`}>
             <PanelSection>
