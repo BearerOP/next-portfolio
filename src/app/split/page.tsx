@@ -5,12 +5,18 @@ import { Navbar } from "@/components/navbar";
 import { SplitGuide } from "@/components/split-tool/split-guide";
 import { SplitTool } from "@/components/split-tool/split-tool";
 
+const title = "Split // Cut a wide image into parts";
+const description =
+  "Cut a wide image into two, three or four parts that read as one continuous picture in a multi-image post. Runs in your browser; nothing is uploaded.";
+
 export const metadata: Metadata = {
-  // Its own preview picture (opengraph-image.tsx beside this file), on X as well
+  title,
+  description,
+  alternates: { canonical: "/split" },
+  // Its own preview picture (its project card, opengraph-image.jpg beside this file), on X as well
   twitter: { card: "summary_large_image" },
-  title: "Split // Cut a wide image into parts",
-  description:
-    "Cut a wide image into two, three or four parts that read as one continuous picture in a multi-image post. Runs in your browser; nothing is uploaded.",
+  // Without these the preview would carry the home page's title under Split's picture
+  openGraph: { title, description, url: "/split" },
 };
 
 export default function Split() {
