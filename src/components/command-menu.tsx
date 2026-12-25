@@ -4,6 +4,7 @@ import { withUtm } from "@/lib/utm";
 import { playSound } from "@/components/ui/sound";
 
 import {
+  Activity,
   Briefcase,
   Camera,
   ChartLine,
@@ -83,6 +84,7 @@ const pages = [
   { label: "Blog", href: "/blog", icon: Newspaper, go: "b", keywords: "posts writing" },
   { label: "Resume", href: "/resume", icon: FileText, go: "r", keywords: "cv" },
   { label: "Photography", href: "/photography", icon: Camera, go: "f", keywords: "photos pictures gallery frames" },
+  { label: "Status", href: "/status", icon: Activity, go: "u", keywords: "uptime monitor avadhi down" },
   { label: "Insights", href: "/#insights", icon: ChartLine, go: "i", keywords: "stats analytics views" },
 ] as const;
 

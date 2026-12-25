@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${siteUrl}/resume`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/photography`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteUrl}/status`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/split`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     ...getPosts().map((post) => ({
