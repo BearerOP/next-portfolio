@@ -155,26 +155,29 @@ export const css = `
 .pz[data-phase=claimed] .pz-ticket__main{transform:translateX(2.4rem) rotate(-2deg)}
 .pz[data-phase=claimed] .pz-ticket__stub{pointer-events:none;opacity:0;transform:translate(-1.75rem,11rem) rotate(40deg);transition:transform .7s cubic-bezier(.4,.1,.8,.7),opacity .2s linear .45s}
 
-/* Envelope */
-.pz-env{--seal:0;--flap:0;--rise:0;position:absolute;left:50%;top:4.4rem;width:11.5rem;height:6.3rem;margin-left:-5.75rem;perspective:800px;filter:drop-shadow(0 .75rem 1rem rgb(0 0 0 / .32))}
-.pz-env>*{position:absolute}
-.pz-env__back{inset:0;border-radius:.65rem;background:linear-gradient(180deg,#0a5a50,#0c6b5f)}
-.pz-env__note{left:.7rem;right:.7rem;top:.5rem;height:5.4rem;padding-top:.6rem;border-radius:.45rem;color:#0c3b33;background:radial-gradient(circle at 50% 46%,rgb(255 255 255 / .75),transparent 58%),repeating-linear-gradient(115deg,rgb(13 148 136 / .1) 0 1px,transparent 1px 5px),#d2f3e4;box-shadow:inset 0 0 0 4px #d2f3e4,inset 0 0 0 5px rgb(13 116 100 / .35),0 2px 6px rgb(0 0 0 / .2);transform:translateY(calc(var(--rise)*-3.55rem));z-index:1}
+/* Envelope: the one from the Mailbox craft, greys in either tone. The flap is two drawings: the lower folds flat, then the upper unfolds */
+.pz-env{--flap:0;--rise:0;--edge:#46464a;--inside:#222225;--face:#333337;--flap-face:#3d3d41;--bubble:#d6d6da;--bubble-ink:#1d1d1f;
+  position:absolute;left:50%;top:.35rem;width:10.5rem;height:10.9375rem;margin-left:-5.25rem;filter:drop-shadow(0 .6rem .9rem rgb(0 0 0 / .28))}
+.pz[data-tone]:where([data-tone=light],[data-tone=auto]:not(.dark *)) .pz-env{--edge:#dfe2e5;--inside:#cbd0d4;--face:#f3f4f5;--flap-face:#fafbfb;--bubble:#5f666d;--bubble-ink:#fff;filter:drop-shadow(0 .6rem .9rem rgb(15 23 42 / .14))}
+.pz-env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pz-env__up{transform-origin:120px 96px;transform:scaleY(max(0,var(--flap)*2 - 1))}
+.pz-env__down{transform-origin:120px 82px;transform:scaleY(max(0,1 - var(--flap)*2))}
+.pz-env__inside{fill:var(--inside)}
+.pz-env__note{position:absolute;left:1.2rem;right:1.2rem;top:4.6rem;height:5.7rem;padding-top:.7rem;border-radius:.875rem;color:#0c3b33;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .16);transform-origin:50% 100%;opacity:calc(var(--flap)*12 - 3);transform:translateY(calc(var(--rise)*-3.5rem))}
 .pz-env__note small{display:block;font-size:.5625rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#3b8272}
-.pz-env__note b{display:block;font-size:min(2.15rem,calc(8.4rem/var(--w)));white-space:nowrap;line-height:1.1;font-weight:800;letter-spacing:-.05em}
-.pz-env__pocket{inset:0;z-index:2;border-radius:.65rem;background:linear-gradient(180deg,#15a08c,#0f8171);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
-.pz-env__pocket::after{content:"";position:absolute;inset:0;border-radius:0 0 .65rem .65rem;background:linear-gradient(180deg,#19ad98,#118a79);clip-path:polygon(0 100%,50% 45%,100% 100%)}
-.pz-env__flap{left:0;right:0;top:0;height:4rem;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;transform:rotateX(calc(var(--flap)*180deg))}
-.pz-env[data-open] .pz-env__flap{z-index:0}
-.pz-env__flap i{position:absolute;inset:0;border-radius:.65rem .65rem 0 0;clip-path:polygon(0 0,100% 0,54% 94%,50% 98%,46% 94%);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(180deg,#1cb8a1,#15a390)}
-.pz-env__flap i:last-child{transform:rotateX(180deg);border-radius:0 0 .65rem .65rem;clip-path:polygon(0 100%,100% 100%,54% 6%,50% 2%,46% 6%);background:linear-gradient(0deg,#0a5a50,#0d7a6b)}
-.pz-env__seal{left:50%;top:2.7rem;width:2.3rem;height:2.3rem;margin-left:-1.15rem;z-index:4}
-.pz-env__seal i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#f8fafc,#c5cfdd 52%,#8794a8);box-shadow:inset 0 0 0 4px rgb(255 255 255 / .22),inset 0 0 0 5px rgb(71 85 105 / .3);opacity:calc(1.4 - var(--seal)*1.4)}
-.pz-env__seal i::after{content:attr(data-mark);position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:1.125rem;color:#5f6e85;text-shadow:0 1px 0 #fff}
-.pz-env__seal i:first-child{clip-path:polygon(0 0,58% 0,44% 32%,57% 52%,43% 74%,54% 100%,0 100%);transform:translate(calc(var(--seal)*-.7rem),calc(var(--seal)*.5rem)) rotate(calc(var(--seal)*-32deg))}
-.pz-env__seal i:last-child{clip-path:polygon(58% 0,100% 0,100% 100%,54% 100%,43% 74%,57% 52%,44% 32%);transform:translate(calc(var(--seal)*.7rem),calc(var(--seal)*.6rem)) rotate(calc(var(--seal)*28deg))}
+.pz-env__note b{display:block;font-size:min(2.15rem,calc(6.6rem/var(--w)));white-space:nowrap;line-height:1.15;font-weight:800;letter-spacing:-.05em}
+.pz-env__at{transform:translate(calc((1 - var(--flap))*-4px),calc((1 - var(--flap))*44px))}
+.pz-env__bubble{fill:var(--bubble);transform-origin:228px 38px;transition:fill .3s}
+.pz-env__bubble text{fill:var(--bubble-ink);font-size:38px;font-weight:800;transform-origin:228px 38px;transition:opacity .15s,transform .3s ease-out}
+.pz-env__bubble path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.pz[data-kind=envelope][data-phase=idle] .pz-env__bubble{animation:pz-ask 3.4s 1s infinite}
+@keyframes pz-ask{0%,86%,100%{rotate:0deg}89%{rotate:-7deg}92%{rotate:6deg}95%{rotate:-3deg}}
+.pz[data-phase=claimed] .pz-env__bubble{fill:#0f9f7c;animation:pz-bubble .46s cubic-bezier(.2,.8,.2,1)}
+@keyframes pz-bubble{0%{scale:.6}55%{scale:1.08}100%{scale:1}}
+.pz[data-phase=claimed] .pz-env__bubble text{opacity:0;transform:scale(.5)}
+.pz[data-phase=claimed] .pz-env__bubble path{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .36s cubic-bezier(.65,0,.35,1) .1s}
 .pz[data-phase=claimed] .pz-env__note{animation:pz-note .55s cubic-bezier(.3,1.5,.5,1)}
-@keyframes pz-note{0%{transform:translateY(-3.55rem)}40%{transform:translateY(-4.1rem) rotate(-1.5deg)}100%{transform:translateY(-3.55rem)}}
+@keyframes pz-note{0%,100%{transform:translateY(-3.5rem)}40%{transform:translateY(-3.5rem) scale(1.02,1.07) rotate(-1deg)}}
 
 /* Holo */
 .pz-holo{position:absolute;left:50%;top:1.3rem;width:14.5rem;height:9rem;margin-left:-7.25rem;perspective:800px}

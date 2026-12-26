@@ -15,7 +15,7 @@ const prizes: Record<PrizeVariant, { label: string; note: string }> = {
   vault: { label: "Vault", note: "The wheel turns, the bolts draw in, and the door swings open." },
   scratch: { label: "Scratch", note: "Scratch the foil by hand, or hold the button and it is done for you." },
   ticket: { label: "Ticket", note: "Holding tears the stub off. You can also pull it off to the right." },
-  envelope: { label: "Envelope", note: "The seal cracks, the flap folds back and the note slides out." },
+  envelope: { label: "Envelope", note: "The flap lifts, the letter slides out, and the bubble gets its tick." },
   holo: { label: "Holo", note: "Holding floods the foil with colour, then the card turns to its code." },
 };
 const options = PRIZE_VARIANTS.map((value) => ({ value, label: prizes[value].label }));

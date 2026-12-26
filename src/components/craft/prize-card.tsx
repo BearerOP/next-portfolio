@@ -856,41 +856,58 @@ function Ticket(card: Card) {
   );
 }
 
-/** The seal gives, the flap folds back and the note slides up out of the envelope. */
+/** The flap lifts, the letter slides up out of the envelope, and the bubble on its corner gets a tick. */
 function Envelope(card: Card) {
   const box = useRef<HTMLSpanElement>(null);
-  // The seal is stamped with the amount's own sign
+  // The bubble carries the amount's own sign
   const mark = card.amount.match(/\p{Sc}|%/u)?.[0] ?? "★";
+  const flapAt = (p: number) => inOut(span(p, 0.08, 0.5));
+  const riseAt = (p: number) => inOut(span(p, 0.42, 1));
   const hold = useHold(card, {
-    ms: 2000,
+    ms: 1800,
     onDone: (sound) => sound.play("note"),
     onFrame: (p, was, sound) => {
-      const flap = inOut(span(p, 0.2, 0.6));
-      const rise = inOut(span(p, 0.5, 1));
+      const flap = flapAt(p);
+      const rise = riseAt(p);
       if (reached(p, was, 0.05)) {
         sound.play("seal");
         sound.buzz(12);
       }
       // Paper is as loud as it is fast
-      const folding = clamp(Math.abs(flap - inOut(span(was, 0.2, 0.6))) / 0.05);
-      const sliding = clamp(Math.abs(rise - inOut(span(was, 0.5, 1))) / 0.04);
+      const folding = clamp(Math.abs(flap - flapAt(was)) / 0.05);
+      const sliding = clamp(Math.abs(rise - riseAt(was)) / 0.04);
       if (folding > 0) sound.run("paper", folding, flap);
       if (sliding > 0) sound.run("slide", sliding, rise);
-      box.current?.style.setProperty("--seal", String(span(p, 0.04, 0.28)));
       box.current?.style.setProperty("--flap", String(flap));
       box.current?.style.setProperty("--rise", String(rise));
-      // Past upright the flap is behind whatever comes out
-      box.current?.toggleAttribute("data-open", flap > 0.5);
     },
   });
   return (
     <Shell card={card} hold={hold} kind="envelope" busy="Opening" confetti={{ from: 0.2 }}>
       <span ref={box} className="pz-env">
-        <i className="pz-env__back" />
+        {/* The letter is text, so it goes between two drawings: what is behind it, and what is in front */}
+        <svg viewBox="0 0 240 250">
+          <rect x="11" y="78" width="218.5" height="159.5" rx="28" fill="var(--edge)" />
+          <path className="pz-env__inside" d="M22 106Q22 88 40 88H200.5Q218.5 88 218.5 106V160H22Z" />
+          <g className="pz-env__up">
+            <path d="M11 112V100Q11 81 27 71L104 18Q120 7 136 18L213.5 71Q229.5 81 229.5 100V112Z" fill="var(--edge)" />
+            <path d="M22 150V104Q22 89 32 82L107 28.5Q120 19 133 28.5L208.5 82Q218.5 89 218.5 104V150Z" fill="var(--inside)" />
+          </g>
+        </svg>
         <span className="pz-env__note"><small>You won</small><b><Written text={card.amount} /></b></span>
-        <i className="pz-env__pocket" />
-        <span className="pz-env__flap"><i /><i /></span>
-        <span className="pz-env__seal"><i data-mark={mark} /><i data-mark={mark} /></span>
+        <svg viewBox="0 0 240 250">
+          <path d="M11 106L13.5 96.5L108 149.5Q120 156.5 132 149.5L227 96.5L229.5 106V209.5a28 28 0 0 1-28 28H39a28 28 0 0 1-28-28Z" fill="var(--edge)" />
+          <path d="M17.5 125Q17.5 114 27.5 119L120.2 169L213 119Q223 114 223 125V204a26 26 0 0 1-26 26H43.5a26 26 0 0 1-26-26Z" fill="var(--face)" />
+          <path className="pz-env__down" d="M42 81H198.5Q222 82 211 99L134 158Q120.2 168 106.5 158L29.5 99Q18.5 82 42 81Z" fill="var(--flap-face)" stroke="var(--edge)" strokeWidth="6.5" strokeLinejoin="round" />
+          <g className="pz-env__at">
+            <g className="pz-env__bubble">
+              <circle cx="228" cy="38" r="31.8" />
+              <circle cx="207.5" cy="61" r="11" />
+              <text x="228" y="38" dy=".36em" textAnchor="middle">{mark}</text>
+              <path pathLength={1} d="M215.5 39l8.5 8.5 16-18" />
+            </g>
+          </g>
+        </svg>
       </span>
     </Shell>
   );
