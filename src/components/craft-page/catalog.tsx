@@ -9,6 +9,7 @@ import { DiaTextDemo } from "./dia-text-demo";
 import { DitherFooterDemo } from "./dither-footer-demo";
 import { PeekCardDemo } from "./peek-card-demo";
 import { AgentTrailDemo } from "./agent-trail-demo";
+import { EmptyStateDemo } from "./empty-state-demo";
 import { FeatureCardsDemo } from "./feature-cards-demo";
 import { FolderDemo } from "./folder-demo";
 import { GraphLightDemo } from "./graph-light-demo";
@@ -54,6 +55,49 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "empty-state",
+    name: "Empty State",
+    category: "Feedback",
+    sourceFile: "empty-state.tsx",
+    isNew: true,
+    description:
+      "What a page shows while it has nothing to list: a small line drawing three cards deep, what belongs here, and the one thing to do next. Point at it and the cards fan out while the mark on the front draws itself again. Made for Avadhi, my uptime monitor",
+    demo: <EmptyStateDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file: the drawings in SVG and their styles. No dependencies beyond React, and no Tailwind needed.",
+        listings: { usage: snippets.emptyStateUsage, source: snippets.emptyStateSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Six drawings", description: "Monitors, incidents, search, a status page, a team, and a page that is missing. Each is one outline stacked three deep, with its details on the front card only" },
+      { title: "It fans out", description: "Under the pointer the back and front cards part with a little give, and the mark takes its colour as it draws itself again. It closes faster, and without the give" },
+      { title: "Draw your own", description: "A drawing is two SVG paths, an edge and a mark, in a box 50 by 56. The stacking, the lean and the motion come with it" },
+      { title: "One thing to do", description: "A title, a sentence and room for one button or link. Leave the button out when the visitor cannot do anything about it" },
+      { title: "Takes your colours", description: "The lines follow the text colour and the cards take the page's, through --es-page. The accent is a variable or a prop; incidents use a warning yellow" },
+      { title: "Play it yourself", description: "active holds the stack open, so a drawing can play without a pointer: on a phone, or when a search comes back empty" },
+      { title: "Accessible", description: "The drawing is hidden from screen readers, and the title is a heading at the level you choose. Reduced motion keeps the colour and drops the movement" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["drawing", "name | { outline, mark, accent? }", "-", "monitors, incidents, search, status, team or missing, or two paths of your own"],
+        ["title", "string", "-", "What is missing, or what to do first"],
+        ["children", "ReactNode", "-", "What belongs here, in a sentence or two"],
+        ["action", "ReactNode", "-", "A button or a link"],
+        ["align", '"start" | "center"', "start", "Which edge the drawing and the words share"],
+        ["size", "number", "76", "The drawing's width in pixels"],
+        ["accent", "string", "teal", "The colour the mark takes; incidents are yellow unless you set it"],
+        ["active", "boolean", "false", "Holds the drawing fanned out; turning it on plays it"],
+        ["as", '"h1" | "h2" | "h3" | "p"', "h2", "The title's element"],
+      ],
+      note: "EmptyDrawing is the drawing alone and takes drawing, size, accent, active, className and style. Set --es-page to the colour of your page, on the component or anywhere above it (white, and near black under a .dark class, unless you do): the cards are filled with it so each hides the ones behind.",
+    },
+  },
   {
     id: "graph-light",
     name: "Graph Light",

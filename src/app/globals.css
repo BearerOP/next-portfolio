@@ -787,6 +787,11 @@ html.projects-morph::view-transition-new(.project-thumb) {
   --at-chip: var(--fill-solid);
 }
 
+/* Empty State on this site: its cards are cut from the sheet */
+.empty-sheet {
+  --es-page: hsl(var(--background));
+}
+
 /* Memory Board on this site: the craft's board on the sheet's own surface */
 .board-sheet {
   --mb-ground: hsl(var(--background));

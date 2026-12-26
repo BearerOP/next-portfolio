@@ -3,16 +3,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type BentoSize = "1x1" | "2x2" | "3x2";
+export type BentoSize = "1x1" | "2x2" | "3x1" | "3x2";
 
 /**
  * Which crafts are in the bento, how big each tile is, and the order the grid packs them in:
- * every 2x2 beside two 1x1s, and the footers on rows of their own. A craft missing here is left
+ * every 2x2 beside two 1x1s, and the footers and the empty states on rows of their own. A craft missing here is left
  * out (Family Style Modal, Origin Aware Cards and Package My Work: each needs more room than a
  * tile). What runs inside each tile is in bento.tsx (`bentoTiles`), which must name the same crafts.
  */
 export const bentoSizes = {
   "graph-light": "3x2",
+  "empty-state": "3x1",
   "memory-board": "2x2",
   "agent-trail": "1x1",
   folder: "1x1",
@@ -36,6 +37,7 @@ export type BentoId = keyof typeof bentoSizes;
 export const bentoSpan: Record<BentoSize, string> = {
   "1x1": "row-span-1",
   "2x2": "row-span-1 md:col-span-2 md:row-span-2",
+  "3x1": "row-span-1 md:col-span-2 lg:col-span-3",
   "3x2": "row-span-1 md:col-span-2 md:row-span-2 lg:col-span-3",
 };
 

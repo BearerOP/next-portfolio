@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { EmptyDrawing, EmptyState } from "@/components/craft/empty-state";
 import { Folder, FOLDER_TINTS } from "@/components/craft/folder";
 import { GraphLight } from "@/components/craft/graph-light";
 import { Peek, PeekGroup } from "@/components/craft/peek-card";
@@ -11,6 +12,7 @@ import { Button, Label } from "@/components/ds";
 import { ReplayButton } from "./graph-light-preview";
 import { useToast } from "@/hooks/use-toast-notification";
 import { AgentTrailFigure } from "./agent-trail-demo";
+import { mainPages, useTour } from "./empty-state-demo";
 import { folders } from "./folder-demo";
 import { graphLightSample } from "./graph-light-demo";
 import { usePeekProfiles } from "./peek-card-demo";
@@ -39,6 +41,29 @@ export function FolderTile() {
         onOpenChange={setOpen}
       />
     </div>
+  );
+}
+
+/** Four empty pages in a row, without their sentences (on a phone, the drawings with a word each), playing in turn until one is pointed at. */
+export function EmptyStateTile() {
+  const { at, stop } = useTour(mainPages.length);
+  return (
+    <ul
+      className="grid size-full grid-cols-4 content-center items-start bg-background px-4 pb-4 pt-12 font-sans text-foreground sm:px-6"
+      onPointerEnter={stop}
+    >
+      {mainPages.map(({ drawing, name, title }, index) => (
+        <li key={drawing} className="flex justify-center">
+          <span className="flex flex-col items-center gap-4 sm:hidden">
+            <EmptyDrawing drawing={drawing} size={60} active={at === index} className="empty-sheet" />
+            <Label>{name}</Label>
+          </span>
+          <div className="hidden sm:block">
+            <EmptyState drawing={drawing} title={title} align="center" as="p" active={at === index} className="empty-sheet" />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

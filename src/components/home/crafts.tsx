@@ -9,6 +9,7 @@ import {
   AgentTrailPreview,
   BlossomFooterPreview,
   DitherFooterPreview,
+  EmptyStatePreview,
   FeatureCardsPreview,
   FolderPreview,
   GraphLightPreview,
@@ -37,6 +38,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Empty State",
+    description: "small line drawings for pages with nothing on them yet: point at one and its cards fan out while the mark draws itself again.",
+    preview: <EmptyStatePreview />,
+    componentId: "empty-state",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Graph Light",
     description: "a line chart lit from inside: a light runs along it as it draws in, then pools under the point you read, through a dot screen.",

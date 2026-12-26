@@ -4,6 +4,19 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "empty-state",
+      "type": "registry:component",
+      "title": "Empty State",
+      "description": "What a page shows while it has nothing to list: a small line drawing three cards deep, what belongs here, and the one thing to do next. Point at it and the cards fan out while the mark on the front draws itself again. Made for Avadhi, my uptime monitor",
+      "files": [
+        {
+          "path": "src/components/craft/empty-state.tsx",
+          "type": "registry:component",
+          "target": "components/craft/empty-state.tsx"
+        }
+      ]
+    },
+    {
       "name": "graph-light",
       "type": "registry:component",
       "title": "Graph Light",
