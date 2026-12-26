@@ -13,6 +13,8 @@ import { EmptyStateDemo } from "./empty-state-demo";
 import { FeatureCardsDemo } from "./feature-cards-demo";
 import { FolderDemo } from "./folder-demo";
 import { GraphLightDemo } from "./graph-light-demo";
+import { CardSpreadDemo } from "./card-spread-demo";
+import { MailboxDemo } from "./mailbox-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
 import { PrizeCardDemo } from "./prize-card-demo";
 import { SeekPreviewDemo } from "./seek-preview-demo";
@@ -57,6 +59,84 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "card-spread",
+    name: "Card Spread",
+    category: "Media",
+    sourceFile: "card-spread.tsx",
+    isNew: true,
+    description:
+      "A stack of pictures that spreads into an arc when you point at it. The card under the pointer rises along its own tilt, with its number over it. Press it and it flies up into a large preview, turning upright and uncovering what the card cut off, then goes back the same way",
+    demo: <CardSpreadDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. No dependencies beyond React, and no Tailwind needed. Give it pictures of your own; the small copy is for the card, and full, if you have one, for the preview.",
+        listings: { usage: snippets.cardSpreadUsage, source: snippets.cardSpreadSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "One arc", description: "Every card turns around the same point far below the stack, so the outer ones lean more and sit lower. The inner cards leave first" },
+      { title: "One picture, card to preview", description: "The large picture starts exactly as the card looks, in its place, tilt, crop and corners. Nothing is swapped on the way up or down" },
+      { title: "Turn to the next", description: "Arrow keys, the buttons or a swipe. Closing goes back into the card you ended on, not the one you came from" },
+      { title: "Fits its box", description: "Every measure follows the card's width, and that follows the box. On a phone the cards also sit closer together, so they stay large enough to press" },
+      { title: "Works by touch", description: "The first tap spreads the stack, the next one opens a card, and a tap somewhere else gathers them again" },
+      { title: "Accessible", description: "The stack is one stop for the keyboard until it spreads, then every card is. The preview is a modal dialog: Escape closes it and the focus returns to the card. Reduced motion skips the flight" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["cards", "{ src, full?, alt? }[]", "-", "The pictures, left to right. The middle one is on top"],
+        ["label", "string", "Pictures", "What they are, for screen readers"],
+        ["size", "number", "200", "A card's widest, in pixels; it is 3 by 4"],
+        ["angle", "number", "8.5", "The turn from one card to the next, in degrees"],
+        ["pivot", "number", "4.5", "How far down the point they turn around is, in card heights. Further makes a flatter arc"],
+        ["defaultOpen", "boolean", "false", "Starts spread out"],
+        ["numbers", "boolean", "true", "The number over a raised card, and in the preview"],
+        ["onPreview", "(index | null) => void", "-", "The preview opened on a card, turned to another, or closed"],
+      ],
+    },
+  },
+  {
+    id: "mailbox",
+    name: "Mailbox",
+    category: "Feedback",
+    sourceFile: "mailbox.tsx",
+    isNew: true,
+    description:
+      "A full mailbox and one thing to do about it. Press the button and the letters fly out one by one, the envelope shuts, and the bubble on its corner turns from an alarm to a tick, each with a sound of its own",
+    demo: <MailboxDemo as="h3" />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. No dependencies beyond React, no Tailwind and no sound files needed.",
+        listings: { usage: snippets.mailboxUsage, source: snippets.mailboxSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Five letters, five flights", description: "Each drifts its own way and turns as it goes, the next one leaving before the last is out of sight" },
+      { title: "Sounds made on the spot", description: "Paper sliding out and off through the air, a little higher with each letter, then the flap landing and two soft notes. Web Audio, no files" },
+      { title: "It shuts", description: "The open flap folds flat before the closed one comes down, so the envelope reads as one thing moving" },
+      { title: "Accessible", description: "The new title is announced, the button keeps the focus and says it is done, and the drawing is hidden from screen readers. Reduced motion skips the flight and keeps the sound of it shutting" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["onEmpty", "() => void", "-", "The button was pressed. To fill the mailbox again, give it a new key"],
+        ["title, text", "string", "own words", "The title and the line under it, while there is mail"],
+        ["emptyTitle, emptyText", "string", "own words", "The same two, once it is empty"],
+        ["prompt, emptyPrompt", "string", "Empty mailbox, Emptied", "What the button says, before and after"],
+        ["muted", "boolean | () => boolean", "false", "No sound. A function is asked before each one"],
+        ["theme", '"auto" | "light" | "dark"', "auto", "auto is dark under a .dark class and light otherwise"],
+        ["as", '"h2" | "h3" | "h4" | "p"', "h2", "The title's element"],
+      ],
+      note: "It takes the font around it and has no background of its own. Colours are variables, set through style: --mbx-accent, --mbx-ink, --mbx-muted, and --mbx-edge, --mbx-face, --mbx-flap, --mbx-inside and --mbx-paper for the envelope.",
+    },
+  },
   {
     id: "seek-preview",
     name: "Seek Preview",
@@ -131,7 +211,7 @@ export const catalog: readonly CraftEntry[] = [
       { title: "Made, not recorded", description: "Every sound is a few tones and bursts of filtered noise made with Web Audio, a little different each time. There is nothing to download, and muted turns it all off" },
       { title: "Confetti you can hear", description: "Paper thrown hard, stopped by the air and turning as it falls, with a soft pop and the tick of it coming down. It is drawn on a canvas that stops when the last bit is gone" },
       { title: "By hand, too", description: "Scratch the foil with a pointer or a finger, or pull the ticket's stub off. The holo card leans to the pointer" },
-      { title: "Any amount", description: "It takes the amount as you write it. A long one is set smaller to fit, the reels grow to one for each letter, and the wax seal is stamped with your currency" },
+      { title: "Any amount", description: "It takes the amount as you write it. A long one is set smaller to fit, the reels grow to one for each letter, and the bubble on the envelope carries your currency" },
       { title: "Accessible", description: "Hold Space or Enter from the keyboard; a screen reader's press claims at once, and the new words are announced. A tap says to press and hold. Reduced motion keeps the hold and drops the shaking, the spinning and the confetti" },
     ],
     props: {

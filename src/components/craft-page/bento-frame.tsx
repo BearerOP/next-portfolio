@@ -3,15 +3,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type BentoSize = "1x1" | "2x2" | "3x1" | "3x2";
+export type BentoSize = "1x1" | "1x2" | "2x2" | "3x1" | "3x2";
 
 /**
  * Which crafts are in the bento, how big each tile is, and the order the grid packs them in:
- * every 2x2 beside two 1x1s, and the footers, the prize cards and the empty states on rows of their own. A craft missing here is left
- * out (Family Style Modal, Origin Aware Cards and Package My Work: each needs more room than a
- * tile; and Seek Preview, by choice). What runs inside each tile is in bento.tsx (`bentoTiles`), which must name the same crafts.
+ * every 2x2 beside two 1x1s or a 1x2, and the footers, the prize cards and the empty states on
+ * rows of their own. A craft missing here is left out (Family Style Modal, Origin Aware Cards and
+ * Package My Work: each needs more room than a tile; and Seek Preview, by choice). What runs inside
+ * each tile is in bento.tsx (`bentoTiles`), which must name the same crafts.
  */
 export const bentoSizes = {
+  "card-spread": "2x2",
+  mailbox: "1x2",
   "prize-card": "3x2",
   "graph-light": "3x2",
   "empty-state": "3x1",
@@ -34,9 +37,10 @@ export const bentoSizes = {
 
 export type BentoId = keyof typeof bentoSizes;
 
-/** Grid spans per size: one column on a phone, two from `md`, three from `lg`. On a phone every tile is one row, but for Prize Card, which takes two (below). */
+/** Grid spans per size: one column on a phone, two from `md`, three from `lg`. On a phone every tile is one row, but for Mailbox and Prize Card, which take two (below). */
 export const bentoSpan: Record<BentoSize, string> = {
   "1x1": "row-span-1",
+  "1x2": "row-span-2",
   "2x2": "row-span-1 md:col-span-2 md:row-span-2",
   "3x1": "row-span-1 md:col-span-2 lg:col-span-3",
   "3x2": "row-span-1 md:col-span-2 md:row-span-2 lg:col-span-3",

@@ -4,6 +4,32 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "card-spread",
+      "type": "registry:component",
+      "title": "Card Spread",
+      "description": "A stack of pictures that spreads into an arc when you point at it. The card under the pointer rises along its own tilt, with its number over it. Press it and it flies up into a large preview, turning upright and uncovering what the card cut off, then goes back the same way",
+      "files": [
+        {
+          "path": "src/components/craft/card-spread.tsx",
+          "type": "registry:component",
+          "target": "components/craft/card-spread.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mailbox",
+      "type": "registry:component",
+      "title": "Mailbox",
+      "description": "A full mailbox and one thing to do about it. Press the button and the letters fly out one by one, the envelope shuts, and the bubble on its corner turns from an alarm to a tick, each with a sound of its own",
+      "files": [
+        {
+          "path": "src/components/craft/mailbox.tsx",
+          "type": "registry:component",
+          "target": "components/craft/mailbox.tsx"
+        }
+      ]
+    },
+    {
       "name": "seek-preview",
       "type": "registry:component",
       "title": "Seek Preview",

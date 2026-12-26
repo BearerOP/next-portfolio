@@ -11,11 +11,14 @@ import { TactileButton } from "@/components/craft/tactile-button";
 import { ToastContainer } from "@/components/craft/toast-container";
 import { Button, Label } from "@/components/ds";
 import { ReplayButton } from "./graph-light-preview";
+import { CardSpread } from "@/components/craft/card-spread";
 import { useToast } from "@/hooks/use-toast-notification";
 import { AgentTrailFigure } from "./agent-trail-demo";
 import { mainPages, useTour } from "./empty-state-demo";
 import { folders } from "./folder-demo";
 import { graphLightSample } from "./graph-light-demo";
+import { spreadCards } from "./card-spread-demo";
+import { MailboxDemo } from "./mailbox-demo";
 import { Prize } from "./prize-card-demo";
 import { usePeekProfiles } from "./peek-card-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
@@ -261,6 +264,21 @@ export function GraphLightTile() {
       <div ref={box} className="min-h-0 flex-1">
         {height > 0 && <GraphLight {...graphLightSample} halftone={4} wash={0.6} height={height} replay={replay} />}
       </div>
+    </div>
+  );
+}
+
+/** The mailbox in a tile one across and two down, with the way to fill it again across from its name. */
+export function MailboxTile() {
+  return <MailboxDemo as="p" className="h-full pb-6 pt-14" />;
+}
+
+/** Five photographs in a stack, in the middle of the tile. */
+export function CardSpreadTile() {
+  return (
+    <div className="flex size-full items-center bg-background px-4 pt-8 text-foreground">
+      {/* On a phone the tile is one row: smaller, so a lifted card stays clear of the name */}
+      <CardSpread cards={spreadCards} label="Photographs" size={176} className="mx-auto max-w-72 md:max-w-none" />
     </div>
   );
 }

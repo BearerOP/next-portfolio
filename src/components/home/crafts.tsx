@@ -8,13 +8,15 @@ import { CraftVideo } from "./craft-video";
 import {
   AgentTrailPreview,
   BlossomFooterPreview,
+  CardSpreadPreview,
   DitherFooterPreview,
   EmptyStatePreview,
-  PrizeCardPreview,
   FeatureCardsPreview,
   FolderPreview,
   GraphLightPreview,
+  MailboxPreview,
   MemoryBoardPreview,
+  PrizeCardPreview,
   SeekPreviewPreview,
   SoftIconsPreview,
   TactileButtonPreview,
@@ -40,6 +42,22 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Card Spread",
+    description: "a stack of photographs that spreads into an arc when you point at it. Press one and it flies up into a large preview.",
+    preview: <CardSpreadPreview />,
+    componentId: "card-spread",
+    date: "2026-12-26",
+    isNew: true,
+  },
+  {
+    title: "Mailbox",
+    description: "one button empties it: the letters fly out one by one, the envelope shuts and gets its tick, each with a sound.",
+    preview: <MailboxPreview />,
+    componentId: "mailbox",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Seek Preview",
     description: "how YouTube shows the frame before you seek: point at the bar for the frame and its time, or drag and pull up for a filmstrip.",
