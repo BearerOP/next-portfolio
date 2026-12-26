@@ -36,7 +36,8 @@ export interface PrizeCardProps {
   prompt?: string;
   /** The code on the back of the holo card. */
   code?: string;
-  tone?: "dark" | "light";
+  /** `auto` is dark under a `.dark` class and light otherwise. */
+  tone?: "auto" | "dark" | "light";
   /** The element of the title. */
   as?: "h2" | "h3" | "h4" | "p";
   /** No sound. A function is asked before each one, for a switch that lives elsewhere. */
@@ -955,7 +956,7 @@ const PRIZES: Record<PrizeVariant, ComponentType<Card>> = {
  * Let go early and it undoes itself. The confetti flies past the card's edges, so give the box
  * round it some room and `overflow: clip`.
  */
-export function PrizeCard({ variant = "rattle", amount = "$100", code = "WELCOME 100", tone = "dark", ...rest }: PrizeCardProps) {
+export function PrizeCard({ variant = "rattle", amount = "$100", code = "WELCOME 100", tone = "auto", ...rest }: PrizeCardProps) {
   const Prize = PRIZES[variant];
   // An empty amount is no amount
   const written = amount.trim() || "$100";

@@ -9,7 +9,7 @@ export const css = `
   --card:linear-gradient(180deg,#12262b 0%,#131d24 28%,#10151c 58%,#0b0e14 100%);--glow:rgb(32 148 140 / .34);--rim:rgb(255 255 255 / .09);
   --ink:#fff;--muted:#8b949f;--ring:#2dd4bf;--key:#fafafa;--key-ink:#0b1512;--card-ink:#000;--fill:linear-gradient(90deg,#2ccfa0,#4ade9f);
   --drop:0 1.5rem 3rem -1rem rgb(0 0 0 / .5),0 .5rem 1.25rem rgb(0 0 0 / .22);--number:linear-gradient(180deg,#fff 12%,#d6dce5 48%,#8e99a9 92%)}
-.pz[data-tone=light]{--card:linear-gradient(180deg,#e3f6f0 0%,#f5fbfa 30%,#fff 60%,#f8fafb 100%);--glow:rgb(45 200 170 / .3);--rim:rgb(15 23 42 / .09);
+.pz[data-tone]:where([data-tone=light],[data-tone=auto]:not(.dark *)){--card:linear-gradient(180deg,#e3f6f0 0%,#f5fbfa 30%,#fff 60%,#f8fafb 100%);--glow:rgb(45 200 170 / .3);--rim:rgb(15 23 42 / .09);
   --ink:#0f172a;--muted:#64707f;--ring:#0b7564;--key:#18181b;--key-ink:#fff;--card-ink:#fff;--fill:linear-gradient(90deg,#0b7564,#0c8069);
   --drop:0 1.5rem 3rem -1rem rgb(15 23 42 / .22),0 .25rem 1rem rgb(15 23 42 / .07);--number:linear-gradient(180deg,#64748b 8%,#334155 50%,#0f172a 95%)}
 .pz *{box-sizing:border-box}
@@ -47,14 +47,14 @@ export const css = `
 
 /* The number, the plate, its screws and the bits in the air */
 .pz-num{position:absolute;left:0;right:0;top:4.5rem;font-size:min(3.9rem,calc(15.5rem/var(--w)));white-space:nowrap;line-height:1;font-weight:800;letter-spacing:-.035em;background:var(--number);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 5px rgb(0 0 0 / .28))}
-.pz[data-tone=light] .pz-num{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 3px 6px rgb(15 23 42 / .16))}
+.pz[data-tone]:where([data-tone=light],[data-tone=auto]:not(.dark *)) .pz-num{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 3px 6px rgb(15 23 42 / .16))}
 .pz-emoji{color:#000;-webkit-text-fill-color:initial;letter-spacing:0}
 .pz-rupee{margin-right:.07em}
 .pz-at-plate{position:absolute;left:50%;top:7.5rem;width:7rem;height:2.2rem;margin-left:-3.3rem}
 .pz-plate{position:absolute;inset:0;display:grid;place-items:center;border-radius:.5rem;transform:rotate(-7deg);
   background:repeating-linear-gradient(94deg,rgb(255 255 255 / .1) 0 1px,transparent 1px 3px),linear-gradient(112deg,#c6d0df 0%,#eef2f8 26%,#cdd6e4 44%,#f3f6fb 58%,#c2ccdc 78%,#a9b5c8 100%);
   box-shadow:inset 0 1px 0 #fff,inset 0 -1px 1px rgb(71 85 105 / .45),inset 0 0 0 .5px rgb(255 255 255 / .6),0 .5rem 1rem rgb(0 0 0 / .42),0 1px 2px rgb(0 0 0 / .4)}
-.pz[data-tone=light] .pz-plate{box-shadow:inset 0 1px 0 #fff,inset 0 -1px 1px rgb(71 85 105 / .45),0 .5rem .9rem rgb(15 23 42 / .24),0 1px 2px rgb(15 23 42 / .3)}
+.pz[data-tone]:where([data-tone=light],[data-tone=auto]:not(.dark *)) .pz-plate{box-shadow:inset 0 1px 0 #fff,inset 0 -1px 1px rgb(71 85 105 / .45),0 .5rem .9rem rgb(15 23 42 / .24),0 1px 2px rgb(15 23 42 / .3)}
 /* Now and then a light passes over metal that is waiting */
 .pz-plate::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgb(255 255 255 / .8) 50%,transparent 58%) 130% 0/300% 100% no-repeat;opacity:0}
 .pz[data-phase=idle] .pz-plate::after{opacity:1;animation:pz-sheen 5.5s 1.2s ease-in-out infinite}

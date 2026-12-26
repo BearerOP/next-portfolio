@@ -20,6 +20,7 @@ const prizes: Record<PrizeVariant, { label: string; note: string }> = {
 };
 const options = PRIZE_VARIANTS.map((value) => ({ value, label: prizes[value].label }));
 const tones = [
+  { value: "auto", label: "Theme" },
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
 ] as const;
@@ -56,7 +57,7 @@ export function usePrizes(first: PrizeVariant = "rattle") {
 
 export function PrizeCardDemo() {
   const { variant, round, note, reset, show, next } = usePrizes();
-  const [tone, setTone] = useState<(typeof tones)[number]["value"]>("dark");
+  const [tone, setTone] = useState<(typeof tones)[number]["value"]>("auto");
 
   return (
     <div className="w-full">
