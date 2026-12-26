@@ -19,6 +19,7 @@ import {
   PrizeCardPreview,
   SeekPreviewPreview,
   SoftIconsPreview,
+  SubscriptionCalendarPreview,
   TactileButtonPreview,
   UsageMeterPreview,
 } from "@/components/craft-page/figures";
@@ -42,6 +43,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Subscription Calendar",
+    description: "a month of subscriptions: open a day to pay its bill and get a receipt, hold to cancel, or add something new on an empty one.",
+    preview: <SubscriptionCalendarPreview />,
+    componentId: "subscription-calendar",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Card Spread",
     description: "a stack of photographs that spreads into an arc when you point at it. Press one and it flies up into a large preview.",

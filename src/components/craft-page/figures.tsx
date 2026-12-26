@@ -125,6 +125,9 @@ export const DitherFooterPreview = figure(() =>
 export const SeekPreviewPreview = figure(() =>
   import("./seek-preview-preview").then((module) => module.SeekPreviewPreview)
 );
+export const SubscriptionCalendarPreview = figure(() =>
+  import("./subscription-calendar-preview").then((module) => module.SubscriptionCalendarPreview)
+);
 export const CardSpreadPreview = figure(() => import("./card-spread-preview").then((module) => module.CardSpreadPreview));
 export const MailboxPreview = figure(() => import("./mailbox-preview").then((module) => module.MailboxPreview));
 export const PrizeCardPreview = figure(() => import("./prize-card-preview").then((module) => module.PrizeCardPreview));
@@ -155,6 +158,7 @@ export interface CraftFigure {
 
 /** What stands for each craft wherever several are listed (the home page, the /craft index), by catalog id. */
 export const craftFigures: Record<string, CraftFigure> = {
+  "subscription-calendar": { preview: SubscriptionCalendarPreview },
   "card-spread": { preview: CardSpreadPreview },
   mailbox: { preview: MailboxPreview },
   "seek-preview": { preview: SeekPreviewPreview },

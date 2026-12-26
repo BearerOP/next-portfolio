@@ -19,6 +19,7 @@ import { folders } from "./folder-demo";
 import { graphLightSample } from "./graph-light-demo";
 import { spreadCards } from "./card-spread-demo";
 import { MailboxDemo } from "./mailbox-demo";
+import { SubscriptionCalendarTileView } from "./subscription-calendar-demo";
 import { Prize } from "./prize-card-demo";
 import { usePeekProfiles } from "./peek-card-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
@@ -271,6 +272,11 @@ export function GraphLightTile() {
 /** The mailbox in a tile one across and two down, with the way to fill it again across from its name. */
 export function MailboxTile() {
   return <MailboxDemo as="p" className="h-full pb-6 pt-14" />;
+}
+
+/** December, its month and total beside the days. */
+export function SubscriptionCalendarTile() {
+  return <SubscriptionCalendarTileView />;
 }
 
 /** Five photographs in a stack, in the middle of the tile. */

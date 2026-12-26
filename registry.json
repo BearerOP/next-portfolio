@@ -4,6 +4,37 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "subscription-calendar",
+      "type": "registry:component",
+      "title": "Subscription Calendar",
+      "description": "A month of subscriptions, each on the day it is charged. Open a day and its tile stretches into the bill while the logo flies along: pay it and a receipt slides out and gets stamped, or hold to cancel. An empty day opens into what you can add",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/craft/subscription-calendar.tsx",
+          "type": "registry:component",
+          "target": "components/craft/subscription-calendar.tsx"
+        },
+        {
+          "path": "src/components/craft/subscription-calendar-model.ts",
+          "type": "registry:component",
+          "target": "components/craft/subscription-calendar-model.ts"
+        },
+        {
+          "path": "src/components/craft/subscription-calendar-services.ts",
+          "type": "registry:component",
+          "target": "components/craft/subscription-calendar-services.ts"
+        },
+        {
+          "path": "src/components/craft/subscription-calendar-sounds.ts",
+          "type": "registry:component",
+          "target": "components/craft/subscription-calendar-sounds.ts"
+        }
+      ]
+    },
+    {
       "name": "card-spread",
       "type": "registry:component",
       "title": "Card Spread",

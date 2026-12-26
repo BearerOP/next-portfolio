@@ -20,6 +20,7 @@ import { PrizeCardDemo } from "./prize-card-demo";
 import { SeekPreviewDemo } from "./seek-preview-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
+import { SubscriptionCalendarDemo } from "./subscription-calendar-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
 import { BlossomFooterDemo } from "./blossom-footer-demo";
 import { ToastDemo } from "./toast-demo";
@@ -59,6 +60,51 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "subscription-calendar",
+    name: "Subscription Calendar",
+    category: "Calendar",
+    sourceFile: "subscription-calendar.tsx",
+    isNew: true,
+    description:
+      "A month of subscriptions, each on the day it is charged. Open a day and its tile stretches into the bill while the logo flies along: pay it and a receipt slides out and gets stamped, or hold to cancel. An empty day opens into what you can add",
+    demo: <SubscriptionCalendarDemo as="h3" />,
+    stage: "bleed",
+    steps: [
+      { title: "Install dependencies", code: "npm install motion" },
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "Four files side by side: the calendar, its dates and rules, the example services and the sounds. No Tailwind and no sound files needed. The services, prices and dates are examples; pass your own.",
+        listings: { usage: snippets.subscriptionCalendarUsage, source: snippets.subscriptionCalendarSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "The tile becomes the card", description: "Only the empty shape stretches and only the logo flies. The words are never scaled: they fade in where they belong once the card is there" },
+      { title: "Pay and get a receipt", description: "It slides out from under the card and is stamped Paid. The day gets a tick, and the next months show the same bill still to pay" },
+      { title: "Cancelling, as it really goes", description: "Hold the button, or press it twice, so it cannot be a slip. A month that is paid for runs to its end and can be kept; one that is not is never charged. Undo takes back the last change" },
+      { title: "Add on the day you want", description: "Press an empty day and pick a service. It is paid at once and comes back on that day every month, or on the last one of a shorter month" },
+      { title: "A year ahead", description: "Turn the months and the tiles slide to where their day is next. The total counts to its new value" },
+      { title: "Two layouts", description: "The month over the days, or beside them for a wide, low box. It follows the width of its box, not of the window" },
+      { title: "Accessible", description: "Every day says its service, price and whether it is paid. The card is a modal dialog: Escape closes it and the focus returns to the day. Holding works with Enter and Space. Reduced motion keeps the fades only" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["today", "string", "2026-12-12", "Today, as year-month-day. The calendar opens on its month. Read once"],
+        ["subscriptions", "{ id, day, since, paid? }[]", "seven examples", "What is subscribed to at the start: the service's id, the day it is charged, its first month as \"2026-03\", and whether this month is paid"],
+        ["services", "{ id, name, plan, price, colour, ink, dark?, path }[]", "eleven examples", "Everything that can be subscribed to. path is the logo, one SVG path in a box of 24 by 24; dark is the colour and ink for a dark theme"],
+        ["onChange", "({ type, id, date }) => void", "-", "type is add, pay, cancel or keep"],
+        ["onUndo", "({ type, id, date }) => void", "-", "The change that was taken back"],
+        ["currency, locale", "string", "EUR, en-GB", "How amounts, months and weekdays are written"],
+        ["layout", '"stacked" | "side"', "stacked", "side puts the month and the total beside the days; under 34rem it stacks them anyway"],
+        ["muted", "boolean | () => boolean", "false", "No sound. A function is asked before each one"],
+        ["theme", '"auto" | "light" | "dark"', "auto", "auto is dark under a .dark class and light otherwise"],
+        ["as", '"h2" | "h3" | "h4" | "p"', "h2", "The element of the month's name"],
+      ],
+      note: "One subscription a day: where two would meet, one moves to the nearest free day before. Nothing is charged and nothing is saved; use onChange for that. To start over, give it a new key. It takes the font around it and has no background of its own. Colours are variables, set through style: --rc-ink, --rc-muted, --rc-tile, --rc-chip, --rc-dim and more, and --rc-mono for the receipt's font. The example logos are from Simple Icons and belong to their owners.",
+    },
+  },
   {
     id: "card-spread",
     name: "Card Spread",
