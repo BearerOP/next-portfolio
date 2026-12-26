@@ -15,6 +15,7 @@ import { FolderDemo } from "./folder-demo";
 import { GraphLightDemo } from "./graph-light-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
 import { PrizeCardDemo } from "./prize-card-demo";
+import { SeekPreviewDemo } from "./seek-preview-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
@@ -57,6 +58,55 @@ export interface CraftEntry {
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
   {
+    id: "seek-preview",
+    name: "Seek Preview",
+    category: "Media",
+    sourceFile: "seek-preview.tsx",
+    isNew: true,
+    description:
+      "How YouTube shows the frame before you seek, rebuilt and with its workings on show. Point at the red bar and the frame, its time and the way to precise seeking rise over the pointer. The frames come from storyboards, sheets of small pictures made from the video, so nothing is seeked until you let go",
+    demo: <SeekPreviewDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Make the storyboards.",
+        body: "Two levels: one sheet of tiny frames for the whole video, and as many sheets of larger ones as it needs. The numbers in the commands are the ones the component asks for: seconds between frames, their size, columns by rows. No storyboards? Leave frames out and a hidden copy of the video stands in for them.",
+        code: 'ffmpeg -i film.mp4 -vf "fps=1/2,scale=80:45,tile=10x8" -frames:v 1 small.png\nffmpeg -i film.mp4 -vf "fps=1,scale=320:180,tile=5x5" large-%d.png',
+        withCommand: true,
+      },
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. No dependencies beyond React, and no Tailwind needed. In the mini layout the card rises about 180px above the player, so leave it room and do not clip it.",
+        listings: { usage: snippets.seekPreviewUsage, source: snippets.seekPreviewSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "The real mechanism", description: "A time becomes a sheet, a row and a column, and that square slides behind a window. Nothing is decoded, so it works over a part of the video that has not loaded" },
+      { title: "Blurry first, then sharp", description: "The sheet of tiny frames covers the whole video and arrives on the first hover. The sharp sheet for that part is fetched when the pointer rests" },
+      { title: "Pull up for precise seeking", description: "Drag, then pull up: the bar gives way to a filmstrip you hold and slide, a frame for every second. Push back down to leave it" },
+      { title: "Lands when you let go", description: "Dragging moves the playhead and leaves the video alone until you release. If the browser takes the drag over, to scroll the page, the playhead goes back" },
+      { title: "Two layouts, or neither", description: "The player as YouTube has it, or a mini player with chapters and the video as its thumbnail. SeekTimeline is the bar and the card alone, for a player of your own" },
+      { title: "Works without storyboards", description: "A second, hidden copy of the video is moved to the moment instead, one seek at a time, always to where the pointer is by then. Slower, but there is nothing to build" },
+      { title: "Accessible", description: "One slider that says its time and chapter. Arrows move five seconds, Page Up and Page Down a chapter, Home and End to the ends. A finger can drag it and still scroll the page. Reduced motion keeps the fades only" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["src, title", "string", "-", "The video, and its name"],
+        ["chapters", "{ title, start }[]", "-", "Where each one starts, in seconds. The first should start at 0"],
+        ["frames", "{ src, columns, rows, interval, width, height, count? } | []", "-", "The storyboard, or a list of them from the smallest frames to the largest. src can be a list of sheets, in order. Left out, a hidden copy of the video is used"],
+        ["layout", '"video" | "mini"', "video", "The bar along the bottom of the video, or a small player"],
+        ["duration", "number", "from the video", "In seconds, so the timeline is right before the video has loaded"],
+        ["defaultTime", "number", "0", "Where the video starts"],
+        ["poster", "string", "-", "A picture until the video has one"],
+        ["muted", "boolean", "false", "Starts without sound"],
+        ["onPreview", "({ time, sheets }) => void", "-", "Told what the card shows as it changes, and which sheets have loaded"],
+      ],
+      note: "SeekTimeline takes video (a ref to your own video element), chapters, frames, duration, defaultTime, label and onPreview. frameAt(frames, time) returns the frame's index, sheet, column, row and the CSS that shows it, for a card of your own. Colours are variables, set through style: --sp-accent, --sp-surface, --sp-text, --sp-muted, --sp-rest, --sp-ahead, --sp-hair, and --sp-card for the card's width. It turns dark under a .dark class.",
+    },
+  },
+  {
     id: "prize-card",
     name: "Prize Card",
     category: "Feedback",
@@ -93,7 +143,7 @@ export const catalog: readonly CraftEntry[] = [
         ["claimedTitle, claimedNote", "string", "own words", "The same two, after it"],
         ["prompt", "string", "Hold to claim", "What the button says; Scratch says it can be done by hand"],
         ["code", "string", "WELCOME 100", "The code on the back of the holo card"],
-        ["tone", '"dark" | "light"', "dark", "The card itself, whatever your theme"],
+        ["tone", '"auto" | "dark" | "light"', "auto", "auto is dark under a .dark class and light otherwise; the other two hold it, whatever your theme"],
         ["muted", "boolean | () => boolean", "false", "No sound. A function is asked before each one"],
         ["onClaim", "() => void", "-", "Called once, when the prize is claimed"],
         ["as", '"h2" | "h3" | "h4" | "p"', "h3", "The title's element"],

@@ -15,6 +15,7 @@ import {
   FolderPreview,
   GraphLightPreview,
   MemoryBoardPreview,
+  SeekPreviewPreview,
   SoftIconsPreview,
   TactileButtonPreview,
   UsageMeterPreview,
@@ -39,6 +40,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Seek Preview",
+    description: "how YouTube shows the frame before you seek: point at the bar for the frame and its time, or drag and pull up for a filmstrip.",
+    preview: <SeekPreviewPreview />,
+    componentId: "seek-preview",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Prize Card",
     description: "a reward you press and hold to claim, nine ways: screws come out, a vault swings open, foil scratches off, each with its own sounds.",

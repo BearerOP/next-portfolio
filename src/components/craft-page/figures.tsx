@@ -122,6 +122,9 @@ export const TactileButtonPreview = figure(() =>
 export const DitherFooterPreview = figure(() =>
   import("./dither-footer-preview").then((module) => module.DitherFooterPreview)
 );
+export const SeekPreviewPreview = figure(() =>
+  import("./seek-preview-preview").then((module) => module.SeekPreviewPreview)
+);
 export const PrizeCardPreview = figure(() => import("./prize-card-preview").then((module) => module.PrizeCardPreview));
 export const EmptyStatePreview = figure(() => import("./empty-state-preview").then((module) => module.EmptyStatePreview));
 export const GraphLightPreview = figure(() => import("./graph-light-preview").then((module) => module.GraphLightPreview));
@@ -150,6 +153,7 @@ export interface CraftFigure {
 
 /** What stands for each craft wherever several are listed (the home page, the /craft index), by catalog id. */
 export const craftFigures: Record<string, CraftFigure> = {
+  "seek-preview": { preview: SeekPreviewPreview },
   "prize-card": { preview: PrizeCardPreview },
   "empty-state": { preview: EmptyStatePreview },
   "graph-light": { preview: GraphLightPreview },

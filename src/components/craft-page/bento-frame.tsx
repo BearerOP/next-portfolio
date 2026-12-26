@@ -9,7 +9,7 @@ export type BentoSize = "1x1" | "2x2" | "3x1" | "3x2";
  * Which crafts are in the bento, how big each tile is, and the order the grid packs them in:
  * every 2x2 beside two 1x1s, and the footers, the prize cards and the empty states on rows of their own. A craft missing here is left
  * out (Family Style Modal, Origin Aware Cards and Package My Work: each needs more room than a
- * tile). What runs inside each tile is in bento.tsx (`bentoTiles`), which must name the same crafts.
+ * tile; and Seek Preview, by choice). What runs inside each tile is in bento.tsx (`bentoTiles`), which must name the same crafts.
  */
 export const bentoSizes = {
   "prize-card": "3x2",

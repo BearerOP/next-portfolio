@@ -4,6 +4,19 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "seek-preview",
+      "type": "registry:component",
+      "title": "Seek Preview",
+      "description": "How YouTube shows the frame before you seek, rebuilt and with its workings on show. Point at the red bar and the frame, its time and the way to precise seeking rise over the pointer. The frames come from storyboards, sheets of small pictures made from the video, so nothing is seeked until you let go",
+      "files": [
+        {
+          "path": "src/components/craft/seek-preview.tsx",
+          "type": "registry:component",
+          "target": "components/craft/seek-preview.tsx"
+        }
+      ]
+    },
+    {
       "name": "prize-card",
       "type": "registry:component",
       "title": "Prize Card",

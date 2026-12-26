@@ -6,6 +6,8 @@ import { Clip } from "./clip";
 import { ExitTimingDemo } from "./exit-timing-demo";
 import { MenuBlinkDemo } from "./menu-blink-demo";
 import { PanelWidthDemo } from "./panel-width-demo";
+import { SeekRaceDemo } from "./seek-race-demo";
+import { StoryboardDemo } from "./storyboard-demo";
 
 /** The text inside a fenced code block: MDX hands it over as <pre><code>…</code></pre>. */
 function codeOf(children: ReactNode): string {
@@ -68,5 +70,7 @@ export const mdxComponents = {
   MenuBlinkDemo,
   ExitTimingDemo,
   PanelWidthDemo,
+  StoryboardDemo,
+  SeekRaceDemo,
   Clip,
 };

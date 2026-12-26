@@ -1,0 +1,112 @@
+---
+title: "How YouTube shows the frame before you seek"
+description: "Point at a YouTube timeline and the right frame is there at once, even where the video has not loaded. Nothing is being seeked. Here is the mechanism, running."
+date: 2026-12-26
+tags: [design-engineering, interaction]
+---
+
+Point anywhere on the red bar of a YouTube video and a small picture shows the frame you would land on. It keeps up however fast you move, even over a part of the video that has not loaded yet.
+
+That last part is the clue. The picture cannot be coming from the video.
+
+## Watch it work
+
+This is the same mechanism, rebuilt. The player is on top. Under it are the only things the preview reads from.
+
+<StoryboardDemo />
+
+Before you touch the bar, the boxes are empty. Point at it and one small sheet arrives, with a tiny frame for every two seconds of the whole film. Rest for a moment and the large sheet for that part of the film arrives too, and the picture turns sharp. The marked square is the one in the card.
+
+YouTube calls these sheets storyboards. They are made ahead of time, once per video, and the player is told where they are along with everything else about the video: for each size, how big a frame is, how many there are, and how many fit across and down a sheet. You can read how that description is laid out in the source of [yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/youtube/_video.py), which can download them.
+
+## From a time to a square
+
+The rest is arithmetic. With a frame every `interval` seconds:
+
+```ts
+const perSheet = columns * rows;
+const index = Math.floor(time / interval);
+const sheet = Math.floor(index / perSheet);
+const column = index % columns;
+const row = Math.floor((index % perSheet) / columns);
+```
+
+CSS shows it. Make the background as many times larger than its box as there are columns and rows, then slide it:
+
+```ts
+const style = {
+  backgroundImage: `url(${sheets[sheet]})`,
+  backgroundSize: `${columns * 100}% ${rows * 100}%`,
+  backgroundPosition: `${(column / (columns - 1)) * 100}% ${(row / (rows - 1)) * 100}%`,
+};
+```
+
+The `- 1` is easy to miss. A background position of 100% lines up the right edge of the image with the right edge of the box, so the last of five columns is four steps from the first, not five.
+
+Nothing here touches the video. That is why it is instant: once a sheet is loaded, moving the pointer only moves a picture behind a window.
+
+## Two sizes, so there is always something to show
+
+One sheet cannot be both small and sharp, so there are several. Mine come to this:
+
+- **Small.** 73 frames at 80 by 45 pixels, all on one 41 KB image. It covers the whole film, so it is the only thing the first hover waits for.
+- **Large.** 146 frames at 320 by 180, on six images of about 150 KB. Each covers 25 seconds and is fetched only when the pointer rests there.
+
+The film itself is 9.1 MB. All seven sheets are a tenth of that, and someone who points at one part of the film needs only two.
+
+## Making the sheets
+
+Two commands, with [ffmpeg](https://ffmpeg.org/ffmpeg-filters.html#tile-1):
+
+```bash
+ffmpeg -i film.mp4 -vf "fps=1/2,scale=80:45,tile=10x8" -frames:v 1 small.png
+ffmpeg -i film.mp4 -vf "fps=1,scale=320:180,tile=5x5" large-%d.png
+```
+
+`fps` picks the frames, `scale` shrinks them, and `tile` lays them out. The second command writes as many sheets as the film needs. Then save them as WebP or JPEG.
+
+Which frame does it pick? I compared the squares with the film, and each shows the middle of its stretch: the square for 0:36 to 0:37 is the frame at 0:36.5. That is what you want. Rounding the time down finds the right square, and the picture is never more than half an interval from the pointer.
+
+## Pull up for the exact moment
+
+On a long video one pixel of the bar can be several seconds, so no hand is steady enough to land on a cut. YouTube's answer is to pull up while you drag. The bar gives way to a filmstrip, and the same movement now covers a few seconds instead of minutes.
+
+It needs no new kind of picture. The strip is the same squares side by side, and near the edge of a sheet the next one is fetched too:
+
+```ts
+const moved = pointer.x - pulledUpAt.x;
+const time = pulledUpAt.time - (moved / frameWidth) * interval;
+```
+
+The minus is there because you are holding the strip, not the playhead. Pull it left and later frames come in from the right.
+
+## Why not seek a second video?
+
+The obvious way to build this is a hidden copy of the video, with `currentTime` set to wherever the pointer is. It needs no build step and shows the exact frame. Here are both, asked for the same moments:
+
+<SeekRaceDemo />
+
+This film is small, 960 by 540 pixels and 9.1 MB, so B may do well. I ran the same sweep in Chrome on my laptop with it, and with a longer and much heavier file: the same film three times over at 1080p, 7 minutes 18 seconds and 266 MB. Each sweep asked for about 145 pictures in 2.4 seconds:
+
+- **The small film, loaded.** 95 to 115 pictures arrived, about 20ms each.
+- **The heavy one, from my own disk.** 18 or 19 arrived, about 115ms each.
+- **The heavy one, at 25 Mbps with 40ms of latency.** 3 or 4 arrived, some after more than a second. When the pointer stopped, the last picture took another second and a half or so.
+
+Seeking is slow for two reasons. The browser may not have that part of the file yet, so it has to ask for it. And a video only stores a complete picture every so often, with the frames between saved as changes. To show one of those, the browser starts at the last complete picture and decodes forward.
+
+If you do go this way, seek once at a time. Remember the newest position, wait for `seeked`, then go there, and skip everything the pointer passed on the way. For a short clip that is loaded, it is enough.
+
+## You may already have the pictures
+
+Many players read a [WebVTT](https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API) file of thumbnails. Each cue is a stretch of time, and by convention its text points at a square with a [media fragment](https://www.w3.org/TR/media-frags/#naming-space), as in `large-1.jpg#xywh=320,180,320,180`: x, y, width and height. HLS streams can carry [playlists made only of complete pictures](https://www.rfc-editor.org/rfc/rfc8216#section-4.3.3.6), meant for this kind of scrubbing.
+
+## Details that make it feel right
+
+- **Follow the pointer exactly.** The card has no easing on its position. It fades in once, and after that any delay reads as lag.
+- **Show the blurry frame.** A soft picture now is better than a sharp one in a moment, and far better than an empty box.
+- **Stop the card at the edges.** It stays inside the player while the fill on the bar goes on to the pointer. The bar is the precise one.
+- **Seek on release.** While dragging, only the card and the playhead move. The video goes there once, when you let go.
+- **Give a finger a way in.** There is no hover on a phone, so the card shows while dragging. With `touch-action: pan-y` a swipe up still scrolls the page, unless you were already dragging sideways.
+- **Keep it a slider.** One focusable element with `role="slider"`, arrow keys, and `aria-valuetext` that says "0:37 of 2:26" instead of "37".
+
+The whole thing is [a craft](/craft/seek-preview), one file with no dependencies beyond React, if you want to take it apart.
