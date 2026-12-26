@@ -14,6 +14,7 @@ import { FeatureCardsDemo } from "./feature-cards-demo";
 import { FolderDemo } from "./folder-demo";
 import { GraphLightDemo } from "./graph-light-demo";
 import { CardSpreadDemo } from "./card-spread-demo";
+import { LineLaptopDemo } from "./line-laptop-demo";
 import { MailboxDemo } from "./mailbox-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
 import { PrizeCardDemo } from "./prize-card-demo";
@@ -60,6 +61,46 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "line-laptop",
+    name: "Line Laptop",
+    category: "Illustration",
+    sourceFile: "line-laptop.tsx",
+    isNew: true,
+    description:
+      "An open laptop drawn in thin lines that types to itself. Keys sink under the pointer and leave a dark trail as they come back up, and a click sends a ripple out from its key. Type on your own keyboard and the same keys go down",
+    demo: <LineLaptopDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. No dependencies beyond React, no Tailwind, no pictures and no sound files needed. Set --lap-paper to the colour it stands on, in both themes; var(--background) is shadcn's.",
+        listings: { usage: snippets.lineLaptopUsage, source: snippets.lineLaptopSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Real keys, really pressed", description: "54 of them, each drawn as a block with a height. Pressing one makes the block shorter; nothing is faked with a shift or a scale" },
+      { title: "A trail, then a ripple", description: "A key's line darkens as it goes down and fades after it has come back up. A click runs outward from key to key and loses strength on the way" },
+      { title: "It types like a person", description: "A word at a time, with a longer pause after a space and a comma. It stops when you touch it and goes on when you leave" },
+      { title: "Your keyboard, too", description: "While it is on screen, the keys you press go down on the drawing. What you write in a field is left alone" },
+      { title: "Still when nothing moves", description: "Frames are drawn only while a key is moving, and never off screen or in a hidden tab" },
+      { title: "Accessible", description: "One picture with a name to a screen reader. Reduced motion stops the typing and the ripple; the keys still answer the pointer" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["text", "string", "hello there, nice to meet you.", "What it types to itself. An empty one keeps it still"],
+        ["intensity", "number", "2.6", "How far the pointer and a click reach, from 0 to 5"],
+        ["onKey", "(name | null) => void", "-", "The key that is touched or pressed; null when none is"],
+        ["listen", "boolean", "true", "The visitor's own keyboard presses the drawn keys"],
+        ["muted", "boolean | () => boolean", "false", "No knock on a click. A function is asked before each one"],
+        ["theme", '"auto" | "light" | "dark"', "auto", "auto is dark under a .dark class and light otherwise"],
+        ["label", "string", "own words", "What it is, for screen readers"],
+      ],
+      note: "It takes the width it is given and keeps its shape. Colours are variables, set through style: --lap-paper fills the shapes and should match what is behind it, --lap-line and --lap-faint are the outlines and the lines inside them, --lap-ink is a pressed key.",
+    },
+  },
   {
     id: "subscription-calendar",
     name: "Subscription Calendar",

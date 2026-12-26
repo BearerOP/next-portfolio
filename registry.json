@@ -4,6 +4,19 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "line-laptop",
+      "type": "registry:component",
+      "title": "Line Laptop",
+      "description": "An open laptop drawn in thin lines that types to itself. Keys sink under the pointer and leave a dark trail as they come back up, and a click sends a ripple out from its key. Type on your own keyboard and the same keys go down",
+      "files": [
+        {
+          "path": "src/components/craft/line-laptop.tsx",
+          "type": "registry:component",
+          "target": "components/craft/line-laptop.tsx"
+        }
+      ]
+    },
+    {
       "name": "subscription-calendar",
       "type": "registry:component",
       "title": "Subscription Calendar",

@@ -14,6 +14,7 @@ import {
   FeatureCardsPreview,
   FolderPreview,
   GraphLightPreview,
+  LineLaptopPreview,
   MailboxPreview,
   MemoryBoardPreview,
   PrizeCardPreview,
@@ -43,6 +44,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Line Laptop",
+    description: "a laptop drawn in lines that types to itself: its keys sink under the pointer, a click ripples out, and your own keyboard plays it too.",
+    preview: <LineLaptopPreview />,
+    componentId: "line-laptop",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Subscription Calendar",
     description: "a month of subscriptions: open a day to pay its bill and get a receipt, hold to cancel, or add something new on an empty one.",

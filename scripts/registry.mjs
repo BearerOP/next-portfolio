@@ -20,6 +20,7 @@ const marks = readdirSync("public/images/marks").map((file) => ({ path: `public/
 
 // Every craft that is a web component. App Icon Switcher (React Native) and Package My Work (a Claude skill) are not
 const crafts = [
+  ["line-laptop", ["line-laptop.tsx"]],
   ["subscription-calendar", ["subscription-calendar.tsx", "subscription-calendar-model.ts", "subscription-calendar-services.ts", "subscription-calendar-sounds.ts"], { dependencies: ["motion"] }],
   ["card-spread", ["card-spread.tsx"]],
   ["mailbox", ["mailbox.tsx"]],
