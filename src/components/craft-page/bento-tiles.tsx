@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EmptyDrawing, EmptyState } from "@/components/craft/empty-state";
 import { Folder, FOLDER_TINTS } from "@/components/craft/folder";
 import { GraphLight } from "@/components/craft/graph-light";
 import { Peek, PeekGroup } from "@/components/craft/peek-card";
+import type { PrizeVariant } from "@/components/craft/prize-card";
 import { SOFT_ICONS, SoftIconToggle, type SoftIconName } from "@/components/craft/soft-icons";
 import { TactileButton } from "@/components/craft/tactile-button";
 import { ToastContainer } from "@/components/craft/toast-container";
@@ -15,6 +16,7 @@ import { AgentTrailFigure } from "./agent-trail-demo";
 import { mainPages, useTour } from "./empty-state-demo";
 import { folders } from "./folder-demo";
 import { graphLightSample } from "./graph-light-demo";
+import { Prize } from "./prize-card-demo";
 import { usePeekProfiles } from "./peek-card-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 
@@ -39,6 +41,69 @@ export function FolderTile() {
         color={FOLDER_TINTS[folder.tint]}
         open={open}
         onOpenChange={setOpen}
+      />
+    </div>
+  );
+}
+
+const prizeRow = ["vault", "reels", "envelope"] as const;
+
+/** Three prizes side by side, or as many as there is room for. A claimed one starts over by itself after a while. */
+export function PrizeCardTile() {
+  const box = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ count: number; zoom: number }>();
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = element;
+      const count = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+      // A card is 384 by 378 here, with 24 between two of them, and never larger than life
+      setFit({ count, zoom: Math.min(1, height / 378, width / (count * 384 + (count - 1) * 24)) });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div className="size-full overflow-hidden bg-hatch px-4 pb-6 pt-12">
+      <div ref={box} className="flex size-full items-center justify-center">
+        {fit && (
+          <div className="flex shrink-0 justify-center gap-6" style={{ zoom: fit.zoom }}>
+            {prizeRow.slice(0, fit.count).map((variant) => (
+              <PrizeSlot key={variant} variant={variant} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PrizeSlot({ variant }: { variant: PrizeVariant }) {
+  const [round, setRound] = useState(0);
+  const timer = useRef<number>();
+  const slot = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // The new card's button takes over the focus the old one had
+  useLayoutEffect(() => {
+    if (focused.current) slot.current?.querySelector("button")?.focus({ preventScroll: true });
+    focused.current = false;
+  }, [round]);
+  return (
+    <div ref={slot} className="w-96">
+      <Prize
+        key={round}
+        variant={variant}
+        as="p"
+        onClaim={() => {
+          timer.current = window.setTimeout(() => {
+            focused.current = !!slot.current?.contains(document.activeElement);
+            setRound((value) => value + 1);
+          }, 4500);
+        }}
       />
     </div>
   );

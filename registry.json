@@ -4,6 +4,29 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "prize-card",
+      "type": "registry:component",
+      "title": "Prize Card",
+      "description": "A reward you press and hold to claim. The button fills while something on the card gives way: screws come out, reels land, a vault swings open, foil is scratched off. Let go early and it undoes itself. Nine prizes, one card, each with sounds of its own",
+      "files": [
+        {
+          "path": "src/components/craft/prize-card.tsx",
+          "type": "registry:component",
+          "target": "components/craft/prize-card.tsx"
+        },
+        {
+          "path": "src/components/craft/prize-card-sounds.ts",
+          "type": "registry:component",
+          "target": "components/craft/prize-card-sounds.ts"
+        },
+        {
+          "path": "src/components/craft/prize-card-styles.ts",
+          "type": "registry:component",
+          "target": "components/craft/prize-card-styles.ts"
+        }
+      ]
+    },
+    {
       "name": "empty-state",
       "type": "registry:component",
       "title": "Empty State",

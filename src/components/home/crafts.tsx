@@ -10,6 +10,7 @@ import {
   BlossomFooterPreview,
   DitherFooterPreview,
   EmptyStatePreview,
+  PrizeCardPreview,
   FeatureCardsPreview,
   FolderPreview,
   GraphLightPreview,
@@ -38,6 +39,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Prize Card",
+    description: "a reward you press and hold to claim, nine ways: screws come out, a vault swings open, foil scratches off, each with its own sounds.",
+    preview: <PrizeCardPreview />,
+    componentId: "prize-card",
+    date: "2026-12-26",
+    isNew: true,
+  },
   {
     title: "Empty State",
     description: "small line drawings for pages with nothing on them yet: point at one and its cards fan out while the mark draws itself again.",

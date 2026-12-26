@@ -14,6 +14,7 @@ import { FeatureCardsDemo } from "./feature-cards-demo";
 import { FolderDemo } from "./folder-demo";
 import { GraphLightDemo } from "./graph-light-demo";
 import { MemoryBoardDemo } from "./memory-board-demo";
+import { PrizeCardDemo } from "./prize-card-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
@@ -55,6 +56,51 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "prize-card",
+    name: "Prize Card",
+    category: "Feedback",
+    sourceFile: "prize-card.tsx",
+    isNew: true,
+    description:
+      "A reward you press and hold to claim. The button fills while something on the card gives way: screws come out, reels land, a vault swings open, foil is scratched off. Let go early and it undoes itself. Nine prizes, one card, each with sounds of its own",
+    demo: <PrizeCardDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "Three files side by side: the card, its sounds and its styles. No dependencies beyond React, no audio files, no pictures, and no Tailwind needed. Give the box round the card some room and overflow: clip, since the confetti flies 80px past its edges.",
+        listings: { usage: snippets.prizeCardUsage, source: snippets.prizeCardSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Nine prizes", description: "Rattle, Unscrew, Slam, Reels, Vault, Scratch, Ticket, Envelope and Holo. The card, the hold and the words are the same; what stands between you and the prize is not" },
+      { title: "Let go and it undoes itself", description: "The whole prize follows one number from 0 to 1. Released early it runs back about three times as fast as it came, so changing your mind is quick. Foil that is scratched stays scratched" },
+      { title: "Sounds that follow the hand", description: "The clinks come quicker as the plate shakes harder, the reels tick with every sign that passes, the foil is louder the faster you scratch, and the slam lands with the plate" },
+      { title: "Made, not recorded", description: "Every sound is a few tones and bursts of filtered noise made with Web Audio, a little different each time. There is nothing to download, and muted turns it all off" },
+      { title: "Confetti you can hear", description: "Paper thrown hard, stopped by the air and turning as it falls, with a soft pop and the tick of it coming down. It is drawn on a canvas that stops when the last bit is gone" },
+      { title: "By hand, too", description: "Scratch the foil with a pointer or a finger, or pull the ticket's stub off. The holo card leans to the pointer" },
+      { title: "Any amount", description: "It takes the amount as you write it. A long one is set smaller to fit, the reels grow to one for each letter, and the wax seal is stamped with your currency" },
+      { title: "Accessible", description: "Hold Space or Enter from the keyboard; a screen reader's press claims at once, and the new words are announced. A tap says to press and hold. Reduced motion keeps the hold and drops the shaking, the spinning and the confetti" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["variant", '"rattle" | "unscrew" | "slam" | "reels" | "vault" | "scratch" | "ticket" | "envelope" | "holo"', "rattle", "What is between the visitor and the prize"],
+        ["amount", "string", "$100", "The prize, as it is written"],
+        ["title, note", "string", "own words", "The heading and the line under it, before the claim"],
+        ["claimedTitle, claimedNote", "string", "own words", "The same two, after it"],
+        ["prompt", "string", "Hold to claim", "What the button says; Scratch says it can be done by hand"],
+        ["code", "string", "WELCOME 100", "The code on the back of the holo card"],
+        ["tone", '"dark" | "light"', "dark", "The card itself, whatever your theme"],
+        ["muted", "boolean | () => boolean", "false", "No sound. A function is asked before each one"],
+        ["onClaim", "() => void", "-", "Called once, when the prize is claimed"],
+        ["as", '"h2" | "h3" | "h4" | "p"', "h3", "The title's element"],
+      ],
+      note: "PRIZE_VARIANTS lists the nine names. To start over, give the card a new key. Set --font-prize to the font you want (the system's, unless you do); the one here is Plus Jakarta Sans. Browsers keep a page silent until it has been touched, so on a phone the very first hold may make no sound if nothing was tapped before it.",
+    },
+  },
   {
     id: "empty-state",
     name: "Empty State",
