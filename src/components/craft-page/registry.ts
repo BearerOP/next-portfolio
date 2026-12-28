@@ -8,11 +8,12 @@ export const REGISTRY = {
   namespace: "@bearer",
   url: "https://www.bearerop.in/r",
   /**
-   * Whether `@bearer` is in shadcn's public index (ui.shadcn.com/r/registries.json).
-   * Until it is, a visitor's CLI cannot resolve `@bearer/<name>`, so commands give
-   * the full address instead. Set to true once the listing is merged.
+   * Whether `@bearer` is in shadcn's public index (ui.shadcn.com/r/registries.json),
+   * which it has been since 2026-12-28. A visitor's CLI finds `@bearer/<name>` through
+   * that index; if the listing is ever dropped, set this to false and commands give
+   * the full address instead.
    */
-  listed: false,
+  listed: true,
 } as const;
 
 const names = new Set(registry.items.map((item) => item.name));
