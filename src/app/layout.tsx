@@ -86,7 +86,7 @@ const geistMono = localFont({
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-hand" });
 
 /** Storage keys copied to <html data-{key}> before first paint. Each is read by a `useSavedChoice`. */
-const SAVED_CHOICES = ["projects-view", "craft-index-layout"];
+const SAVED_CHOICES = ["projects-view", "craft-index-layout", "craft-package-manager"];
 
 export default function RootLayout({
   children,

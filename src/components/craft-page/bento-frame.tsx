@@ -78,11 +78,13 @@ export function BentoFrame({
         return (
           <li
             key={id}
+            data-craft-item={id}
             className={cn("group/tile relative overflow-hidden border-b border-r border-line bg-hatch", bentoSpan[bentoSizes[id]], (id === "prize-card" || id === "subscription-calendar") && "row-span-2")}
           >
             {children(id, craft.name)}
             <Link
               href={`/craft/${id}`}
+              data-craft-name=""
               className={cn(
                 "absolute left-3 top-3 z-20 flex items-center gap-2 border border-line bg-background py-1 pl-2 pr-1.5 font-mono text-label uppercase tracking-wider",
                 "text-muted-foreground transition-[color,border-color] duration-ui ease-out",

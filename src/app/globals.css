@@ -411,6 +411,61 @@ html.projects-morph::view-transition-new(.project-thumb) {
 }
 
 /*
+ * The craft index: switching between the showcase and the list (craft-index.tsx). Every craft on
+ * screen moves from its tile to its row or back, and its name travels on top of it. They cross
+ * most of the page, so they take longer than the projects do.
+ */
+html.craft-morph::view-transition-group(*),
+html.craft-morph::view-transition-old(*),
+html.craft-morph::view-transition-new(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-in-out);
+}
+/* The page can be pressed while it moves, so a second switch is never lost */
+html.craft-morph::view-transition {
+  pointer-events: none;
+}
+/* What is in a tile or a row keeps its size and is clipped by the moving box */
+html.craft-morph::view-transition-group(.craft-card) {
+  overflow: clip;
+}
+html.craft-morph::view-transition-old(.craft-card),
+html.craft-morph::view-transition-new(.craft-card),
+html.craft-morph::view-transition-old(.craft-name),
+html.craft-morph::view-transition-new(.craft-name) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+  object-position: left top;
+}
+html.craft-morph::view-transition-group(.craft-name) {
+  z-index: 1;
+}
+/* A name is set differently in each layout: one has gone before the other comes, so they never read double */
+html.craft-morph::view-transition-old(.craft-name) {
+  animation-duration: 150ms;
+  animation-timing-function: linear;
+}
+html.craft-morph::view-transition-new(.craft-name) {
+  animation-duration: 200ms;
+  animation-delay: 150ms;
+  animation-timing-function: linear;
+}
+/* Tiles pass under the navbar, as they do when the page scrolls */
+html.craft-morph header.sticky {
+  view-transition-name: site-navbar;
+}
+html.craft-morph::view-transition-group(site-navbar) {
+  z-index: 2;
+}
+
+/* The reel of craft names in the install command: names come in and go out through a soft edge */
+.name-reel {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 20%, black 80%, transparent);
+}
+
+/*
  * Contribution graph (github-activity.tsx): a year of days as a matrix of
  * outlined tiles. Two readings of the same data: pencil hatching that gets
  * denser with activity, or the day's count on a tint. Kept here because the
@@ -846,7 +901,11 @@ body > .t-gen {
 html:not([data-projects-view="rows"]) .saved-projects-view-rows,
 html[data-projects-view="rows"] .saved-projects-view-grid,
 html:not([data-craft-index-layout="list"]) .saved-craft-index-layout-list,
-html[data-craft-index-layout="list"] .saved-craft-index-layout-showcase {
+html[data-craft-index-layout="list"] .saved-craft-index-layout-showcase,
+html:not([data-craft-package-manager="yarn"]) .saved-craft-package-manager-yarn,
+html:not([data-craft-package-manager="npm"]) .saved-craft-package-manager-npm,
+html:not([data-craft-package-manager="bun"]) .saved-craft-package-manager-bun,
+html:is([data-craft-package-manager="yarn"], [data-craft-package-manager="npm"], [data-craft-package-manager="bun"]) .saved-craft-package-manager-pnpm {
   display: none;
 }
 /* The command menu's shortcut: "⌘" on an Apple keyboard, "Ctrl" on any other */

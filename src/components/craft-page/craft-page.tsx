@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -9,9 +9,9 @@ import {
   Label,
   Panel,
   PanelSection,
-  Segmented,
   TabPanel,
   Tabs,
+  TextLink,
   Tooltip,
   useDirection,
 } from "@/components/ds";
@@ -21,7 +21,8 @@ import { catalog, type CraftEntry, type CraftStep } from "./catalog";
 import { CraftActions } from "./craft-actions";
 import { CraftOutline } from "./craft-outline";
 import { CraftSidebar } from "./craft-sidebar";
-import { PACKAGE_MANAGERS, inRegistry, installCommand, type PackageManager } from "./registry";
+import { InstallCommand } from "./install-command";
+import { REGISTRY, inRegistry } from "./registry";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -111,23 +112,6 @@ const methodTabs = [
   { id: "manual", label: "Manual" },
 ] as const;
 
-const managerOptions = PACKAGE_MANAGERS.map((manager) => ({ value: manager, label: manager }));
-const MANAGER_KEY = "craft-package-manager";
-
-/** The package manager last picked, kept for every craft page. */
-function usePackageManager() {
-  const [manager, setManager] = useState<PackageManager>("pnpm");
-  useEffect(() => {
-    const saved = window.localStorage.getItem(MANAGER_KEY);
-    if (PACKAGE_MANAGERS.some((one) => one === saved)) setManager(saved as PackageManager);
-  }, []);
-  const choose = (next: PackageManager) => {
-    setManager(next);
-    window.localStorage.setItem(MANAGER_KEY, next);
-  };
-  return [manager, choose] as const;
-}
-
 /**
  * How to get a craft into a project. One in the registry installs with one
  * command (plus any step the CLI cannot do); "Manual" keeps every step by hand.
@@ -135,7 +119,6 @@ function usePackageManager() {
  */
 function Install({ entry, leftover }: { entry: CraftEntry; leftover: readonly CraftStep[] }) {
   const [method, setMethod] = useState<(typeof methodTabs)[number]["id"]>("command");
-  const [manager, setManager] = usePackageManager();
   const direction = useDirection(methodTabs.findIndex((item) => item.id === method));
 
   if (!inRegistry(entry.id)) {
@@ -151,14 +134,22 @@ function Install({ entry, leftover }: { entry: CraftEntry; leftover: readonly Cr
 
   const extra = entry.steps.filter((step) => step.withCommand);
   return (
-    <Panel label="Install" meta={method === "command" ? "shadcn CLI" : `Total: ${pad(entry.steps.length)}`}>
+    <Panel
+      label="Install"
+      meta={method === "command" ? "shadcn CLI" : `Total: ${pad(entry.steps.length)}`}
+      footer={
+        <Label>
+          <TextLink href={REGISTRY.directory} tone="muted">
+            Trusted registry: shadcn/ui directory
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </TextLink>
+        </Label>
+      }
+    >
       <Tabs aria-label="Install method" items={methodTabs} value={method} onChange={setMethod} />
       <TabPanel active={method === "command"} direction={direction}>
-          <PanelSection>
-            <div className="flex flex-col gap-4">
-              <Segmented aria-label="Package manager" options={managerOptions} value={manager} onChange={setManager} />
-              <CodeBlock code={installCommand(entry.id, manager)} />
-            </div>
+          <PanelSection padding="none">
+            <InstallCommand names={[entry.id]} />
           </PanelSection>
           {extra.map((step, position) => (
             <Step key={step.title} step={step} index={position + 1} />
