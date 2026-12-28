@@ -102,7 +102,7 @@ const timeOf = (element: HTMLVideoElement | null, initial: number) =>
 
 /** The video's clock: whole seconds as state, and every frame of it through `onFrame`. */
 function useVideoClock(
-  video: RefObject<HTMLVideoElement>,
+  video: RefObject<HTMLVideoElement | null>,
   initial: { time: number; duration: number },
   onFrame?: (time: number) => void
 ) {
@@ -210,7 +210,7 @@ function VideoFrame({ src, time }: { src: string; time: number }) {
 
 export type SeekTimelineProps = {
   /** The video it belongs to. If you swap the element for another, re-render the timeline with it. */
-  video: RefObject<HTMLVideoElement>
+  video: RefObject<HTMLVideoElement | null>
   chapters?: readonly SeekChapter[]
   /** The storyboard, or several levels of it from the smallest frames to the largest. Left out, a hidden copy of the video is seeked instead. */
   frames?: SeekFrames | readonly SeekFrames[]
@@ -242,7 +242,7 @@ export function SeekTimeline({
   const track = useRef<HTMLDivElement>(null)
   // The pointer that is dragging, if one is
   const dragging = useRef<number | null>(null)
-  const hide = useRef<number>()
+  const hide = useRef<number | undefined>(undefined)
   const [grabbed, setGrabbed] = useState(false)
   const [open, setOpen] = useState(false)
   // Kept after the card closes, so it fades out where it was

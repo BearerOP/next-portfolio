@@ -9,6 +9,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react"
 import {
@@ -150,7 +151,7 @@ export interface SceneProps {
 }
 
 /** Counts up while the scene is on screen; stays at 0 under reduced motion. */
-function useBeat(ref: RefObject<HTMLElement>, ms: number, paused = false) {
+function useBeat(ref: RefObject<HTMLElement | null>, ms: number, paused = false) {
   const [beat, setBeat] = useState(0)
   const stopped = useRef(paused)
   stopped.current = paused
@@ -177,7 +178,7 @@ function useBeat(ref: RefObject<HTMLElement>, ms: number, paused = false) {
     playing waits for them. */
 function useHold(ms: number): [boolean, () => void] {
   const [held, setHeld] = useState(false)
-  const timer = useRef<number>()
+  const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const hold = () => {
     setHeld(true)
@@ -195,7 +196,7 @@ export function Scene({
   ratio,
   unit,
   className,
-}: SceneProps & { children: ReactNode; label: string; sceneRef?: RefObject<HTMLDivElement> }) {
+}: SceneProps & { children: ReactNode; label: string; sceneRef?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={sceneRef}
