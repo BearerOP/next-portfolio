@@ -29,8 +29,8 @@ type ViewTransitionDocument = Document & {
 const MORPH_CLASS = "projects-morph";
 
 const MAX_TAGS = 4;
-/** Projects shown before "View more": two rows of the grid. */
-const FIRST = 4;
+/** Projects shown before "View more": three rows of the grid. */
+const FIRST = 6;
 const STORAGE_KEY = "projects-view";
 
 const views = [
