@@ -125,6 +125,7 @@ export const DitherFooterPreview = figure(() =>
 export const SeekPreviewPreview = figure(() =>
   import("./seek-preview-preview").then((module) => module.SeekPreviewPreview)
 );
+export const SoftReaderPreview = figure(() => import("./soft-reader-preview").then((module) => module.SoftReaderPreview));
 export const LineLaptopPreview = figure(() => import("./line-laptop-preview").then((module) => module.LineLaptopPreview));
 export const SubscriptionCalendarPreview = figure(() =>
   import("./subscription-calendar-preview").then((module) => module.SubscriptionCalendarPreview)
@@ -159,6 +160,7 @@ export interface CraftFigure {
 
 /** What stands for each craft wherever several are listed (the home page, the /craft index), by catalog id. */
 export const craftFigures: Record<string, CraftFigure> = {
+  "soft-reader": { preview: SoftReaderPreview },
   "line-laptop": { preview: LineLaptopPreview },
   "subscription-calendar": { preview: SubscriptionCalendarPreview },
   "card-spread": { preview: CardSpreadPreview },

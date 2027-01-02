@@ -15,6 +15,7 @@ import {
   FolderPreview,
   GraphLightPreview,
   LineLaptopPreview,
+  SoftReaderPreview,
   MailboxPreview,
   MemoryBoardPreview,
   PrizeCardPreview,
@@ -44,6 +45,14 @@ interface Demo {
 }
 
 const demos: Demo[] = [
+  {
+    title: "Soft Reader",
+    description: "a small card to read in, where each line shrinks and blurs away as it nears the top. Press the feather and it reads along with you.",
+    preview: <SoftReaderPreview />,
+    componentId: "soft-reader",
+    date: "2027-01-02",
+    isNew: true,
+  },
   {
     title: "Line Laptop",
     description: "a laptop drawn in lines that types to itself: its keys sink under the pointer, a click ripples out, and your own keyboard plays it too.",

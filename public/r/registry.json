@@ -4,6 +4,19 @@
   "homepage": "https://www.bearerop.in/craft",
   "items": [
     {
+      "name": "soft-reader",
+      "type": "registry:component",
+      "title": "Soft Reader",
+      "description": "A small card to read in. Each line shrinks, blurs and fades as it nears the top, so what you have read drifts off instead of being cut, and the next lines come up out of nothing behind the buttons. Press the feather and it reads along at a slow pace",
+      "files": [
+        {
+          "path": "src/components/craft/soft-reader.tsx",
+          "type": "registry:component",
+          "target": "components/craft/soft-reader.tsx"
+        }
+      ]
+    },
+    {
       "name": "line-laptop",
       "type": "registry:component",
       "title": "Line Laptop",

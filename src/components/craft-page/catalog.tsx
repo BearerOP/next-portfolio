@@ -20,6 +20,7 @@ import { MemoryBoardDemo } from "./memory-board-demo";
 import { PrizeCardDemo } from "./prize-card-demo";
 import { SeekPreviewDemo } from "./seek-preview-demo";
 import { SoftIconsDemo } from "./soft-icons-demo";
+import { SoftReaderDemo } from "./soft-reader-demo";
 import { StretchyFooterDemo } from "./stretchy-footer-demo";
 import { SubscriptionCalendarDemo } from "./subscription-calendar-demo";
 import { TactileButtonDemo } from "./tactile-button-demo";
@@ -61,6 +62,48 @@ export interface CraftEntry {
 
 // Newest first: add a new entry at the top
 export const catalog: readonly CraftEntry[] = [
+  {
+    id: "soft-reader",
+    name: "Soft Reader",
+    category: "Scroll",
+    sourceFile: "soft-reader.tsx",
+    isNew: true,
+    description:
+      "A small card to read in. Each line shrinks, blurs and fades as it nears the top, so what you have read drifts off instead of being cut, and the next lines come up out of nothing behind the buttons. Press the feather and it reads along at a slow pace",
+    demo: <SoftReaderDemo />,
+    stage: "bleed",
+    steps: [
+      {
+        title: "Copy and paste the following code into your project.",
+        body: "One file. No dependencies beyond React, no Tailwind and no sound files needed. It takes the font around it.",
+        listings: { usage: snippets.softReaderUsage, source: snippets.softReaderSource },
+      },
+    ],
+    featuresLabel: "Features",
+    features: [
+      { title: "Line by line", description: "Paragraphs are cut where the browser wraps them, and every line is drawn by where it stands. A tall paragraph is soft at its top and clear at its foot" },
+      { title: "In proportion", description: "The blur follows the card's height and the shrink follows its width, so it is as soft at 300px as at 480px. Two props turn each one up, down or off" },
+      { title: "Clear where you start", description: "At the very beginning and the very end nothing is leaving, so nothing is soft. Both come in over the first lines you scroll" },
+      { title: "Reads along", description: "The feather scrolls at half a line a second, between pixels so it glides. It stops as soon as you scroll, press or type" },
+      { title: "Keeps your place", description: "Each page is left where you were in it, and is there when you come back" },
+      { title: "Accessible", description: "The text stays real text, to select, search and read out. The tabs take the arrow keys, and reduced motion keeps the fade but drops the blur and the shrink" },
+    ],
+    props: {
+      columns: ["Prop", "Type", "Default", "Description"],
+      rows: [
+        ["pages", "SoftReaderPage[]", "required", "id, label, icon and paragraphs for each. One page on its own has no tabs"],
+        ["blur", "number", "1", "How much a line blurs as it leaves. 0 is none, 2 is twice as much"],
+        ["shrink", "number", "1", "How much a line shrinks as it leaves, the same way"],
+        ["align", '"left" | "center" | "right"', "center", "The side lines gather to as they shrink. The text itself always reads from the left"],
+        ["pace", "number", "0.5", "Lines a second when it reads along"],
+        ["start", "number", "0", "Lines already read when it opens, on the first page"],
+        ["still", "boolean", "false", "Leaves out the feather"],
+        ["muted", "boolean | () => boolean", "false", "No sound. A function is asked before each one"],
+        ["theme", '"auto" | "light" | "dark"', "auto", "auto is dark under a .dark class and light otherwise"],
+      ],
+      note: "It fills the width it is given, up to 26rem. Set --srd-ratio for another shape (the default is 490/515), and --srd-card and --srd-ink for its colours. SOFT_READER_ICONS holds the pictures for the tabs: book, talk, star and feather.",
+    },
+  },
   {
     id: "line-laptop",
     name: "Line Laptop",
